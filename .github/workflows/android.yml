@@ -1,0 +1,120 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache downloaded media
+        uses: actions/cache@v4
+        with:
+          path: media
+          key: media-${{ hashFiles('content/media-map.json') }}
+          restore-keys: |
+            media-
+
+      - name: Prepare offline site (media, fonts, dist/site)
+        run: |
+          python tools/fetch_media.py
+          python tools/fetch_fonts.py
+          python tools/build_site.py
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools" "ndk;27.0.12077973" > /dev/null
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: Init Android project
+        run: tauri android init --ci --skip-targets-install
+
+      - name: Configure APK signing
+        env:
+          ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python tools/ci_android_signing.py
+
+      - name: Build APK
+        run: tauri android build --apk --target aarch64 --ci
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          echo "Built: $APK"
+          mkdir -p out
+          cp "$APK" out/blank.apk
+          ls -lh out/blank.apk
+
+      - name: Verify APK (signature + bundled site)
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs out/blank.apk
+          unzip -l out/blank.apk | grep -q "index.html"
+          test "$(stat -c%s out/blank.apk)" -gt 1000000
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blank-apk
+          path: out/blank.apk
+          if-no-files-found: error
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: blank — последняя сборка APK
+          body: |
+            Автоматическая сборка из ветки main.
+
+            Коммит: ${{ github.sha }}
+            Скачать: https://github.com/${{ github.repository }}/releases/latest/download/blank.apk
+
+            Установка вручную: скачайте APK на телефон и откройте его.
+            Android не обновляет такие APK сам — новую версию нужно скачать и установить руками.
+          files: out/blank.apk
+          overwrite_files: true
