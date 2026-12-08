@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blank — баллы ЦТ и ЦЭ по бланку ответов</title>
+<meta name="description" content="blank — сервис для проверки ответов и расчёта баллов ЦТ и ЦЭ по предметам: физика, математика, русский язык.">
+<link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
+<link rel="apple-touch-icon" href="assets/blnk-insignia-square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="strip mono-sm">
+  <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
+  <div class="strip__mid">ЦТ и ЦЭ · физика, математика, русский</div>
+  <div class="strip__r"><span>Лист 01 / 01</span></div>
+</div>
+
+<header class="header">
+  <div class="wrap header__in">
+    <a class="brand" href="index.html" aria-label="blank — на главную">
+      <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+      <span>
+        <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="catalog.html">Предметы</a>
+      <a href="index.html#how">Как это работает</a>
+    </nav>
+    <a class="header__src" href="catalog.html">Выбрать предмет <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero__in">
+      <div>
+        <div class="hero__eyebrow mono"><span class="square"></span>ЦТ · ЦЭ · 2026</div>
+        <h1 class="display">Узнай свой<br><span class="mark-hit">реальный балл</span><br>на ЦТ и ЦЭ</h1>
+        <p class="hero__lead">Выберите предмет, год и вариант — заполните бланк ответов так же, как на экзамене. Отметьте варианты в <b>части А</b>, впишите ответы в <b>части В</b> и получите первичный и тестовый балл.</p>
+        <div class="hero__actions">
+          <a class="btn btn--solid" href="catalog.html">Выбрать предмет <span class="ar" aria-hidden="true">→</span></a>
+          <a class="link-underline" href="#how">Как это работает</a>
+        </div>
+        <ul class="hero__facts">
+          <li>ЦТ и ЦЭ</li>
+          <li>Части А и В</li>
+          <li>100-балльная шкала</li>
+        </ul>
+      </div>
+
+      <div class="art">
+        <div class="sheet">
+          <span class="reg reg--tl"></span><span class="reg reg--tr"></span>
+          <span class="reg reg--bl"></span><span class="reg reg--br"></span>
+
+          <div class="sheet__head">
+            <b>Бланк ответов</b>
+            <span class="sheet__form">ФИЗИКА · ЦЭ-2026</span>
+          </div>
+
+          <div class="sheet__part">Часть А · 18 заданий <i></i></div>
+          <div class="rows">
+            <div class="row"><span class="row__t">А1</span><span class="cell"></span><span class="cell is-on"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А2</span><span class="cell is-on"></span><span class="cell"></span><span class="cell"></span><span class="cell is-wrong"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А3</span><span class="cell"></span><span class="cell"></span><span class="cell is-on"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А4</span><span class="cell is-on"></span><span class="cell"></span><span class="cell is-on"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А5</span><span class="cell"></span><span class="cell is-on"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А6</span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell is-on"></span><span class="cell"></span></div>
+          </div>
+
+          <div class="sheet__part">Часть В <i></i></div>
+          <div class="sheet__b">
+            <div class="bfield"><span class="row__t">В1</span><span class="bfield__val">12</span></div>
+            <div class="bfield"><span class="row__t">В2</span><span class="bfield__val">−3</span></div>
+            <div class="bfield"><span class="row__t">В3</span><span class="bfield__val bfield__val--empty"></span></div>
+          </div>
+
+          <div class="sheet__score">
+            <span>Тестовый балл</span>
+            <div><b>78</b><em>/100</em></div>
+          </div>
+
+          <div class="stamp">Проверено</div>
+        </div>
+        <div class="art__cap mono-sm">
+          <span>Образец заполнения</span>
+          <span>Форма 01</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="catalog">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num mono"><span>01</span><i></i><span>Каталог</span></div>
+          <h2 class="display">Выберите предмет</h2>
+        </div>
+        <p class="sec-head__lead">Для каждого предмета — бланк ответов по структуре работы: часть А и часть В. Доступны ЦТ и ЦЭ разных лет, по четыре варианта.</p>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="subject.html?subject=russian">
+          <div class="card__top">
+            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span>
+            <span class="card__code">РУС · 01</span>
+          </div>
+          <h3>Русский язык</h3>
+          <p class="card__desc">Орфография, пунктуация, лексика и культура речи.</p>
+          <dl class="card__stats">
+            <div><dt>Заданий</dt><dd>40</dd></div>
+            <div><dt>Часть А</dt><dd>18</dd></div>
+            <div><dt>Часть В</dt><dd>22</dd></div>
+          </dl>
+          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
+        </a>
+
+        <a class="card" href="subject.html?subject=math">
+          <div class="card__top">
+            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 3 4 14h6l-1 7 9-11h-6z"/></svg></span>
+            <span class="card__code">МАТ · 02</span>
+          </div>
+          <h3>Математика</h3>
+          <p class="card__desc">Числа и вычисления, уравнения и неравенства, функции, геометрия.</p>
+          <dl class="card__stats">
+            <div><dt>Заданий</dt><dd>30</dd></div>
+            <div><dt>Часть А</dt><dd>18</dd></div>
+            <div><dt>Часть В</dt><dd>12</dd></div>
+          </dl>
+          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
+        </a>
+
+        <a class="card" href="subject.html?subject=physics">
+          <div class="card__top">
+            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/></svg></span>
+            <span class="card__code">ФИЗ · 03</span>
+          </div>
+          <h3>Физика</h3>
+          <p class="card__desc">Механика, молекулярная физика и термодинамика, электричество, оптика.</p>
+          <dl class="card__stats">
+            <div><dt>Заданий</dt><dd>30</dd></div>
+            <div><dt>Часть А</dt><dd>18</dd></div>
+            <div><dt>Часть В</dt><dd>12</dd></div>
+          </dl>
+          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-num mono"><span>02</span><i></i><span>Процесс</span></div>
+          <h2 class="display">Как это работает</h2>
+        </div>
+        <p class="sec-head__lead">Три шага: выбрать материал, заполнить бланк и получить баллы, как при проверке настоящей работы.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step__bar"></span>
+          <span class="step__num">01</span>
+          <h3>Выберите предмет и вариант</h3>
+          <p>В каталоге — физика, математика и русский язык. Укажите ЦТ или ЦЭ, год и номер варианта.</p>
+        </li>
+        <li class="step">
+          <span class="step__bar"></span>
+          <span class="step__num">02</span>
+          <h3>Заполните бланк ответов</h3>
+          <p>Отметьте номера верных ответов в части А и впишите краткие ответы в части В — как на настоящем бланке. Задания физики открываются фотографиями из официального сборника.</p>
+        </li>
+        <li class="step">
+          <span class="step__bar"></span>
+          <span class="step__num">03</span>
+          <h3>Получите свой балл</h3>
+          <p>Сервис начислит первичные баллы по схеме года и переведёт их в тестовый балл по таблице соответствия.</p>
+        </li>
+      </ol>
+
+      <div class="note">
+        <span class="note__ico">!</span>
+        <p><strong>Правила различаются по годам.</strong> Для каждого года ЦТ и ЦЭ действуют своя схема начисления первичных баллов и своя таблица перевода в тестовые. Сервис использует правила именно того года, к которому относится выбранный вариант. Если ключи варианта ещё не сверены с официальными, балл не считается — вместо догадок показываем прочерк.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap cta__in">
+      <div>
+        <div class="mono">03 · Старт</div>
+        <h2 class="display">Заполните бланк — узнайте балл</h2>
+      </div>
+      <a class="btn btn--mark" href="catalog.html">Перейти к предметам <span class="ar" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__in">
+      <div>
+        <a class="brand" href="index.html">
+          <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+          <span>
+            <span class="brand__name">blank</span>
+            <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+          </span>
+        </a>
+        <p>Среда для проверки ответов и расчёта баллов по материалам централизованного тестирования и централизованного экзамена.</p>
+      </div>
+      <nav class="footer__links" aria-label="Полезные ссылки">
+        <a href="catalog.html"><span>Все предметы</span><span aria-hidden="true">→</span></a>
+        <a href="https://rikc.by/" target="_blank" rel="noopener"><span>Официальный сайт РИКЗ</span><span aria-hidden="true">↗</span></a>
+        <a href="https://result.rikc.by/" target="_blank" rel="noopener"><span>Результаты тестирования</span><span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>Проект не является официальным сервисом РИКЗ</span>
+      <span>© 2026 blank</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/live.js"></script>
+</body>
+</html>

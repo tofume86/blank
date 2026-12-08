@@ -1,0 +1,154 @@
+# blank — дизайн и движок
+
+Эта папка содержит оформление сайта **blank**, движок подсчёта баллов и
+настольное приложение на Tauri 2. Русский язык, математика и физика
+импортированы вместе с заданиями, ключами и локальными копиями картинок.
+
+## Что включено
+
+| Путь | Назначение |
+| --- | --- |
+| `index.html`, `catalog.html`, `subject.html`, `test.html` | Страницы сайта: главная, каталог, выбор предмета и года, бланк ответов. |
+| `assets/css/style.css` | Вся вёрстка и оформление. |
+| `assets/js/data.js` | Справочник предметов, адаптер данных, чтение и запись ответов в `localStorage`. |
+| `assets/js/engine.js` | Расчёт первичного и тестового балла по профилю года. |
+| `assets/js/test.js` | Отрисовка бланка, проверка ответов, автосохранение и таймер. |
+| `assets/js/live.js` | Автоперезагрузка страницы при изменении `assets/data/build.json`. |
+| `assets/data/scoring.js` | Профили экзаменов и таблицы перевода первичных баллов. |
+| `content/<subject>.json` | Исходники импортированных предметов: задания и ключи. |
+| `assets/data/{russian,math,physics}.js` | Сборка из `content/`: задания, варианты и ключи. |
+| `media/` | Локальные картинки и формулы, скачанные по `content/media-map.json`. |
+| `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
+| `tools/fetch_fonts.py` | Локальные копии Unbounded, Golos Text, JetBrains Mono. |
+| `tools/build_site.py` | Сборка `dist/site`: страницы, локальные шрифты и медиа для Tauri. |
+| `tools/import_sdamgia.py` | Импорт вариантов с sdamgia.ru в `content/` и `assets/data/`. |
+| `src-tauri/` | Обёртка Tauri 2: конфиг, права окна, Rust-код. |
+| `assets/blnk-mark.svg`, `assets/blnk-insignia-square.png` | Логотип и иконка. |
+
+## Контент
+
+- русский язык — 56 вариантов: ЦТ 2011–2025, ЦЭ 2023–2025;
+- математика — 61 вариант: ЦТ 2011–2026, ЦЭ 2023–2025;
+- физика — 56 вариантов: ЦТ 2011–2026, ЦЭ 2023–2024.
+
+`assets/data/keys.js` остался пустым: ключи лежат внутри файлов предметов.
+В русском 2025 года одно задание (А7) без опубликованного ответа — «Черновые
+ключи». В ЦТ 2016, вариант 5, на источнике только 38 заданий из 40 — «Ключи
+неполные». Математика ЦТ 2025, варианты 3–4, и ЦЭ 2025, вариант 1, требуют
+авторизации на sdamgia и пропущены. Вариантов за 2010 год на sdamgia нет,
+поэтому импорт начинается с 2011.
+
+## Импорт предметов
+
+Скрипт скачивает варианты по странице методиста, вытаскивает задания, варианты
+ответов и ключи:
+
+```sh
+python3 tools/import_sdamgia.py \
+  --methodist https://rus-ct.sdamgia.ru/methodist \
+  --methodist https://rus-ce.sdamgia.ru/methodist \
+  --subject russian --years 2010-2026
+
+python3 tools/import_sdamgia.py \
+  --methodist https://ct.sdamgia.ru/methodist \
+  --methodist https://math-ce.sdamgia.ru/methodist \
+  --subject math --years 2010-2026
+
+python3 tools/import_sdamgia.py \
+  --methodist https://phys-ct.sdamgia.ru/methodist \
+  --methodist https://phys-ce.sdamgia.ru/methodist \
+  --subject physics --years 2010-2026
+```
+
+Повторный запуск обновляет `content/<subject>.json` и `assets/data/<subject>.js`.
+После импорта докачайте новые картинки и пересоберите сайт:
+
+```sh
+python3 tools/fetch_media.py
+python3 tools/build_site.py
+```
+
+Материалы скачаны для личного использования; публиковать их без разрешения
+правообладателя нельзя.
+
+## Запуск
+
+Откройте папку любым статическим сервером, например:
+
+```sh
+python3 -m http.server 4173
+```
+
+Затем откройте `http://127.0.0.1:4173/`.
+
+## Приложение (Tauri 2)
+
+Нужны Rust, `patchelf` и `webkit2gtk-4.1`:
+
+```sh
+sudo pacman -S --needed rustup patchelf webkit2gtk-4.1
+rustup default stable
+cargo install tauri-cli --version '^2' --locked
+```
+
+Сборка:
+
+```sh
+python3 tools/fetch_media.py
+python3 tools/fetch_fonts.py
+python3 tools/build_site.py
+cd src-tauri && cargo tauri build
+```
+
+Готовый файл: `src-tauri/target/release/bundle/appimage/blank_0.1.2_amd64.AppImage`
+(~120 МБ). Внутри — те же страницы, локальные шрифты и все картинки, сеть не
+нужна. AppImage не содержит WebKitGTK: на целевой машине должен быть пакет
+`webkit2gtk-4.1`. Внешние ссылки открываются в системном браузере через
+`xdg-open`.
+
+После повторного импорта контента пересоберите приложение: `fetch_media.py`
+докачает новые картинки, `build_site.py` обновит `dist/site`, затем
+`cargo tauri build`.
+
+### Android
+
+Нужны JDK 17, Android SDK (platform 36, build-tools 36) и NDK 27.0.12077973:
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export ANDROID_HOME=$HOME/Android/Sdk
+export NDK_HOME=$HOME/Android/Sdk/ndk/27.0.12077973
+
+cd src-tauri
+cargo tauri android init --ci
+cargo tauri android build --apk --target aarch64
+```
+
+В сгенерированном `src-tauri/gen/android/app/build.gradle.kts` стоят
+`compileSdk = 36` и `targetSdk = 36`: шаблон просит 37, но такой платформы ещё
+нет в `sdkmanager`.
+
+Сборка выдаёт неподписанный
+`gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk`.
+Подпись debug-ключом (годится для личной установки, не для Google Play):
+
+```sh
+BT=$ANDROID_HOME/build-tools/36.0.0
+$BT/zipalign -f 4 app-universal-release-unsigned.apk /tmp/blank.apk
+$BT/apksigner sign --ks ~/.android/debug.keystore \
+  --ks-pass pass:android --key-pass pass:android \
+  --ks-key-alias androiddebugkey --out dist/android/blank-0.1.2-arm64.apk /tmp/blank.apk
+```
+
+Готовый APK: `dist/android/blank-0.1.2-arm64.apk` (~25 МБ, только arm64).
+Установка: `adb install -r dist/android/blank-0.1.2-arm64.apk` или открыть файл
+на телефоне. Внешние ссылки на Android тоже открываются системным браузером.
+
+`MainActivity.kt` оставляет поля под строку состояния и панель навигации:
+отступы берутся из `WindowInsets` и применяются к контейнеру WebView. Фон
+системных панелей — тёмный `#12120E`, как шапка и подвал, иконки светлые.
+Работает и с жестовой навигацией, и с тремя кнопками.
+
+## Что не включено
+
+- Исходные материалы, скрипты извлечения и исследования: `research/`, `ct/`, `Сборники ЦЭ,ЦТ/`.

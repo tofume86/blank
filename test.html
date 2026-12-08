@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бланк ответов — blank</title>
+<meta name="description" content="Бланк ответов ЦТ или ЦЭ: часть А с отметками и часть В с краткими ответами.">
+<link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
+<link rel="apple-touch-icon" href="assets/blnk-insignia-square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="strip mono-sm">
+  <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
+  <div class="strip__mid">Черновик сохраняется автоматически</div>
+  <div class="strip__r"><span>Лист 02 / 02</span></div>
+</div>
+
+<header class="header">
+  <div class="wrap header__in">
+    <a class="brand" href="index.html" aria-label="blank — на главную">
+      <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+      <span>
+        <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="catalog.html">Предметы</a>
+      <a href="index.html#how">Как это работает</a>
+    </nav>
+    <a class="header__src" id="headerExit" href="catalog.html">К предмету <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main id="testRoot">
+  <section class="test-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="catalog.html">Предметы</a>
+        <span aria-hidden="true">/</span>
+        <a href="catalog.html" id="crumbSubject">Предмет</a>
+        <span aria-hidden="true">/</span>
+        <span id="crumbVariant">Вариант</span>
+      </nav>
+      <div class="test-head__row">
+        <div>
+          <h1 class="display" id="testTitle">Бланк ответов</h1>
+          <p class="test-head__sub mono" id="testSub">—</p>
+        </div>
+        <div class="test-head__meta">
+          <span class="timer" title="Время с начала заполнения">
+            <span class="timer__val"><i aria-hidden="true"></i><span id="timerVal">00:00</span></span>
+          </span>
+          <span class="save-state" id="saveState">Автосохранение</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="testbar">
+    <div class="wrap testbar__in">
+      <span class="testbar__label">Заполнено</span>
+      <div class="progress" role="progressbar" aria-label="Заполненность бланка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progressBar"></i></div>
+      <span class="progress__count" id="progressCount">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="wrap test-layout" id="testLayout">
+    <div class="test-main">
+      <div id="questions"></div>
+      <div class="aside-actions" style="margin-top:26px">
+        <button class="btn btn--solid btn--block" id="submitBtnBottom" type="button">Завершить бланк <span class="ar" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <aside class="test-aside" id="sheetAside" aria-label="Бланк ответов">
+      <div class="sheet sheet--interactive">
+        <span class="reg reg--tl"></span><span class="reg reg--tr"></span>
+        <span class="reg reg--bl"></span><span class="reg reg--br"></span>
+        <button class="sheet__close" id="closeSheet" type="button" aria-label="Закрыть бланк">×</button>
+
+        <div class="sheet__head">
+          <b>Бланк ответов</b>
+          <span class="sheet__form" id="sheetForm">—</span>
+        </div>
+
+        <div class="sheet__body" id="sheetBody"></div>
+
+        <div class="sheet__progress">
+          <span>Заполнено</span>
+          <b id="sheetProgress">0 / 0</b>
+        </div>
+
+        <div class="sheet__score">
+          <span>Тестовый балл</span>
+          <div><b class="is-empty">—</b><em>/100</em></div>
+        </div>
+      </div>
+
+      <div class="aside-actions">
+        <button class="btn btn--solid btn--block" id="submitBtn" type="button">Завершить бланк</button>
+        <button class="link-quiet" id="resetBtn" type="button">Очистить бланк</button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="result-view" id="resultView" hidden></section>
+</main>
+
+<div class="test-mobilebar" id="mobileBar">
+  <div class="test-mobilebar__info"><b id="mobileProgress">0 / 0</b><span>заполнено</span></div>
+  <button class="btn" id="openSheet" type="button">Открыть бланк</button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+  <div class="modal__box">
+    <button class="modal__x" id="modalX" type="button" aria-label="Закрыть">×</button>
+    <h2 id="modalTitle">Завершить бланк?</h2>
+    <p id="modalText"></p>
+    <div class="modal__actions">
+      <button class="btn" id="modalCancel" type="button">Вернуться</button>
+      <button class="btn btn--solid" id="modalConfirm" type="button">Завершить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__in">
+      <div>
+        <a class="brand" href="index.html">
+          <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+          <span>
+            <span class="brand__name">blank</span>
+            <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+          </span>
+        </a>
+        <p>Среда для проверки ответов и расчёта баллов по материалам централизованного тестирования и централизованного экзамена.</p>
+      </div>
+      <nav class="footer__links" aria-label="Полезные ссылки">
+        <a href="catalog.html"><span>Все предметы</span><span aria-hidden="true">→</span></a>
+        <a href="https://rikc.by/" target="_blank" rel="noopener"><span>Официальный сайт РИКЗ</span><span aria-hidden="true">↗</span></a>
+        <a href="https://result.rikc.by/" target="_blank" rel="noopener"><span>Результаты тестирования</span><span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>Проект не является официальным сервисом РИКЗ</span>
+      <span>© 2026 blank</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/engine.js"></script>
+<script src="assets/data/scoring.js"></script>
+<script src="assets/data/keys.js"></script>
+<script src="assets/data/physics.js?v=20251203b"></script>
+<script src="assets/data/math.js?v=20251203b"></script>
+<script src="assets/data/russian.js?v=20251203-rus"></script>
+<script src="assets/js/data.js?v=20251203b"></script>
+<script src="assets/js/test.js?v=20251203b"></script>
+<script src="assets/js/live.js"></script>
+</body>
+</html>

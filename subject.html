@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предмет — blank</title>
+<meta name="description" content="Выберите формат экзамена, год и вариант, чтобы открыть бланк ответов ЦТ или ЦЭ.">
+<link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
+<link rel="apple-touch-icon" href="assets/blnk-insignia-square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="strip mono-sm">
+  <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
+  <div class="strip__mid">ЦТ и ЦЭ · физика, математика, русский</div>
+  <div class="strip__r"><span>Лист 01 / 02</span></div>
+</div>
+
+<header class="header">
+  <div class="wrap header__in">
+    <a class="brand" href="index.html" aria-label="blank — на главную">
+      <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+      <span>
+        <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="catalog.html" class="is-active">Предметы</a>
+      <a href="index.html#how">Как это работает</a>
+    </nav>
+    <a class="header__src" href="catalog.html">Все предметы <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main id="app">
+  <section class="page-hero page-hero--compact">
+    <div class="wrap page-hero__in">
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="catalog.html">Предметы</a>
+        <span aria-hidden="true">/</span>
+        <span id="crumbName">Предмет</span>
+      </nav>
+      <div class="page-hero__title">
+        <h1 class="display" id="subjectTitle">Предмет</h1>
+        <span class="page-hero__code" id="subjectCode">—</span>
+      </div>
+      <p class="page-hero__lead" id="subjectLead">Загрузка…</p>
+      <dl class="page-hero__facts">
+        <div><dt>Заданий</dt><dd id="factTasks">—</dd></div>
+        <div><dt>Часть А</dt><dd id="factA">—</dd></div>
+        <div><dt>Часть В</dt><dd id="factB">—</dd></div>
+        <div><dt>Экзамены</dt><dd>ЦТ · ЦЭ</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap subject-layout">
+    <div class="picker">
+      <div class="picker__form">
+        <div class="fieldset">
+          <div class="fieldset__label"><b>01</b><span>Формат экзамена</span><i></i></div>
+          <div class="seg" id="formatBtns" role="group" aria-label="Формат экзамена">
+            <button type="button" data-format="ct" aria-pressed="true">ЦТ</button>
+            <button type="button" data-format="ce" aria-pressed="false">ЦЭ</button>
+          </div>
+        </div>
+
+        <div class="fieldset">
+          <div class="fieldset__label"><b>02</b><span>Год</span><i></i></div>
+          <div class="chips" id="yearChips" role="group" aria-label="Год экзамена"></div>
+        </div>
+
+        <div class="fieldset">
+          <div class="fieldset__label"><b>03</b><span>Вариант</span><i></i></div>
+          <div class="variants" id="variantBtns" role="group" aria-label="Номер варианта"></div>
+          <div class="variants__legend" id="variantLegend"></div>
+        </div>
+
+        <div class="picker__start">
+          <a class="btn btn--solid btn--block" id="startBtn" href="test.html">Открыть бланк <span class="ar" aria-hidden="true">→</span></a>
+          <p class="picker__hint" id="startHint">Черновик ответов сохраняется в браузере автоматически</p>
+        </div>
+      </div>
+
+      <aside class="picker__side">
+        <div class="sheet summary">
+          <span class="reg reg--tl"></span><span class="reg reg--tr"></span>
+          <span class="reg reg--bl"></span><span class="reg reg--br"></span>
+
+          <div class="sheet__head">
+            <b>Бланк ответов</b>
+            <span class="sheet__form" id="sumForm">—</span>
+          </div>
+
+          <dl class="summary__meta">
+            <div><dt>Предмет</dt><dd id="sumSubject">—</dd></div>
+            <div><dt>Формат</dt><dd id="sumFormat">—</dd></div>
+            <div><dt>Год</dt><dd id="sumYear">—</dd></div>
+            <div><dt>Вариант</dt><dd id="sumVariant">—</dd></div>
+          </dl>
+
+          <div class="summary__counts">
+            <div><dt>Заданий</dt><dd id="sumTasks">—</dd></div>
+            <div><dt>Часть А</dt><dd id="sumA">—</dd></div>
+            <div><dt>Часть В</dt><dd id="sumB">—</dd></div>
+          </div>
+
+          <div class="sheet__part">Структура <i></i></div>
+          <div class="rows" aria-hidden="true">
+            <div class="row"><span class="row__t">А1</span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А2</span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+            <div class="row"><span class="row__t">А3</span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+          </div>
+
+          <div class="stamp">Готов к заполнению</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="note note--plain">
+      <span class="note__ico">!</span>
+      <p><strong>Как заполнять.</strong> В части А отметьте все номера верных ответов — их может быть несколько. В части В впишите краткий ответ в поле. Черновик сохраняется автоматически, поэтому бланк можно закрыть и вернуться позже. Схема начисления и таблица перевода зависят от года экзамена.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__in">
+      <div>
+        <a class="brand" href="index.html">
+          <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
+          <span>
+            <span class="brand__name">blank</span>
+            <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+          </span>
+        </a>
+        <p>Среда для проверки ответов и расчёта баллов по материалам централизованного тестирования и централизованного экзамена.</p>
+      </div>
+      <nav class="footer__links" aria-label="Полезные ссылки">
+        <a href="catalog.html"><span>Все предметы</span><span aria-hidden="true">→</span></a>
+        <a href="https://rikc.by/" target="_blank" rel="noopener"><span>Официальный сайт РИКЗ</span><span aria-hidden="true">↗</span></a>
+        <a href="https://result.rikc.by/" target="_blank" rel="noopener"><span>Результаты тестирования</span><span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>Проект не является официальным сервисом РИКЗ</span>
+      <span>© 2026 blank</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/engine.js"></script>
+<script src="assets/data/scoring.js"></script>
+<script src="assets/data/keys.js"></script>
+<script src="assets/data/physics.js?v=20251203b"></script>
+<script src="assets/data/math.js?v=20251203b"></script>
+<script src="assets/data/russian.js?v=20251203-rus"></script>
+<script src="assets/js/data.js?v=20251203b"></script>
+<script>
+(function () {
+  'use strict';
+
+  var B = window.BLANK;
+  var subject = B.getSubject(B.param('subject'));
+
+  if (!subject) {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="empty-state">' +
+      '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">Ошибка 404 · Предмет не найден</div>' +
+      '<h1>Такого предмета пока нет</h1>' +
+      '<p>В каталоге доступны физика, математика и русский язык. Выберите один из них.</p>' +
+      '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+      '</div></div>';
+    return;
+  }
+
+  var initial = B.bestPick(subject.id);
+  var state = { format: initial.format, year: initial.year, variant: initial.variant };
+
+  document.title = subject.name + ' — blank';
+
+  var els = {
+    crumb: document.getElementById('crumbName'),
+    title: document.getElementById('subjectTitle'),
+    code: document.getElementById('subjectCode'),
+    lead: document.getElementById('subjectLead'),
+    tasks: document.getElementById('factTasks'),
+    a: document.getElementById('factA'),
+    b: document.getElementById('factB'),
+    formatBtns: document.getElementById('formatBtns'),
+    years: document.getElementById('yearChips'),
+    variants: document.getElementById('variantBtns'),
+    legend: document.getElementById('variantLegend'),
+    start: document.getElementById('startBtn'),
+    hint: document.getElementById('startHint'),
+    sumForm: document.getElementById('sumForm'),
+    sumSubject: document.getElementById('sumSubject'),
+    sumFormat: document.getElementById('sumFormat'),
+    sumYear: document.getElementById('sumYear'),
+    sumVariant: document.getElementById('sumVariant'),
+    sumTasks: document.getElementById('sumTasks'),
+    sumA: document.getElementById('sumA'),
+    sumB: document.getElementById('sumB')
+  };
+
+  els.crumb.textContent = subject.name;
+  els.title.textContent = subject.name;
+  els.code.textContent = subject.code + ' · ' + subject.index;
+  els.lead.textContent = subject.desc;
+
+  function currentYears() {
+    return B.yearsFor(subject.id, state.format);
+  }
+
+  function currentVariants() {
+    return B.variantsFor(subject.id, state.format, state.year);
+  }
+
+  function renderLegend() {
+    var order = ['ready', 'draft', 'incomplete', 'missing'];
+    els.legend.innerHTML = order.map(function (key) {
+      return '<span><i class="dot dot--' + key + '"></i>' + B.KEY_STATUS_LABEL[key] + '</span>';
+    }).join('');
+  }
+
+  function renderYears() {
+    var years = currentYears();
+    els.years.innerHTML = '';
+    years.forEach(function (year) {
+      var prof = B.profile(subject.id, year);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
+      btn.textContent = year;
+      btn.title = prof && prof.approximate ? 'Балл ориентировочный: ±5–10' : (prof ? prof.label : '');
+      btn.setAttribute('aria-pressed', String(year === state.year));
+      btn.addEventListener('click', function () {
+        state.year = year;
+        renderYears();
+        renderVariants();
+        update();
+      });
+      els.years.appendChild(btn);
+    });
+  }
+
+  function renderVariants() {
+    var list = currentVariants();
+    if (list.indexOf(state.variant) === -1) state.variant = list[0];
+    els.variants.innerHTML = '';
+
+    list.forEach(function (v) {
+      var status = B.variantStatus(subject.id, state.format, state.year, v);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'variant variant--' + status;
+      btn.setAttribute('aria-pressed', String(v === state.variant));
+      btn.setAttribute('aria-label', B.variantLabel(v) + ' — ' + B.KEY_STATUS_LABEL[status]);
+      btn.title = B.KEY_STATUS_LABEL[status];
+      btn.innerHTML = '<span>' + v + '</span><i class="variant__dot" aria-hidden="true"></i>';
+      btn.addEventListener('click', function () {
+        state.variant = v;
+        renderVariants();
+        update();
+      });
+      els.variants.appendChild(btn);
+    });
+  }
+
+  function update() {
+    var format = B.getFormat(state.format);
+    var struct = B.structure(subject.id, state.year);
+    var status = B.variantStatus(subject.id, state.format, state.year, state.variant);
+    var total = struct.a + struct.b;
+
+    var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
+      '&format=' + encodeURIComponent(state.format) +
+      '&year=' + encodeURIComponent(state.year) +
+      '&variant=' + encodeURIComponent(state.variant);
+
+    els.start.href = href;
+    // открытие бланка с этой страницы всегда начинает попытку заново
+    els.start.onclick = function () {
+      B.clearAnswers({ subject: subject.id, format: state.format,
+                       year: state.year, variant: state.variant });
+    };
+    els.start.innerHTML = 'Открыть бланк · ' + format.label + ' ' + state.year +
+      ' <span class="ar" aria-hidden="true">→</span>';
+
+    els.hint.textContent = B.KEY_STATUS_LABEL[status] + ' · ' + B.taskCount(total) +
+      ' · черновик сохраняется автоматически';
+
+    els.tasks.textContent = total;
+    els.a.textContent = struct.a;
+    els.b.textContent = struct.b;
+
+    els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
+    els.sumSubject.textContent = subject.name;
+    els.sumFormat.textContent = format.label;
+    els.sumYear.textContent = state.year;
+    els.sumVariant.textContent = state.variant;
+    els.sumTasks.textContent = total;
+    els.sumA.textContent = struct.a;
+    els.sumB.textContent = struct.b;
+  }
+
+  function defaultYearFor(formatId) {
+    var years = B.yearsFor(subject.id, formatId);
+    for (var i = 0; i < years.length; i++) {
+      var list = B.variantsFor(subject.id, formatId, years[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (B.statusWeight(B.variantStatus(subject.id, formatId, years[i], list[j])) > 0) {
+          return years[i];
+        }
+      }
+    }
+    return years[0];
+  }
+
+  function defaultVariantFor(formatId, year) {
+    var list = B.variantsFor(subject.id, formatId, year);
+    var best = list[0];
+    var weight = -1;
+    list.forEach(function (v) {
+      var w = B.statusWeight(B.variantStatus(subject.id, formatId, year, v));
+      if (w > weight) { weight = w; best = v; }
+    });
+    return best;
+  }
+
+  Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
+  });
+
+  els.formatBtns.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-format]');
+    if (!btn) return;
+    var next = btn.getAttribute('data-format');
+    if (next === state.format) return;
+    state.format = next;
+    state.year = defaultYearFor(next);
+    state.variant = defaultVariantFor(next, state.year);
+    Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === next));
+    });
+    renderYears();
+    renderVariants();
+    update();
+  });
+
+  renderLegend();
+  renderYears();
+  renderVariants();
+  update();
+})();
+</script>
+<script src="assets/js/live.js"></script>
+</body>
+</html>

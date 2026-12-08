@@ -1,0 +1,15 @@
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Builds
+dist/
+
+# Downloaded source PDFs
+ct/source-pdfs/
+media/
+
+# OS / editor
+.DS_Store
+*.swp
+__pycache__/

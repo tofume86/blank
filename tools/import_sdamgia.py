@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Импорт вариантов с sdamgia.ru в данные сайта blank.
+
+Скачивает страницы вариантов, вытаскивает задания и ответы, пишет
+content/<subject>.json и assets/data/<subject>.js. Личное использование:
+не публикуй скачанные материалы без разрешения правообладателя.
+
+Примеры:
+  python3 tools/import_sdamgia.py --methodist https://rus-ct.sdamgia.ru/methodist \
+      --subject russian --years 2023-2026
+  python3 tools/import_sdamgia.py --url https://rus-ct.sdamgia.ru/test?id=279253 \
+      --subject russian --format ct --year 2025 --variant 1
+"""
+
+import argparse
+import html as htmllib
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SUBJECT_DEFAULTS = {
+    "russian": {"partA": 18, "base": "https://rus-ct.sdamgia.ru"},
+    "math": {"partA": 10, "base": "https://math-ct.sdamgia.ru"},
+    "physics": {"partA": 10, "base": "https://phys-ct.sdamgia.ru"},
+}
+FORMAT_HOST = {
+    "russian": {
+        "ct": "https://rus-ct.sdamgia.ru",
+        "ce": "https://rus-ce.sdamgia.ru",
+    },
+    "math": {
+        "ct": "https://math-ct.sdamgia.ru",
+        "ce": "https://math-ce.sdamgia.ru",
+    },
+    "physics": {
+        "ct": "https://phys-ct.sdamgia.ru",
+        "ce": "https://phys-ce.sdamgia.ru",
+    },
+}
+
+
+def fetch(url, retries=4, with_url=False):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": UA,
+                "Accept-Language": "ru,en;q=0.8",
+            })
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                text = resp.read().decode("utf-8", "replace")
+                return (text, resp.geturl()) if with_url else text
+        except Exception as exc:
+            if attempt == retries - 1:
+                raise RuntimeError(f"{url}: {exc}") from exc
+            time.sleep(1.5 * (attempt + 1))
+
+
+def clean_html(fragment, base):
+    fragment = re.sub(r"<!--.*?-->", "", fragment, flags=re.S)
+    fragment = re.sub(r"<script\b.*?</script>", "", fragment, flags=re.S | re.I)
+    fragment = re.sub(r"<style\b.*?</style>", "", fragment, flags=re.S | re.I)
+    fragment = re.sub(r'\son\w+="[^"]*"', "", fragment, flags=re.I)
+    fragment = re.sub(r"\son\w+='[^']*'", "", fragment, flags=re.I)
+    fragment = re.sub(r'(src|href)="(?!https?:|data:|#|/)', r'\1="' + base + r"/", fragment)
+    fragment = re.sub(r"(src|href)='(?!https?:|data:|#|/)", r"\1='" + base + r"/", fragment)
+    fragment = re.sub(r'(src|href)="/(?!/)', r'\1="' + base + r'/', fragment)
+    return fragment.strip()
+
+
+def structure_for(subject, year):
+    """Официальная структура года (ct/core/scoring.json) или None."""
+    path = os.path.join(ROOT, "ct", "core", "scoring.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            profile = json.load(fh)["scoring"][subject].get(str(year), {})
+        return profile.get("structure")
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def parse_methodist(page, years):
+    """Список (год, номер варианта, url) из страницы методиста."""
+    page = page.replace("&shy;", "").replace("\u00ad", "")
+    items = []
+    year_re = re.compile(r"(20\d\d)\s*[−–-]\s*(20\d\d)")
+    link_re = re.compile(
+        r'<a[^>]+href="((?:https?://[^"]+)?/test\?id=\d+)"[^>]*>\s*Вариант\s*(\d+)\s*</a>',
+        re.I,
+    )
+    for match in link_re.finditer(page):
+        before = page[: match.start()]
+        found = year_re.findall(before)
+        if not found:
+            continue
+        year = int(found[-1][1])
+        if years and year not in years:
+            continue
+        items.append((year, int(match.group(2)), match.group(1)))
+    # одинаковые пары год/вариант встречаются в разных секциях — берём первый
+    seen = set()
+    unique = []
+    for year, variant, url in items:
+        if (year, variant) in seen:
+            continue
+        seen.add((year, variant))
+        unique.append((year, variant, url))
+    return unique
+
+
+def parse_variant(page, base, part_a, part_total):
+    """Задания варианта: [(номер, часть, n, html, options, problem_url)]."""
+    tasks = []
+    blocks = re.split(r'(?=<div[^>]*class="prob_maindiv")', page)
+    for block in blocks:
+        num_match = re.search(r'class="prob_maindiv"[^>]*data-num="(\d+)"', block)
+        if not num_match:
+            continue
+        num = int(num_match.group(1))
+        body_match = re.search(r'id="body\d+"\s+class="pbody">(.*?)(?=<div class="answers"|<div style="clear:both)', block, re.S)
+        if not body_match:
+            continue
+        statement = clean_html(body_match.group(1), base)
+        statement = statement.replace("\u00ad", "")
+        statement = re.sub(r"(\s*</div>)+(\s*<br\s*/?>)?\s*$", "", statement)
+        answers_match = re.search(r'<div class="answers"[^>]*>(.*?)</div>', block, re.S)
+        options = []
+        if answers_match:
+            for label in re.finditer(r"<label([^>]*)>(.*?)</label>", answers_match.group(1), re.S):
+                if re.search(r'display\s*:\s*none', label.group(1)):
+                    continue
+                value = re.search(r'value="(\d+)"', label.group(2))
+                if not value:
+                    continue
+                # текст после «N)»: в математике и физике варианты бывают картинками
+                inner = re.sub(r"^.*?<input[^>]*>", "", label.group(2), flags=re.S)
+                inner = re.sub(r"^\s*\d+\)\s*", "", inner)
+                inner = clean_html(inner, base).replace("\u00ad", "")
+                text = htmllib.unescape(re.sub(r"<[^>]+>", " ", inner))
+                text = re.sub(r"\s+", " ", text).strip()
+                option = {"n": int(value.group(1)), "text": text}
+                if "<" in inner:
+                    option["html"] = inner
+                options.append(option)
+        problem = re.search(r'href="/problem\?id=(\d+)"', block)
+        part = "A" if num <= part_a else "B"
+        n = num if part == "A" else num - part_a
+        tasks.append({
+            "num": num,
+            "part": part,
+            "n": n,
+            "html": statement,
+            "options": options,
+            "problem": problem.group(1) if problem else None,
+        })
+    return tasks
+
+
+def parse_answer(page):
+    match = re.search(r'<div class="answer"[^>]*>(.*?)</div>', page, re.S)
+    if match:
+        text = re.sub(r"<br\s*/?>", "|", match.group(1), flags=re.I)
+        text = htmllib.unescape(re.sub(r"<[^>]+>", "", text))
+        text = re.sub(r"^\s*Ответ\s*:\s*", "", text, flags=re.I)
+        text = re.sub(r"\s+", "", text)
+        if text.strip("|"):
+            return text.strip("|")
+    # запасной путь: правильные варианты подсвечены зелёным
+    digits = []
+    for option in re.finditer(r'background-color\s*:\s*#c0ffc0[^>]*>(.*?)</div>', page, re.S):
+        found = re.search(r"(\d+)\)", re.sub(r"<[^>]+>", "", option.group(1)))
+        if found:
+            digits.append(found.group(1))
+    return "".join(digits)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--methodist", action="append", default=[], help="страница со списком вариантов")
+    parser.add_argument("--url", action="append", default=[], help="страница варианта /test?id=...")
+    parser.add_argument("--subject", default="russian", choices=sorted(SUBJECT_DEFAULTS))
+    parser.add_argument("--format", default="", choices=["", "ct", "ce"])
+    parser.add_argument("--year", type=int)
+    parser.add_argument("--variant", type=int)
+    parser.add_argument("--years", default="", help="диапазон или список: 2023-2026,2022")
+    parser.add_argument("--partA", type=int, default=0)
+    parser.add_argument("--limit", type=int, default=0, help="ограничить число вариантов")
+    parser.add_argument("--workers", type=int, default=6)
+    args = parser.parse_args()
+
+    years = set()
+    for chunk in args.years.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if "-" in chunk:
+            start, end = chunk.split("-", 1)
+            years.update(range(int(start), int(end) + 1))
+        else:
+            years.add(int(chunk))
+
+    base = SUBJECT_DEFAULTS[args.subject]["base"]
+    part_a = args.partA or SUBJECT_DEFAULTS[args.subject]["partA"]
+
+    jobs = []  # (format, year, variant, url)
+    for methodist in args.methodist:
+        methodist = re.sub(r"(russian|math|physics)_(ct|ce)\.", r"\1-\2.", methodist)
+        page = fetch(methodist)
+        fmt = args.format or ("ce" if "ce.sdamgia" in methodist else "ct")
+        if "rus-ce" in methodist:
+            base = FORMAT_HOST["ce"]
+        for year, variant, url in parse_methodist(page, years):
+            jobs.append((fmt, year, variant, url))
+
+    if args.url:
+        if not (args.year and args.variant and args.format):
+            sys.exit("--url требует --year, --variant и --format")
+        for url in args.url:
+            jobs.append((args.format, args.year, args.variant, url))
+
+    if not jobs:
+        sys.exit("Не нашёл вариантов. Проверь --years и страницу методиста.")
+
+    if args.limit:
+        jobs = jobs[: args.limit]
+
+    print(f"Вариантов: {len(jobs)}")
+
+    def load_variant(job):
+        fmt, year, variant, url = job
+        host = FORMAT_HOST[args.subject][fmt] if "sdamgia" not in url else ""
+        full = url if url.startswith("http") else (host or base) + url
+        struct = structure_for(args.subject, year) or {}
+        year_part_a = args.partA or struct.get("partA") or part_a
+        page, final = fetch(full, with_url=True)
+        host = "/".join(final.split("/")[:3])
+        tasks = parse_variant(page, host, year_part_a, 0)
+        if not tasks:
+            # часть вариантов ЦЭ лежит на хосте ЦТ
+            alt = full.replace(f"{args.subject}-ce.sdamgia.ru", f"{args.subject}-ct.sdamgia.ru") \
+                       .replace(f"{args.subject}_ce.sdamgia.ru", f"{args.subject}-ct.sdamgia.ru")
+            if alt != full:
+                page, final = fetch(alt, with_url=True)
+                host = "/".join(final.split("/")[:3])
+                tasks = parse_variant(page, host, year_part_a, 0)
+        for task in tasks:
+            task["host"] = host
+        return job, tasks
+
+    parsed = []
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for index, (job, tasks) in enumerate(pool.map(load_variant, jobs), 1):
+            print(f"  вариант {job[0]} {job[1]} №{job[2]}: {len(tasks)} заданий")
+            parsed.append((job, tasks))
+
+    problem_urls = sorted({
+        t["host"] + "/problem?id=" + t["problem"]
+        for _, tasks in parsed for t in tasks if t["problem"]
+    })
+    print(f"Заданий-страниц: {len(problem_urls)}")
+
+    def load_answer(url):
+        page = fetch(url)
+        return url, parse_answer(page)
+
+    answers = {}
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for index, (url, answer) in enumerate(pool.map(load_answer, problem_urls), 1):
+            answers[url] = answer
+            if index % 100 == 0:
+                print(f"  ответы: {index}/{len(problem_urls)}")
+
+    content_file = os.path.join(ROOT, "content", f"{args.subject}.json")
+    os.makedirs(os.path.dirname(content_file), exist_ok=True)
+    content = {}
+    if os.path.exists(content_file):
+        with open(content_file, encoding="utf-8") as fh:
+            content = json.load(fh)
+    content.setdefault(args.subject, {})
+    keys = content.setdefault("_keys", {}).setdefault(args.subject, {})
+
+    # варианты без заданий (просят авторизацию) не сохраняем
+    by_year = content.get(args.subject, {})
+    for year_key in list(by_year):
+        for fmt in list(by_year[year_key]):
+            for var in list(by_year[year_key][fmt]):
+                if not by_year[year_key][fmt][var]:
+                    del by_year[year_key][fmt][var]
+                    keys.get(fmt, {}).get(year_key, {}).pop(var, None)
+
+    for (fmt, year, variant, url), tasks in parsed:
+        if not tasks:
+            print(f"  пропуск {args.subject} {fmt} {year} №{variant}: нужна авторизация")
+            continue
+        task_list = []
+        key_list = []
+        missing = 0
+        for task in tasks:
+            entry = {"part": task["part"], "n": task["n"], "html": task["html"]}
+            # неполный набор вариантов не показываем: номера без текста понятнее
+            if task["part"] == "A" and len(task["options"]) == 5:
+                entry["options"] = task["options"]
+            task_list.append(entry)
+            answer = answers.get(task["host"] + "/problem?id=" + task["problem"], "") if task["problem"] else ""
+            if not answer:
+                missing += 1
+            key_list.append({
+                "n": task["n"],
+                "p": task["part"],
+                "a": answer,
+                "u": not answer,
+            })
+        year_key = str(year)
+        struct = structure_for(args.subject, year) or {}
+        expected = (struct.get("partA") or part_a) + (struct.get("partB") or 10)
+        if len(tasks) != expected:
+            status = "incomplete"
+        elif missing:
+            status = "draft"
+        else:
+            status = "ready"
+        content[args.subject].setdefault(year_key, {}).setdefault(fmt, {})[str(variant)] = task_list
+        keys.setdefault(fmt, {}).setdefault(year_key, {})[str(variant)] = {
+            "status": status,
+            "tasks": key_list,
+        }
+        print(f"  записан {args.subject} {fmt} {year} №{variant}: без ответа {missing}")
+
+    # ключи без варианта в контенте (пропущенные страницы) не нужны
+    available = content.get(args.subject, {})
+    for fmt in list(keys):
+        for year_key in list(keys[fmt]):
+            variants = available.get(year_key, {}).get(fmt, {})
+            for var in list(keys[fmt][year_key]):
+                if var not in variants:
+                    del keys[fmt][year_key][var]
+
+    with open(content_file, "w", encoding="utf-8") as fh:
+        json.dump(content, fh, ensure_ascii=False, indent=1)
+
+    data_file = os.path.join(ROOT, "assets", "data", f"{args.subject}.js")
+    payload = content.get(args.subject, {})
+    keys_payload = content.get("_keys", {}).get(args.subject, {})
+    with open(data_file, "w", encoding="utf-8") as fh:
+        fh.write("/* Сгенерировано tools/import_sdamgia.py. Личное использование. */\n")
+        fh.write(f"window.BLANK_{args.subject.upper()} = ")
+        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write(";\n")
+        fh.write("window.BLANK_KEYS = window.BLANK_KEYS || {};\n")
+        fh.write(f"window.BLANK_KEYS.{args.subject} = ")
+        json.dump(keys_payload, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write(";\n")
+    print(f"Готово: {data_file}")
+
+
+if __name__ == "__main__":
+    main()
