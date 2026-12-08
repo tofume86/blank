@@ -1,0 +1,26 @@
+{
+  "name": "blank — баллы ЦТ и ЦЭ",
+  "short_name": "blank",
+  "description": "Проверка ответов и подсчёт баллов ЦТ и ЦЭ: физика, математика, русский язык.",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFEBE0",
+  "theme_color": "#12120E",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
