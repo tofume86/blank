@@ -146,8 +146,11 @@ $BT/apksigner sign --ks ~/.android/debug.keystore \
 
 ### APK из CI
 
-При каждом пуше в `main` workflow `.github/workflows/android.yml` собирает APK
-и публикует его в Releases:
+APK собирается вручную: вкладка Actions → «Build Android APK» → Run workflow
+(или `gh workflow run android.yml`). На каждый пуш он не запускается — сайт и
+контент обновляются через Pages, а мобильная сборка занимает ~15 минут.
+
+Собранный APK публикуется в Releases:
 <https://github.com/tofume86/blank/releases/latest/download/blank.apk>.
 
 APK подписан ключом из секретов репозитория (`ANDROID_KEY_*`), поэтому новая

@@ -1,8 +1,8 @@
 name: Build Android APK
 
+# APK собирается только вручную: контент и сайт обновляются на каждый пуш,
+# а мобильная сборка занимает ~15 минут и нужна редко.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
