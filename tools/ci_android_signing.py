@@ -27,9 +27,9 @@ PROPS = ANDROID / "keystore.properties"
 SIGNING_CONFIG = '''    signingConfigs {
         create("release") {
             val keystorePropertiesFile = rootProject.file("keystore.properties")
-            val keystoreProperties = java.util.Properties()
+            val keystoreProperties = Properties()
             if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
             }
             storeFile = file(keystoreProperties["storeFile"] as String)
             storePassword = keystoreProperties["password"] as String
@@ -81,6 +81,14 @@ def patch_gradle():
     text = GRADLE.read_text(encoding="utf-8")
     if "signingConfigs" in text:
         return
+
+    imports = ""
+    if "import java.util.Properties" not in text:
+        imports += "import java.util.Properties\n"
+    if "import java.io.FileInputStream" not in text:
+        imports += "import java.io.FileInputStream\n"
+    if imports:
+        text = imports + text
 
     marker = "    buildTypes {"
     if marker not in text:
