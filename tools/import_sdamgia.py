@@ -90,7 +90,7 @@ def parse_methodist(page, years):
     items = []
     year_re = re.compile(r"(20\d\d)\s*[−–-]\s*(20\d\d)")
     link_re = re.compile(
-        r'<a[^>]+href="((?:https?://[^"]+)?/test\?id=\d+)"[^>]*>\s*Вариант\s*(\d+)\s*</a>',
+        r'<a[^>]+href="((?:https?://[^"]+)?/test\?id=\d+(?:&[^"]*)?)"[^>]*>\s*Вариант\s*(\d+)\s*</a>',
         re.I,
     )
     for match in link_re.finditer(page):
@@ -101,7 +101,8 @@ def parse_methodist(page, years):
         year = int(found[-1][1])
         if years and year not in years:
             continue
-        items.append((year, int(match.group(2)), match.group(1)))
+        url = re.sub(r"(rus|math|phys)_(ct|ce)\.", r"\1-\2.", match.group(1))
+        items.append((year, int(match.group(2)), url))
     # одинаковые пары год/вариант встречаются в разных секциях — берём первый
     seen = set()
     unique = []
@@ -209,7 +210,7 @@ def main():
 
     jobs = []  # (format, year, variant, url)
     for methodist in args.methodist:
-        methodist = re.sub(r"(russian|math|physics)_(ct|ce)\.", r"\1-\2.", methodist)
+        methodist = re.sub(r"(rus|math|phys)_(ct|ce)\.", r"\1-\2.", methodist)
         page = fetch(methodist)
         fmt = args.format or ("ce" if "ce.sdamgia" in methodist else "ct")
         if "rus-ce" in methodist:
