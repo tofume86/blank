@@ -1,0 +1,130 @@
+/* Собрано tools/build_subjects.py из content/subjects.json. Не править вручную. */
+window.BLANK_SUBJECTS = {
+  "meta": {
+    "generated": "tools/build_subjects.py",
+    "version": 1,
+    "count": 8
+  },
+  "subjects": [
+    {
+      "id": "russian",
+      "code": "РУС",
+      "index": "01",
+      "name": "Русский язык",
+      "short": "Русский",
+      "desc": "Орфография, пунктуация, лексика и культура речи.",
+      "icon": "text",
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
+      "options": 5,
+      "status": "ready"
+    },
+    {
+      "id": "math",
+      "code": "МАТ",
+      "index": "02",
+      "name": "Математика",
+      "short": "Математика",
+      "desc": "Числа и вычисления, уравнения и неравенства, функции, геометрия.",
+      "icon": "zap",
+      "parts": {
+        "a": 10,
+        "b": 20
+      },
+      "options": 5,
+      "status": "ready"
+    },
+    {
+      "id": "physics",
+      "code": "ФИЗ",
+      "index": "03",
+      "name": "Физика",
+      "short": "Физика",
+      "desc": "Механика, молекулярная физика и термодинамика, электричество, оптика.",
+      "icon": "atom",
+      "parts": {
+        "a": 10,
+        "b": 20
+      },
+      "options": 5,
+      "status": "ready"
+    },
+    {
+      "id": "belarusian",
+      "code": "БЕЛ",
+      "index": "04",
+      "name": "Белорусский язык",
+      "short": "Белорусский",
+      "desc": "Арфаграфія, пунктуацыя, лексіка і культура маўлення.",
+      "icon": "text",
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
+      "options": 5,
+      "status": "soon"
+    },
+    {
+      "id": "english",
+      "code": "АНГ",
+      "index": "05",
+      "name": "Английский язык",
+      "short": "Английский",
+      "desc": "Лексика, грамматика и понимание прочитанного.",
+      "icon": "globe",
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
+      "options": 5,
+      "status": "soon"
+    },
+    {
+      "id": "chemistry",
+      "code": "ХИМ",
+      "index": "06",
+      "name": "Химия",
+      "short": "Химия",
+      "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
+      "icon": "flask",
+      "parts": {
+        "a": 18,
+        "b": 20
+      },
+      "options": 5,
+      "status": "soon"
+    },
+    {
+      "id": "biology",
+      "code": "БИО",
+      "index": "07",
+      "name": "Биология",
+      "short": "Биология",
+      "desc": "Ботаника, зоология, анатомия человека, общая биология.",
+      "icon": "leaf",
+      "parts": {
+        "a": 18,
+        "b": 20
+      },
+      "options": 5,
+      "status": "soon"
+    },
+    {
+      "id": "social",
+      "code": "ОБЩ",
+      "index": "08",
+      "name": "Обществоведение",
+      "short": "Общество",
+      "desc": "Человек и общество, экономика, политика, право и духовная культура.",
+      "icon": "people",
+      "parts": {
+        "a": 18,
+        "b": 20
+      },
+      "options": 5,
+      "status": "soon"
+    }
+  ]
+};

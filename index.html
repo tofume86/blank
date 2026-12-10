@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>blank — баллы ЦТ и ЦЭ по бланку ответов</title>
-<meta name="description" content="blank — сервис для проверки ответов и расчёта баллов ЦТ и ЦЭ по предметам: физика, математика, русский язык.">
+<meta name="description" content="blank — сервис для проверки ответов и расчёта баллов ЦТ и ЦЭ по основным предметам: математика, физика, русский и белорусский язык, английский, химия, биология, обществоведение.">
 <link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12120E">
@@ -22,7 +22,7 @@
 
 <div class="strip mono-sm">
   <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
-  <div class="strip__mid">ЦТ и ЦЭ · физика, математика, русский</div>
+  <div class="strip__mid">ЦТ и ЦЭ · основные предметы</div>
   <div class="strip__r"><span>Лист 01 / 01</span></div>
 </div>
 
@@ -112,52 +112,7 @@
         <p class="sec-head__lead">Для каждого предмета — бланк ответов по структуре работы: часть А и часть В. Доступны ЦТ и ЦЭ разных лет, по четыре варианта.</p>
       </div>
 
-      <div class="grid">
-        <a class="card" href="subject.html?subject=russian">
-          <div class="card__top">
-            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span>
-            <span class="card__code">РУС · 01</span>
-          </div>
-          <h3>Русский язык</h3>
-          <p class="card__desc">Орфография, пунктуация, лексика и культура речи.</p>
-          <dl class="card__stats">
-            <div><dt>Заданий</dt><dd>40</dd></div>
-            <div><dt>Часть А</dt><dd>18</dd></div>
-            <div><dt>Часть В</dt><dd>22</dd></div>
-          </dl>
-          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
-        </a>
-
-        <a class="card" href="subject.html?subject=math">
-          <div class="card__top">
-            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 3 4 14h6l-1 7 9-11h-6z"/></svg></span>
-            <span class="card__code">МАТ · 02</span>
-          </div>
-          <h3>Математика</h3>
-          <p class="card__desc">Числа и вычисления, уравнения и неравенства, функции, геометрия.</p>
-          <dl class="card__stats">
-            <div><dt>Заданий</dt><dd>30</dd></div>
-            <div><dt>Часть А</dt><dd>18</dd></div>
-            <div><dt>Часть В</dt><dd>12</dd></div>
-          </dl>
-          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
-        </a>
-
-        <a class="card" href="subject.html?subject=physics">
-          <div class="card__top">
-            <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/></svg></span>
-            <span class="card__code">ФИЗ · 03</span>
-          </div>
-          <h3>Физика</h3>
-          <p class="card__desc">Механика, молекулярная физика и термодинамика, электричество, оптика.</p>
-          <dl class="card__stats">
-            <div><dt>Заданий</dt><dd>30</dd></div>
-            <div><dt>Часть А</dt><dd>18</dd></div>
-            <div><dt>Часть В</dt><dd>12</dd></div>
-          </dl>
-          <div class="card__cta"><span>Открыть</span><span class="ar" aria-hidden="true">→</span></div>
-        </a>
-      </div>
+      <div class="grid" data-subjects></div>
     </div>
   </section>
 
@@ -176,7 +131,7 @@
           <span class="step__bar"></span>
           <span class="step__num">01</span>
           <h3>Выберите предмет и вариант</h3>
-          <p>В каталоге — физика, математика и русский язык. Укажите ЦТ или ЦЭ, год и номер варианта.</p>
+          <p>В каталоге — все основные предметы ЦТ и ЦЭ. Укажите предмет, ЦТ или ЦЭ, год и номер варианта.</p>
         </li>
         <li class="step">
           <span class="step__bar"></span>
@@ -236,6 +191,8 @@
   </div>
 </footer>
 
+<script src="assets/data/subjects.js"></script>
+<script src="assets/js/catalog.js"></script>
 <script src="assets/js/live.js"></script>
 </body>
 </html>

@@ -169,11 +169,50 @@
 <script src="assets/js/engine.js"></script>
 <script src="assets/data/scoring.js"></script>
 <script src="assets/data/keys.js"></script>
-<script src="assets/data/physics.js?v=20251203b"></script>
-<script src="assets/data/math.js?v=20251203b"></script>
-<script src="assets/data/russian.js?v=20251203-rus"></script>
-<script src="assets/js/data.js?v=20251203b"></script>
-<script src="assets/js/test.js?v=20251203b"></script>
+<script src="assets/data/subjects.js"></script>
+<script src="assets/js/data.js?v=20261210"></script>
+<script src="assets/js/test.js?v=20261210"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.BLANK;
+
+  function showEmpty(code, title, text) {
+    var bar = document.getElementById('mobileBar');
+    if (bar) bar.style.display = 'none';
+    var root = document.getElementById('testRoot');
+    if (root) {
+      root.innerHTML = '<div class="wrap"><div class="empty-state">' +
+        '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">' + code + '</div>' +
+        '<h1>' + title + '</h1>' +
+        '<p>' + text + '</p>' +
+        '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+        '</div></div>';
+    }
+  }
+
+  var subject = B.getSubject(B.param('subject'));
+  if (!subject) {
+    showEmpty('Ошибка 404 · Предмет не найден', 'Такого предмета пока нет',
+      'Выберите предмет в каталоге.');
+    return;
+  }
+  if (subject.status !== 'ready') {
+    showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
+      'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
+    return;
+  }
+
+  B.loadSubject(subject.id, function (error) {
+    if (error) {
+      showEmpty('Ошибка загрузки', 'Не удалось загрузить данные предмета',
+        'Обновите страницу или выберите вариант заново.');
+      return;
+    }
+    window.BLANK_TEST_START();
+  });
+})();
+</script>
 <script src="assets/js/live.js"></script>
 </body>
 </html>

@@ -12,11 +12,7 @@
 
   var SCORING = window.BLANK_SCORING || { meta: { years: [] }, profiles: {} };
   var KEYS = window.BLANK_KEYS || {};
-  var CONTENT = {
-    physics: window.BLANK_PHYSICS || {},
-    russian: window.BLANK_RUSSIAN || {},
-    math: window.BLANK_MATH || {}
-  };
+  var REGISTRY = window.BLANK_SUBJECTS || { subjects: [] };
 
   var FORMATS = {
     ct: {
@@ -31,66 +27,18 @@
     }
   };
 
-  var SUBJECTS = [
-    {
-      id: 'russian',
-      code: 'РУС',
-      index: '01',
-      name: 'Русский язык',
-      short: 'Русский',
-      desc: 'Орфография, пунктуация, лексика и культура речи.',
-      parts: { a: 18, b: 22 },
-      status: 'ready'
-    },
-    {
-      id: 'math',
-      code: 'МАТ',
-      index: '02',
-      name: 'Математика',
-      short: 'Математика',
-      desc: 'Числа и вычисления, уравнения и неравенства, функции, геометрия.',
-      parts: { a: 10, b: 20 },
-      status: 'ready'
-    },
-    {
-      id: 'physics',
-      code: 'ФИЗ',
-      index: '03',
-      name: 'Физика',
-      short: 'Физика',
-      desc: 'Механика, молекулярная физика и термодинамика, электричество, оптика.',
-      parts: { a: 10, b: 20 },
-      status: 'ready'
-    }
-  ];
+  /* Список предметов — из content/subjects.json (assets/data/subjects.js). */
+  var SUBJECTS = (REGISTRY.subjects || []).slice();
+  var SOON = SUBJECTS.filter(function (subject) {
+    return subject.status !== 'ready';
+  });
 
-  /* Предметы, которых пока нет в каталоге. */
-  var SOON = [
-    {
-      id: 'biology',
-      code: 'БИО',
-      index: '04',
-      name: 'Биология',
-      desc: 'Ботаника, зоология, анатомия человека, общая биология.',
-      parts: { a: 18, b: 12 }
-    },
-    {
-      id: 'history',
-      code: 'ИСТ',
-      index: '05',
-      name: 'История',
-      desc: 'История Беларуси и всемирная история в датах и событиях.',
-      parts: { a: 18, b: 12 }
-    },
-    {
-      id: 'english',
-      code: 'АНГ',
-      index: '06',
-      name: 'Английский язык',
-      desc: 'Лексика, грамматика и понимание прочитанного.',
-      parts: { a: 18, b: 12 }
-    }
-  ];
+  /* Данные предмета подключаются отдельным файлом assets/data/<id>.js
+     (лениво, по требованию страницы) — см. loadSubject ниже. */
+  function contentRoot(subjectId) {
+    var key = 'BLANK_' + String(subjectId || '').toUpperCase();
+    return window[key] || null;
+  }
 
   var DEFAULT_VARIANTS = [1, 2, 3, 4];
   var KEY_STATUS_LABEL = {
@@ -125,37 +73,70 @@
     return formatId === 'ce' ? exam.indexOf('ЦЭ') !== -1 : exam.indexOf('ЦТ') !== -1;
   }
 
+  /* Годы: если для предмета есть контент — берём годы из контента,
+     иначе — годы из профилей расчёта. Профиль нужен только для балла,
+     поэтому контент без профиля (новый предмет) всё равно доступен. */
   function yearsFor(subjectId, formatId) {
+    var contentYears = yearsWithContent(subjectId, formatId);
+    if (contentYears.length) {
+      return contentYears.sort(function (a, b) { return b - a; });
+    }
     var all = profilesFor(subjectId);
     var out = [];
     for (var year in all) {
       if (!Object.prototype.hasOwnProperty.call(all, year)) continue;
       if (profileSupports(all[year], formatId)) out.push(Number(year));
     }
-    var contentYears = yearsWithContent(subjectId, formatId);
-    if (contentYears.length) {
-      out = out.filter(function (year) { return contentYears.indexOf(year) !== -1; });
-    }
     return out.sort(function (a, b) { return b - a; });
   }
 
   function yearsWithContent(subjectId, formatId) {
-    var byYear = CONTENT[subjectId];
+    var byYear = contentRoot(subjectId);
     if (!byYear) return [];
     return Object.keys(byYear).filter(function (year) {
       return byYear[year][formatId];
     }).map(Number);
   }
 
+  function hasContent(subjectId) {
+    return yearsWithContent(subjectId, 'ct').length > 0 ||
+      yearsWithContent(subjectId, 'ce').length > 0;
+  }
+
   function contentFor(subjectId, formatId, year, variant) {
-    var byYear = CONTENT[subjectId];
+    var byYear = contentRoot(subjectId);
     var byFormat = byYear && byYear[String(year)];
     var byVariant = byFormat && byFormat[formatId];
     return (byVariant && byVariant[String(variant)]) || null;
   }
 
-  /* Структура бланка берётся из профиля конкретного года. */
-  function structure(subjectId, year) {
+  /* Структура варианта по самим заданиям: нужна для старых лет,
+     где официальной таблицы перевода нет, а бланк должен совпадать
+     с реальным вариантом. */
+  function contentStructure(subjectId, formatId, year, variant) {
+    var content = contentFor(subjectId, formatId, year, variant);
+    if (!content || !content.length) return null;
+
+    var a = 0;
+    var b = 0;
+    var options = 0;
+    content.forEach(function (task) {
+      if (task.part === 'A') {
+        a = Math.max(a, Number(task.n) || 0);
+        if (task.options && task.options.length) {
+          options = Math.max(options, task.options.length);
+        }
+      } else if (task.part === 'B') {
+        b = Math.max(b, Number(task.n) || 0);
+      }
+    });
+    if (!a && !b) return null;
+    return { a: a, b: b, options: options };
+  }
+
+  /* Структура бланка: профиль года, затем задания варианта,
+     затем запасной вариант из реестра предметов. */
+  function structure(subjectId, year, formatId, variant) {
     var prof = profile(subjectId, year);
     if (prof && prof.structure) {
       return {
@@ -165,23 +146,49 @@
         approximate: !!prof.approximate
       };
     }
+
     var subject = getSubject(subjectId);
-    var parts = subject ? subject.parts : { a: 18, b: 12 };
-    return { a: parts.a, b: parts.b, options: 5, approximate: false };
+    var fallbackOptions = (subject && subject.options) || 5;
+    var fromContent = contentStructure(subjectId, formatId, year, variant);
+    if (fromContent) {
+      return {
+        a: fromContent.a,
+        b: fromContent.b,
+        options: fromContent.options || fallbackOptions,
+        approximate: false
+      };
+    }
+
+    var parts = subject ? subject.parts : { a: 18, b: 22 };
+    return {
+      a: parts.a,
+      b: parts.b,
+      options: fallbackOptions,
+      approximate: false
+    };
   }
 
-  function totalTasks(subjectId, year) {
-    var s = structure(subjectId, year);
+  function totalTasks(subjectId, year, formatId, variant) {
+    var s = structure(subjectId, year, formatId, variant);
     return s.a + s.b;
+  }
+
+  /* Вариантов ответа в задании: у части заданий их 4, у части — 5
+     (например, английский язык), поэтому число берётся из задания. */
+  function optionNumbers(s, task) {
+    var count = task && task.options && task.options.length
+      ? task.options.length
+      : s.options;
+    var opts = [];
+    for (var i = 1; i <= count; i++) opts.push(i);
+    return opts;
   }
 
   /* Структура бланка: задания без текстов, только номера и часть. */
   function buildQuestions(subjectId, year, formatId, variant) {
-    var s = structure(subjectId, year);
+    var s = structure(subjectId, year, formatId, variant);
     var list = [];
     var i;
-    var opts = [];
-    for (i = 1; i <= s.options; i++) opts.push(i);
 
     var content = contentFor(subjectId, formatId, year, variant);
     var media = {};
@@ -192,7 +199,11 @@
     }
 
     for (i = 1; i <= s.a; i++) {
-      list.push({ id: 'a' + i, part: 'A', n: i, options: opts.slice(), media: media['A' + i] || null });
+      list.push({
+        id: 'a' + i, part: 'A', n: i,
+        options: optionNumbers(s, media['A' + i]),
+        media: media['A' + i] || null
+      });
     }
     for (i = 1; i <= s.b; i++) {
       list.push({ id: 'b' + i, part: 'B', n: i, media: media['B' + i] || null });
@@ -226,7 +237,7 @@
   }
 
   function variantsFor(subjectId, formatId, year) {
-    var content = CONTENT[subjectId];
+    var content = contentRoot(subjectId);
     var byFormat = content && content[String(year)] && content[String(year)][formatId];
     if (byFormat) {
       return Object.keys(byFormat).map(Number).sort(function (a, b) { return a - b; });
@@ -253,7 +264,7 @@
   }
 
   function bestPick(subjectId) {
-    var content = CONTENT[subjectId];
+    var content = contentRoot(subjectId);
     if (content) {
       var contentYears = Object.keys(content).map(Number).sort(function (a, b) { return b - a; });
       for (var i = 0; i < contentYears.length; i++) {
@@ -333,7 +344,7 @@
       };
     }
 
-    var questions = buildQuestions(payload.subject, payload.year);
+    var questions = buildQuestions(payload.subject, payload.year, payload.format, payload.variant);
     var tasks = [];
     var answersA = new Array(questions.length);
     var answersB = new Array(questions.length);
@@ -491,16 +502,54 @@
     } catch (e) { /* noop */ }
   }
 
+  /* ---------- загрузка данных предмета ---------- */
+
+  var loading = {};
+
+  function flush(subjectId, error) {
+    var callbacks = loading[subjectId] || [];
+    delete loading[subjectId];
+    callbacks.forEach(function (cb) { cb(error); });
+  }
+
+  /* Подключает assets/data/<id>.js, если он ещё не загружен.
+     done(error) вызывается один раз на каждый вызов. */
+  function loadSubject(subjectId, done) {
+    var id = String(subjectId || '');
+    var key = 'BLANK_' + id.toUpperCase();
+    if (!id || window[key]) {
+      done(null);
+      return;
+    }
+    if (loading[id]) {
+      loading[id].push(done);
+      return;
+    }
+    loading[id] = [done];
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'assets/data/' + id + '.js';
+    script.onload = function () { flush(id, null); };
+    script.onerror = function () {
+      flush(id, new Error('Не удалось загрузить данные предмета'));
+    };
+    document.head.appendChild(script);
+  }
+
   window.BLANK = {
     FORMATS: FORMATS,
     SUBJECTS: SUBJECTS,
     SOON: SOON,
+    REGISTRY: REGISTRY,
     VARIANTS: DEFAULT_VARIANTS,
     getSubject: getSubject,
     getFormat: getFormat,
     profile: profile,
     profileSupports: profileSupports,
     yearsFor: yearsFor,
+    hasContent: hasContent,
+    loadSubject: loadSubject,
     structure: structure,
     totalTasks: totalTasks,
     buildQuestions: buildQuestions,

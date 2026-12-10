@@ -24,25 +24,43 @@ from concurrent.futures import ThreadPoolExecutor
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUBJECT_DEFAULTS = {
+
+FALLBACK_DEFAULTS = {
     "russian": {"partA": 18, "base": "https://rus-ct.sdamgia.ru"},
     "math": {"partA": 10, "base": "https://math-ct.sdamgia.ru"},
     "physics": {"partA": 10, "base": "https://phys-ct.sdamgia.ru"},
 }
-FORMAT_HOST = {
-    "russian": {
-        "ct": "https://rus-ct.sdamgia.ru",
-        "ce": "https://rus-ce.sdamgia.ru",
-    },
-    "math": {
-        "ct": "https://math-ct.sdamgia.ru",
-        "ce": "https://math-ce.sdamgia.ru",
-    },
-    "physics": {
-        "ct": "https://phys-ct.sdamgia.ru",
-        "ce": "https://phys-ce.sdamgia.ru",
-    },
+FALLBACK_HOSTS = {
+    "russian": {"ct": "https://rus-ct.sdamgia.ru", "ce": "https://rus-ce.sdamgia.ru"},
+    "math": {"ct": "https://math-ct.sdamgia.ru", "ce": "https://math-ce.sdamgia.ru"},
+    "physics": {"ct": "https://phys-ct.sdamgia.ru", "ce": "https://phys-ce.sdamgia.ru"},
 }
+
+
+def load_subjects():
+    """Предметы и адреса sdamgia из content/subjects.json."""
+    path = os.path.join(ROOT, "content", "subjects.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            subjects = json.load(fh)["subjects"]
+    except (OSError, ValueError, KeyError):
+        return FALLBACK_DEFAULTS, FALLBACK_HOSTS
+
+    defaults = {}
+    hosts = {}
+    for subject in subjects:
+        source = subject.get("import") or {}
+        ct = source.get("ct") or ""
+        ce = source.get("ce") or ""
+        defaults[subject["id"]] = {
+            "partA": source.get("partA", 18),
+            "base": ct,
+        }
+        hosts[subject["id"]] = {"ct": ct, "ce": ce}
+    return defaults, hosts
+
+
+SUBJECT_DEFAULTS, FORMAT_HOST = load_subjects()
 
 
 def fetch(url, retries=4, with_url=False):
@@ -213,8 +231,7 @@ def main():
         methodist = re.sub(r"(rus|math|phys)_(ct|ce)\.", r"\1-\2.", methodist)
         page = fetch(methodist)
         fmt = args.format or ("ce" if "ce.sdamgia" in methodist else "ct")
-        if "rus-ce" in methodist:
-            base = FORMAT_HOST["ce"]
+        base = FORMAT_HOST[args.subject][fmt]
         for year, variant, url in parse_methodist(page, years):
             jobs.append((fmt, year, variant, url))
 
@@ -234,8 +251,10 @@ def main():
 
     def load_variant(job):
         fmt, year, variant, url = job
-        host = FORMAT_HOST[args.subject][fmt] if "sdamgia" not in url else ""
+        host = FORMAT_HOST[args.subject][fmt] if "sdamgia" not in url and "reshu" not in url else ""
         full = url if url.startswith("http") else (host or base) + url
+        # ссылки с подчёркиванием (en_ct.reshu.by) не проходят проверку TLS
+        full = re.sub(r"^https://([a-z]+)_(ct|ce)\.", r"https://\1-\2.", full)
         struct = structure_for(args.subject, year) or {}
         year_part_a = args.partA or struct.get("partA") or part_a
         page, final = fetch(full, with_url=True)

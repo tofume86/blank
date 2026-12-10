@@ -2,7 +2,7 @@
    blank — страница бланка ответов
    ============================================================ */
 
-(function () {
+window.BLANK_TEST_START = function () {
   'use strict';
 
   var B = window.BLANK;
@@ -57,7 +57,7 @@
   var sheetScore = document.querySelector('#sheetAside .sheet__score b');
 
   /* ---------- параметры страницы ---------- */
-  var struct = B.structure(subject.id, params.year);
+  var struct = B.structure(subject.id, params.year, params.format, params.variant);
   var total = struct.a + struct.b;
   var keyStatus = B.variantStatus(subject.id, params.format, params.year, params.variant);
   var fmtLabel = format.label;
@@ -308,6 +308,9 @@
     var prof = B.profile(subject.id, params.year);
     var approx = prof && prof.approximate;
     if (keyStatus === 'ready') {
+      if (!prof) {
+        return '<span>Ключи ответов подключены</span><span>Перевод баллов для этого года не заведён</span>';
+      }
       return approx
         ? '<span>Ключи ответов подключены</span><span>Для этого года балл ориентировочный: ±5–10</span>'
         : '<span>Ключи ответов подключены</span><span>Часть А — ' + struct.a + ', часть В — ' + struct.b + ' · схема ' + params.year + ' года</span>';
@@ -603,6 +606,9 @@
         text = '<strong>Такого экзамена в этом году не было.</strong> Проверьте формат: ЦЭ проводится с 2023 года.';
       } else if (score.reason === 'error') {
         text = '<strong>Не удалось рассчитать балл.</strong> Обновите страницу и попробуйте снова. Ответы сохранены.';
+      } else if (score.reason === 'profile') {
+        text = '<strong>Перевод баллов для этого года не заведён.</strong> Ключи ответов есть — ' +
+          'можно сверить ответы по разбору, но тестовый балл не считается.';
       } else {
         text = '<strong>Нет профиля расчёта.</strong> Для выбранного года не найдена схема начисления и таблица перевода.';
       }
@@ -655,7 +661,7 @@
       : '<b class="is-empty">—</b>';
     var testHtml = ok
       ? '<b>' + score.test + '</b><em>/100</em>'
-      : '<b class="is-empty">—</b><em>/100</em>';
+      : '<b class="is-empty">—</b>';
 
     var heading = ok
       ? (score.approximate ? 'Балл рассчитан ориентировочно' : 'Балл рассчитан')
@@ -664,6 +670,17 @@
     var stamp = ok
       ? (score.approximate ? 'Ориентировочно' : (score.status === 'ready' ? 'Проверено' : 'Черновые ключи'))
       : 'Бланк сдан';
+
+    var primaryCaption = ok
+      ? (score.approximate
+        ? 'взвешенный балл по модели года'
+        : 'начислено по схеме ' + params.year + ' года')
+      : (score.reason === 'profile'
+        ? 'схема начисления для этого года не заведена'
+        : 'балл не начислен');
+    var testCaption = ok
+      ? 'перевод по таблице ' + params.year + ' года'
+      : 'перевод баллов не заведён';
 
     var stats = ok
       ? '<div class="result__stats result__stats--4">' +
@@ -693,12 +710,12 @@
             '<div class="result__score">' +
               '<div class="result__label">Первичный балл</div>' +
               '<div class="result__value">' + primaryHtml + '</div>' +
-              '<small>' + (ok && score.approximate ? 'взвешенный балл по модели года' : 'начислено по схеме ' + params.year + ' года') + '</small>' +
+              '<small>' + primaryCaption + '</small>' +
             '</div>' +
             '<div class="result__score">' +
               '<div class="result__label">Тестовый балл</div>' +
               '<div class="result__value">' + testHtml + '</div>' +
-              '<small>перевод по таблице ' + params.year + ' года</small>' +
+              '<small>' + testCaption + '</small>' +
             '</div>' +
           '</div>' +
           stats +
@@ -791,4 +808,4 @@
   renderQuestions();
   renderSheet();
   updateProgress();
-})();
+};

@@ -165,206 +165,234 @@
 <script src="assets/js/engine.js"></script>
 <script src="assets/data/scoring.js"></script>
 <script src="assets/data/keys.js"></script>
-<script src="assets/data/physics.js?v=20251203b"></script>
-<script src="assets/data/math.js?v=20251203b"></script>
-<script src="assets/data/russian.js?v=20251203-rus"></script>
-<script src="assets/js/data.js?v=20251203b"></script>
+<script src="assets/data/subjects.js"></script>
+<script src="assets/js/data.js?v=20261210"></script>
 <script>
 (function () {
   'use strict';
 
   var B = window.BLANK;
+
+  function showEmpty(code, title, text) {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="empty-state">' +
+      '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">' + code + '</div>' +
+      '<h1>' + title + '</h1>' +
+      '<p>' + text + '</p>' +
+      '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+      '</div></div>';
+  }
+
   var subject = B.getSubject(B.param('subject'));
 
   if (!subject) {
-    document.getElementById('app').innerHTML =
-      '<div class="wrap"><div class="empty-state">' +
-      '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">Ошибка 404 · Предмет не найден</div>' +
-      '<h1>Такого предмета пока нет</h1>' +
-      '<p>В каталоге доступны физика, математика и русский язык. Выберите один из них.</p>' +
-      '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
-      '</div></div>';
+    showEmpty('Ошибка 404 · Предмет не найден', 'Такого предмета пока нет',
+      'Выберите предмет в каталоге.');
+    return;
+  }
+  if (subject.status !== 'ready') {
+    showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
+      'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
     return;
   }
 
-  var initial = B.bestPick(subject.id);
-  var state = { format: initial.format, year: initial.year, variant: initial.variant };
+  function start() {
+    if (!B.hasContent(subject.id)) {
+      showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
+        'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
+      return;
+    }
 
-  document.title = subject.name + ' — blank';
+    var initial = B.bestPick(subject.id);
+    var state = { format: initial.format, year: initial.year, variant: initial.variant };
 
-  var els = {
-    crumb: document.getElementById('crumbName'),
-    title: document.getElementById('subjectTitle'),
-    code: document.getElementById('subjectCode'),
-    lead: document.getElementById('subjectLead'),
-    tasks: document.getElementById('factTasks'),
-    a: document.getElementById('factA'),
-    b: document.getElementById('factB'),
-    formatBtns: document.getElementById('formatBtns'),
-    years: document.getElementById('yearChips'),
-    variants: document.getElementById('variantBtns'),
-    legend: document.getElementById('variantLegend'),
-    start: document.getElementById('startBtn'),
-    hint: document.getElementById('startHint'),
-    sumForm: document.getElementById('sumForm'),
-    sumSubject: document.getElementById('sumSubject'),
-    sumFormat: document.getElementById('sumFormat'),
-    sumYear: document.getElementById('sumYear'),
-    sumVariant: document.getElementById('sumVariant'),
-    sumTasks: document.getElementById('sumTasks'),
-    sumA: document.getElementById('sumA'),
-    sumB: document.getElementById('sumB')
-  };
+    document.title = subject.name + ' — blank';
 
-  els.crumb.textContent = subject.name;
-  els.title.textContent = subject.name;
-  els.code.textContent = subject.code + ' · ' + subject.index;
-  els.lead.textContent = subject.desc;
-
-  function currentYears() {
-    return B.yearsFor(subject.id, state.format);
-  }
-
-  function currentVariants() {
-    return B.variantsFor(subject.id, state.format, state.year);
-  }
-
-  function renderLegend() {
-    var order = ['ready', 'draft', 'incomplete', 'missing'];
-    els.legend.innerHTML = order.map(function (key) {
-      return '<span><i class="dot dot--' + key + '"></i>' + B.KEY_STATUS_LABEL[key] + '</span>';
-    }).join('');
-  }
-
-  function renderYears() {
-    var years = currentYears();
-    els.years.innerHTML = '';
-    years.forEach(function (year) {
-      var prof = B.profile(subject.id, year);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
-      btn.textContent = year;
-      btn.title = prof && prof.approximate ? 'Балл ориентировочный: ±5–10' : (prof ? prof.label : '');
-      btn.setAttribute('aria-pressed', String(year === state.year));
-      btn.addEventListener('click', function () {
-        state.year = year;
-        renderYears();
-        renderVariants();
-        update();
-      });
-      els.years.appendChild(btn);
-    });
-  }
-
-  function renderVariants() {
-    var list = currentVariants();
-    if (list.indexOf(state.variant) === -1) state.variant = list[0];
-    els.variants.innerHTML = '';
-
-    list.forEach(function (v) {
-      var status = B.variantStatus(subject.id, state.format, state.year, v);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'variant variant--' + status;
-      btn.setAttribute('aria-pressed', String(v === state.variant));
-      btn.setAttribute('aria-label', B.variantLabel(v) + ' — ' + B.KEY_STATUS_LABEL[status]);
-      btn.title = B.KEY_STATUS_LABEL[status];
-      btn.innerHTML = '<span>' + v + '</span><i class="variant__dot" aria-hidden="true"></i>';
-      btn.addEventListener('click', function () {
-        state.variant = v;
-        renderVariants();
-        update();
-      });
-      els.variants.appendChild(btn);
-    });
-  }
-
-  function update() {
-    var format = B.getFormat(state.format);
-    var struct = B.structure(subject.id, state.year);
-    var status = B.variantStatus(subject.id, state.format, state.year, state.variant);
-    var total = struct.a + struct.b;
-
-    var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
-      '&format=' + encodeURIComponent(state.format) +
-      '&year=' + encodeURIComponent(state.year) +
-      '&variant=' + encodeURIComponent(state.variant);
-
-    els.start.href = href;
-    // открытие бланка с этой страницы всегда начинает попытку заново
-    els.start.onclick = function () {
-      B.clearAnswers({ subject: subject.id, format: state.format,
-                       year: state.year, variant: state.variant });
+    var els = {
+      crumb: document.getElementById('crumbName'),
+      title: document.getElementById('subjectTitle'),
+      code: document.getElementById('subjectCode'),
+      lead: document.getElementById('subjectLead'),
+      tasks: document.getElementById('factTasks'),
+      a: document.getElementById('factA'),
+      b: document.getElementById('factB'),
+      formatBtns: document.getElementById('formatBtns'),
+      years: document.getElementById('yearChips'),
+      variants: document.getElementById('variantBtns'),
+      legend: document.getElementById('variantLegend'),
+      start: document.getElementById('startBtn'),
+      hint: document.getElementById('startHint'),
+      sumForm: document.getElementById('sumForm'),
+      sumSubject: document.getElementById('sumSubject'),
+      sumFormat: document.getElementById('sumFormat'),
+      sumYear: document.getElementById('sumYear'),
+      sumVariant: document.getElementById('sumVariant'),
+      sumTasks: document.getElementById('sumTasks'),
+      sumA: document.getElementById('sumA'),
+      sumB: document.getElementById('sumB')
     };
-    els.start.innerHTML = 'Открыть бланк · ' + format.label + ' ' + state.year +
-      ' <span class="ar" aria-hidden="true">→</span>';
 
-    els.hint.textContent = B.KEY_STATUS_LABEL[status] + ' · ' + B.taskCount(total) +
-      ' · черновик сохраняется автоматически';
+    els.crumb.textContent = subject.name;
+    els.title.textContent = subject.name;
+    els.code.textContent = subject.code + ' · ' + subject.index;
+    els.lead.textContent = subject.desc;
 
-    els.tasks.textContent = total;
-    els.a.textContent = struct.a;
-    els.b.textContent = struct.b;
+    function currentYears() {
+      return B.yearsFor(subject.id, state.format);
+    }
 
-    els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
-    els.sumSubject.textContent = subject.name;
-    els.sumFormat.textContent = format.label;
-    els.sumYear.textContent = state.year;
-    els.sumVariant.textContent = state.variant;
-    els.sumTasks.textContent = total;
-    els.sumA.textContent = struct.a;
-    els.sumB.textContent = struct.b;
-  }
+    function currentVariants() {
+      return B.variantsFor(subject.id, state.format, state.year);
+    }
 
-  function defaultYearFor(formatId) {
-    var years = B.yearsFor(subject.id, formatId);
-    for (var i = 0; i < years.length; i++) {
-      var list = B.variantsFor(subject.id, formatId, years[i]);
-      for (var j = 0; j < list.length; j++) {
-        if (B.statusWeight(B.variantStatus(subject.id, formatId, years[i], list[j])) > 0) {
-          return years[i];
+    function renderLegend() {
+      var order = ['ready', 'draft', 'incomplete', 'missing'];
+      els.legend.innerHTML = order.map(function (key) {
+        return '<span><i class="dot dot--' + key + '"></i>' + B.KEY_STATUS_LABEL[key] + '</span>';
+      }).join('');
+    }
+
+    function renderYears() {
+      var years = currentYears();
+      els.years.innerHTML = '';
+      years.forEach(function (year) {
+        var prof = B.profile(subject.id, year);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
+        btn.textContent = year;
+        btn.title = prof
+          ? (prof.approximate ? 'Балл ориентировочный: ±5–10' : prof.label)
+          : 'Ключи без перевода балла';
+        btn.setAttribute('aria-pressed', String(year === state.year));
+        btn.addEventListener('click', function () {
+          state.year = year;
+          renderYears();
+          renderVariants();
+          update();
+        });
+        els.years.appendChild(btn);
+      });
+    }
+
+    function renderVariants() {
+      var list = currentVariants();
+      if (list.indexOf(state.variant) === -1) state.variant = list[0];
+      els.variants.innerHTML = '';
+
+      list.forEach(function (v) {
+        var status = B.variantStatus(subject.id, state.format, state.year, v);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'variant variant--' + status;
+        btn.setAttribute('aria-pressed', String(v === state.variant));
+        btn.setAttribute('aria-label', B.variantLabel(v) + ' — ' + B.KEY_STATUS_LABEL[status]);
+        btn.title = B.KEY_STATUS_LABEL[status];
+        btn.innerHTML = '<span>' + v + '</span><i class="variant__dot" aria-hidden="true"></i>';
+        btn.addEventListener('click', function () {
+          state.variant = v;
+          renderVariants();
+          update();
+        });
+        els.variants.appendChild(btn);
+      });
+    }
+
+    function update() {
+      var format = B.getFormat(state.format);
+      var struct = B.structure(subject.id, state.year, state.format, state.variant);
+      var status = B.variantStatus(subject.id, state.format, state.year, state.variant);
+      var total = struct.a + struct.b;
+
+      var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
+        '&format=' + encodeURIComponent(state.format) +
+        '&year=' + encodeURIComponent(state.year) +
+        '&variant=' + encodeURIComponent(state.variant);
+
+      els.start.href = href;
+      // открытие бланка с этой страницы всегда начинает попытку заново
+      els.start.onclick = function () {
+        B.clearAnswers({ subject: subject.id, format: state.format,
+                         year: state.year, variant: state.variant });
+      };
+      els.start.innerHTML = 'Открыть бланк · ' + format.label + ' ' + state.year +
+        ' <span class="ar" aria-hidden="true">→</span>';
+
+      els.hint.textContent = B.KEY_STATUS_LABEL[status] + ' · ' + B.taskCount(total) +
+        ' · черновик сохраняется автоматически';
+
+      els.tasks.textContent = total;
+      els.a.textContent = struct.a;
+      els.b.textContent = struct.b;
+
+      els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
+      els.sumSubject.textContent = subject.name;
+      els.sumFormat.textContent = format.label;
+      els.sumYear.textContent = state.year;
+      els.sumVariant.textContent = state.variant;
+      els.sumTasks.textContent = total;
+      els.sumA.textContent = struct.a;
+      els.sumB.textContent = struct.b;
+    }
+
+    function defaultYearFor(formatId) {
+      var years = B.yearsFor(subject.id, formatId);
+      for (var i = 0; i < years.length; i++) {
+        var list = B.variantsFor(subject.id, formatId, years[i]);
+        for (var j = 0; j < list.length; j++) {
+          if (B.statusWeight(B.variantStatus(subject.id, formatId, years[i], list[j])) > 0) {
+            return years[i];
+          }
         }
       }
+      return years[0];
     }
-    return years[0];
-  }
 
-  function defaultVariantFor(formatId, year) {
-    var list = B.variantsFor(subject.id, formatId, year);
-    var best = list[0];
-    var weight = -1;
-    list.forEach(function (v) {
-      var w = B.statusWeight(B.variantStatus(subject.id, formatId, year, v));
-      if (w > weight) { weight = w; best = v; }
-    });
-    return best;
-  }
+    function defaultVariantFor(formatId, year) {
+      var list = B.variantsFor(subject.id, formatId, year);
+      var best = list[0];
+      var weight = -1;
+      list.forEach(function (v) {
+        var w = B.statusWeight(B.variantStatus(subject.id, formatId, year, v));
+        if (w > weight) { weight = w; best = v; }
+      });
+      return best;
+    }
 
-  Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
-    b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
-  });
-
-  els.formatBtns.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-format]');
-    if (!btn) return;
-    var next = btn.getAttribute('data-format');
-    if (next === state.format) return;
-    state.format = next;
-    state.year = defaultYearFor(next);
-    state.variant = defaultVariantFor(next, state.year);
     Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === next));
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
     });
+
+    els.formatBtns.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-format]');
+      if (!btn) return;
+      var next = btn.getAttribute('data-format');
+      if (next === state.format) return;
+      state.format = next;
+      state.year = defaultYearFor(next);
+      state.variant = defaultVariantFor(next, state.year);
+      Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === next));
+      });
+      renderYears();
+      renderVariants();
+      update();
+    });
+
+    renderLegend();
     renderYears();
     renderVariants();
     update();
-  });
+  }
 
-  renderLegend();
-  renderYears();
-  renderVariants();
-  update();
+  B.loadSubject(subject.id, function (error) {
+    if (error) {
+      showEmpty('Ошибка загрузки', 'Не удалось загрузить данные предмета',
+        'Обновите страницу или выберите предмет заново.');
+      return;
+    }
+    start();
+  });
 })();
 </script>
 <script src="assets/js/live.js"></script>

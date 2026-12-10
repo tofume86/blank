@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "comment": "Единый список предметов. Из него собираются assets/data/subjects.js (карточки каталога и страница предмета) и настройки tools/import_sdamgia.py. Чтобы добавить предмет: допишите запись сюда, положите content/<id>.json и запустите tools/build_subjects.py.",
+  "subjects": [
+    {
+      "id": "russian",
+      "code": "РУС",
+      "index": "01",
+      "name": "Русский язык",
+      "short": "Русский",
+      "desc": "Орфография, пунктуация, лексика и культура речи.",
+      "icon": "text",
+      "parts": { "a": 18, "b": 22 },
+      "options": 5,
+      "status": "ready",
+      "import": {
+        "partA": 18,
+        "ct": "https://rus-ct.sdamgia.ru",
+        "ce": "https://rus-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "math",
+      "code": "МАТ",
+      "index": "02",
+      "name": "Математика",
+      "short": "Математика",
+      "desc": "Числа и вычисления, уравнения и неравенства, функции, геометрия.",
+      "icon": "zap",
+      "parts": { "a": 10, "b": 20 },
+      "options": 5,
+      "status": "ready",
+      "import": {
+        "partA": 10,
+        "ct": "https://math-ct.sdamgia.ru",
+        "ce": "https://math-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "physics",
+      "code": "ФИЗ",
+      "index": "03",
+      "name": "Физика",
+      "short": "Физика",
+      "desc": "Механика, молекулярная физика и термодинамика, электричество, оптика.",
+      "icon": "atom",
+      "parts": { "a": 10, "b": 20 },
+      "options": 5,
+      "status": "ready",
+      "import": {
+        "partA": 10,
+        "ct": "https://phys-ct.sdamgia.ru",
+        "ce": "https://phys-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "belarusian",
+      "code": "БЕЛ",
+      "index": "04",
+      "name": "Белорусский язык",
+      "short": "Белорусский",
+      "desc": "Арфаграфія, пунктуацыя, лексіка і культура маўлення.",
+      "icon": "text",
+      "parts": { "a": 18, "b": 22 },
+      "options": 5,
+      "status": "soon",
+      "import": {
+        "partA": 18,
+        "ct": "https://by-ct.sdamgia.ru",
+        "ce": "https://by-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "english",
+      "code": "АНГ",
+      "index": "05",
+      "name": "Английский язык",
+      "short": "Английский",
+      "desc": "Лексика, грамматика и понимание прочитанного.",
+      "icon": "globe",
+      "parts": { "a": 18, "b": 22 },
+      "options": 5,
+      "status": "soon",
+      "import": {
+        "partA": 18,
+        "ct": "https://en-ct.sdamgia.ru",
+        "ce": "https://en-ct.reshu.by"
+      }
+    },
+    {
+      "id": "chemistry",
+      "code": "ХИМ",
+      "index": "06",
+      "name": "Химия",
+      "short": "Химия",
+      "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
+      "icon": "flask",
+      "parts": { "a": 18, "b": 20 },
+      "options": 5,
+      "status": "soon",
+      "import": {
+        "partA": 18,
+        "ct": "https://chem-ct.sdamgia.ru",
+        "ce": "https://chem-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "biology",
+      "code": "БИО",
+      "index": "07",
+      "name": "Биология",
+      "short": "Биология",
+      "desc": "Ботаника, зоология, анатомия человека, общая биология.",
+      "icon": "leaf",
+      "parts": { "a": 18, "b": 20 },
+      "options": 5,
+      "status": "soon",
+      "import": {
+        "partA": 18,
+        "ct": "https://bio-ct.sdamgia.ru",
+        "ce": "https://bio-ce.sdamgia.ru"
+      }
+    },
+    {
+      "id": "social",
+      "code": "ОБЩ",
+      "index": "08",
+      "name": "Обществоведение",
+      "short": "Общество",
+      "desc": "Человек и общество, экономика, политика, право и духовная культура.",
+      "icon": "people",
+      "parts": { "a": 18, "b": 20 },
+      "options": 5,
+      "status": "soon",
+      "import": {
+        "partA": 18,
+        "ct": "https://soc-ct.sdamgia.ru",
+        "ce": "https://soc-ce.sdamgia.ru"
+      }
+    }
+  ]
+}

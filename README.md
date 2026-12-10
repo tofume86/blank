@@ -1,8 +1,10 @@
 # blank — дизайн и движок
 
 Эта папка содержит оформление сайта **blank**, движок подсчёта баллов и
-настольное приложение на Tauri 2. Русский язык, математика и физика
-импортированы вместе с заданиями, ключами и локальными копиями картинок.
+настольное приложение на Tauri 2. Инфраструктура рассчитана на все основные
+предметы ЦТ и ЦЭ; русский язык, математика и физика уже импортированы вместе
+с заданиями, ключами и локальными копиями картинок. Остальные предметы
+добавляются в реестр и наполняются по мере готовности.
 
 ## Что включено
 
@@ -10,16 +12,21 @@
 | --- | --- |
 | `index.html`, `catalog.html`, `subject.html`, `test.html` | Страницы сайта: главная, каталог, выбор предмета и года, бланк ответов. |
 | `assets/css/style.css` | Вся вёрстка и оформление. |
-| `assets/js/data.js` | Справочник предметов, адаптер данных, чтение и запись ответов в `localStorage`. |
+| `assets/js/data.js` | Загрузка предмета по требованию, структура бланка, чтение и запись ответов в `localStorage`. |
 | `assets/js/engine.js` | Расчёт первичного и тестового балла по профилю года. |
 | `assets/js/test.js` | Отрисовка бланка, проверка ответов, автосохранение и таймер. |
+| `assets/js/catalog.js` | Карточки предметов на главной и в каталоге из `assets/data/subjects.js`. |
 | `assets/js/live.js` | Автоперезагрузка страницы при изменении `assets/data/build.json`. |
-| `assets/data/scoring.js` | Профили экзаменов и таблицы перевода первичных баллов. |
+| `content/subjects.json` | Единый реестр предметов: названия, части, число вариантов ответа, адреса импорта. |
+| `assets/data/subjects.js` | Сборка реестра для сайта; генерируется `tools/build_subjects.py`. |
+| `assets/data/scoring.js` | Официальные профили и таблицы перевода первичных баллов 2023–2026. |
 | `content/<subject>.json` | Исходники импортированных предметов: задания и ключи. |
-| `assets/data/{russian,math,physics}.js` | Сборка из `content/`: задания, варианты и ключи. |
+| `assets/data/<subject>.js` | Сборка из `content/`: задания, варианты и ключи; грузится только нужный предмет. |
 | `media/` | Локальные картинки и формулы, скачанные по `content/media-map.json`. |
 | `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
 | `tools/fetch_fonts.py` | Локальные копии Unbounded, Golos Text, JetBrains Mono. |
+| `tools/build_subjects.py` | Проверка `content/subjects.json` и сборка `assets/data/subjects.js`. |
+| `tools/build_scoring.py` | Сборка `assets/data/scoring.js` из `ct/core/scoring.json`. |
 | `tools/build_site.py` | Сборка `dist/site`: страницы, локальные шрифты и медиа для Tauri. |
 | `tools/import_sdamgia.py` | Импорт вариантов с sdamgia.ru в `content/` и `assets/data/`. |
 | `src-tauri/` | Обёртка Tauri 2: конфиг, права окна, Rust-код. |
@@ -38,10 +45,41 @@
 авторизации на sdamgia и пропущены. Вариантов за 2010 год на sdamgia нет,
 поэтому импорт начинается с 2011.
 
+Балл считается только по официальным схемам и таблицам перевода 2023–2026.
+Для старых лет задания и ключи доступны, бланк заполняется и проверяется,
+но тестовый балл не начисляется: в интерфейсе написано «Перевод баллов для
+этого года не заведён». Приблизительные профили не используются.
+
+## Добавить предмет
+
+1. Допишите предмет в `content/subjects.json`: `id`, `code`, `index`, `name`,
+   `desc`, `icon`, `parts`, `options`, `status` и адреса `import.ct` / `import.ce`.
+2. Положите исходники в `content/<id>.json` (это делает импорт ниже).
+3. Соберите реестр и данные для сайта:
+
+```sh
+python3 tools/build_subjects.py
+python3 tools/build_scoring.py
+python3 tools/fetch_media.py
+python3 tools/build_site.py
+```
+
+`tools/build_subjects.py` проверяет реестр и пересобирает
+`assets/data/subjects.js`: карточки на главной и в каталоге появляются сами,
+HTML править не нужно. Пока у предмета нет контента, ставьте `"status": "soon"`;
+после импорта смените на `"ready"`.
+
+Бланк подгружает только данные выбранного предмета
+(`assets/data/<id>.js`), а не все предметы сразу. Структура варианта берётся
+из профиля года, затем из самих заданий, затем из реестра — поэтому новый
+предмет с нестандартным числом заданий или вариантов ответа работает без
+правки JavaScript.
+
 ## Импорт предметов
 
 Скрипт скачивает варианты по странице методиста, вытаскивает задания, варианты
-ответов и ключи:
+ответов и ключи. Предмет и адреса по умолчанию берутся из
+`content/subjects.json`, поэтому для новых предметов достаточно указать `id`:
 
 ```sh
 python3 tools/import_sdamgia.py \
@@ -50,7 +88,7 @@ python3 tools/import_sdamgia.py \
   --subject russian --years 2010-2026
 
 python3 tools/import_sdamgia.py \
-  --methodist https://ct.sdamgia.ru/methodist \
+  --methodist https://math-ct.sdamgia.ru/methodist \
   --methodist https://math-ce.sdamgia.ru/methodist \
   --subject math --years 2010-2026
 
@@ -58,12 +96,21 @@ python3 tools/import_sdamgia.py \
   --methodist https://phys-ct.sdamgia.ru/methodist \
   --methodist https://phys-ce.sdamgia.ru/methodist \
   --subject physics --years 2010-2026
+
+# новый предмет: адреса ct/ce уже есть в реестре
+python3 tools/import_sdamgia.py \
+  --methodist https://chem-ct.sdamgia.ru/methodist \
+  --methodist https://chem-ce.sdamgia.ru/methodist \
+  --subject chemistry --years 2011-2026
 ```
 
 Повторный запуск обновляет `content/<subject>.json` и `assets/data/<subject>.js`.
-После импорта докачайте новые картинки и пересоберите сайт:
+После импорта пересоберите реестр, профили (если появились новые годы),
+докачайте картинки и соберите сайт:
 
 ```sh
+python3 tools/build_subjects.py
+python3 tools/build_scoring.py
 python3 tools/fetch_media.py
 python3 tools/build_site.py
 ```
