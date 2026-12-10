@@ -32,6 +32,11 @@ jobs:
           restore-keys: |
             media-
 
+      - name: Check generated data
+        run: |
+          python tools/build_subjects.py --check
+          python tools/build_scoring.py --check
+
       - name: Prepare offline site (media, fonts, dist/site)
         run: |
           python tools/fetch_media.py
