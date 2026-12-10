@@ -252,27 +252,73 @@
       }).join('');
     }
 
+    /* Годы делим на две группы: с официальным переводом балла и архив,
+       где есть только ключи. Архив по умолчанию свёрнут, чтобы не
+       выводить 15 чипов подряд. */
+    var archiveOpen = false;
+
+    function scoredProfile(year) {
+      var prof = B.profile(subject.id, year);
+      return prof && B.profileSupports(prof, state.format) ? prof : null;
+    }
+
+    function yearChip(year) {
+      var prof = scoredProfile(year);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
+      btn.textContent = year;
+      btn.title = prof
+        ? (prof.approximate ? 'Балл ориентировочный: ±5–10' : prof.label)
+        : 'Ключи без перевода балла';
+      btn.setAttribute('aria-pressed', String(year === state.year));
+      btn.addEventListener('click', function () {
+        state.year = year;
+        renderYears();
+        renderVariants();
+        update();
+      });
+      return btn;
+    }
+
     function renderYears() {
       var years = currentYears();
+      var scored = years.filter(function (year) { return !!scoredProfile(year); });
+      var archive = years.filter(function (year) { return !scoredProfile(year); });
+      var grouped = scored.length > 0 && archive.length > 0;
+
+      if (!grouped || archive.indexOf(state.year) !== -1) archiveOpen = true;
+
+      var visible = grouped && !archiveOpen ? scored : years;
       els.years.innerHTML = '';
-      years.forEach(function (year) {
-        var prof = B.profile(subject.id, year);
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
-        btn.textContent = year;
-        btn.title = prof
-          ? (prof.approximate ? 'Балл ориентировочный: ±5–10' : prof.label)
-          : 'Ключи без перевода балла';
-        btn.setAttribute('aria-pressed', String(year === state.year));
-        btn.addEventListener('click', function () {
-          state.year = year;
+      visible.forEach(function (year) {
+        els.years.appendChild(yearChip(year));
+      });
+
+      if (!grouped) return;
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'chip chip--toggle';
+      toggle.setAttribute('aria-expanded', String(archiveOpen));
+      toggle.title = archiveOpen
+        ? 'Скрыть годы, где есть только ключи'
+        : 'Показать годы, где есть только ключи';
+      toggle.textContent = archiveOpen
+        ? 'Скрыть архив'
+        : 'Архив · ' + archive[archive.length - 1] + '–' + archive[0];
+      toggle.addEventListener('click', function () {
+        archiveOpen = !archiveOpen;
+        if (!archiveOpen && archive.indexOf(state.year) !== -1) {
+          state.year = scored[0];
           renderYears();
           renderVariants();
           update();
-        });
-        els.years.appendChild(btn);
+          return;
+        }
+        renderYears();
       });
+      els.years.appendChild(toggle);
     }
 
     function renderVariants() {

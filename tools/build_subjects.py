@@ -6,6 +6,7 @@
 затем пишет JS-файл, который грузится на сайте без fetch (работает и в APK).
 
 Запуск: python tools/build_subjects.py
+Проверка без записи: python tools/build_subjects.py --check
 """
 import json
 import os
@@ -121,6 +122,18 @@ def main():
         + json.dumps(payload, ensure_ascii=False, indent=2)
         + ";\n"
     )
+
+    if "--check" in sys.argv[1:]:
+        try:
+            with open(OUT, encoding="utf-8", newline="") as fh:
+                current = fh.read().replace("\r\n", "\n")
+        except OSError:
+            fail(["нет assets/data/subjects.js — запустите tools/build_subjects.py"])
+        if current != js:
+            fail(["assets/data/subjects.js устарел — запустите tools/build_subjects.py"])
+        print("assets/data/subjects.js совпадает с content/subjects.json")
+        return
+
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(js)
 

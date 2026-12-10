@@ -8,6 +8,7 @@
 на сайте без fetch (работает и в APK).
 
 Запуск: python tools/build_scoring.py
+Проверка без записи: python tools/build_scoring.py --check
 """
 import json
 import os
@@ -119,6 +120,18 @@ def main():
         + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         + ";\n"
     )
+
+    if "--check" in sys.argv[1:]:
+        try:
+            with open(OUT, encoding="utf-8", newline="") as fh:
+                current = fh.read().replace("\r\n", "\n")
+        except OSError:
+            fail(["нет assets/data/scoring.js — запустите tools/build_scoring.py"])
+        if current != js:
+            fail(["assets/data/scoring.js устарел — запустите tools/build_scoring.py"])
+        print("assets/data/scoring.js совпадает с ct/core/scoring.json")
+        return
+
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(js)
 

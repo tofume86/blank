@@ -23,6 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check generated data
+        run: |
+          python3 tools/build_subjects.py --check
+          python3 tools/build_scoring.py --check
+
+      # Медиа на сайте остаются внешними (sdamgia/reshu): деплой не зависит
+      # от скорости сторонних хостов. Локальный media/ нужен только для APK,
+      # его собирает android.yml через fetch_media.py и build_site.py.
       - name: Prepare site
         run: |
           mkdir -p _site

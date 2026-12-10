@@ -413,6 +413,8 @@ img{max-width:100%}
 }
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip--toggle{border-style:dashed;color:var(--ink-3);font-size:11px;letter-spacing:.04em}
+.chip--toggle:hover{color:var(--ink)}
 .chip small{font-size:8.5px;letter-spacing:.1em;color:var(--ink-3)}
 .chip[aria-pressed="true"] small{color:#A8A493}
 .variants{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}
