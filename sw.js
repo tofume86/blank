@@ -1,0 +1,166 @@
+/* Собрано tools/build_sw.py. Не править вручную. */
+'use strict';
+
+var VERSION = '5211bf15';
+var SHELL = 'blank-shell-' + VERSION;
+var PAGES = 'blank-pages';
+var DATA = 'blank-data';
+var MEDIA = 'blank-media';
+var MEDIA_LIMIT = 300;
+var NAV_TIMEOUT = 3500;
+
+var PRECACHE = [
+  'index.html',
+  'catalog.html',
+  'subject.html',
+  'test.html',
+  'offline.html',
+  'manifest.webmanifest',
+  'assets/css/style.css',
+  'assets/blnk-mark.svg',
+  'assets/js/catalog.js',
+  'assets/js/data.js',
+  'assets/js/engine.js',
+  'assets/js/test.js',
+  'assets/js/pwa.js',
+  'assets/data/subjects.js',
+  'assets/data/scoring.js',
+  'assets/data/keys.js',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
+  'assets/icons/icon-512-maskable.png',
+  'assets/icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(SHELL).then(function (cache) {
+      return cache.addAll(PRECACHE);
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (key) {
+        return key !== SHELL && key !== PAGES && key !== DATA && key !== MEDIA;
+      }).map(function (key) {
+        return caches.delete(key);
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+function timeout(ms) {
+  return new Promise(function (_, reject) {
+    setTimeout(reject, ms);
+  });
+}
+
+/* Навигация: сеть, при обрыве — последняя сохранённая страница,
+   затем офлайн-заглушка. Кэш страниц общий для всех вариантов:
+   ключ без query, поэтому ?subject=... работает офлайн. */
+async function networkFirst(request) {
+  var url = new URL(request.url);
+  var key = new Request(url.origin + url.pathname);
+  try {
+    var response = await Promise.race([fetch(request), timeout(NAV_TIMEOUT)]);
+    if (response && response.ok) {
+      var copy = response.clone();
+      await caches.open(PAGES).then(function (cache) {
+        return cache.put(key, copy);
+      }).catch(function () {});
+    }
+    return response;
+  } catch (error) {
+    var hit = await caches.open(PAGES).then(function (cache) {
+      return cache.match(key, { ignoreSearch: true });
+    });
+    if (hit) return hit;
+    var offline = await caches.open(SHELL).then(function (cache) {
+      return cache.match('offline.html');
+    });
+    if (offline) return offline;
+    throw error;
+  }
+}
+
+/* Данные предмета: сразу из кэша, обновление — в фоне. */
+async function dataFile(request) {
+  var shell = await caches.open(SHELL);
+  var data = await caches.open(DATA);
+  var cached = (await data.match(request, { ignoreSearch: true })) ||
+    (await shell.match(request, { ignoreSearch: true }));
+  var fresh = fetch(request).then(async function (response) {
+    if (response && response.ok) {
+      await data.put(request, response.clone()).catch(function () {});
+    }
+    return response;
+  }).catch(function () {
+    return cached;
+  });
+  if (cached) {
+    fresh.catch(function () {});
+    return cached;
+  }
+  return fresh;
+}
+
+async function cacheFirst(request) {
+  var cache = await caches.open(SHELL);
+  var hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  var response = await fetch(request);
+  if (response && response.ok) {
+    await cache.put(request, response.clone()).catch(function () {});
+  }
+  return response;
+}
+
+/* Медиа (в APK-сборке локальные): кэш с ограничением по количеству. */
+async function mediaFirst(request) {
+  var cache = await caches.open(MEDIA);
+  var hit = await cache.match(request);
+  if (hit) return hit;
+  var response = await fetch(request);
+  if (response && response.ok) {
+    await cache.put(request, response.clone()).catch(function () {});
+    var keys = await cache.keys();
+    if (keys.length > MEDIA_LIMIT) {
+      await cache.delete(keys[0]);
+    }
+  }
+  return response;
+}
+
+self.addEventListener('fetch', function (event) {
+  var request = event.request;
+  if (request.method !== 'GET') return;
+
+  var url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  if (url.pathname.indexOf('/media/') !== -1) {
+    event.respondWith(mediaFirst(request));
+    return;
+  }
+
+  if (/\/assets\/data\/[^/]+\.js$/.test(url.pathname)) {
+    event.respondWith(dataFile(request));
+    return;
+  }
+
+  if (/\/assets\//.test(url.pathname) || /manifest\.webmanifest$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(request));
+  }
+});

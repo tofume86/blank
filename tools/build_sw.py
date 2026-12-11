@@ -5,15 +5,16 @@
 предметов и иконки. Данные предметов (assets/data/<id>.js) и медиа
 кэшируются по требованию уже в браузере.
 
-Версия кэша берётся из аргумента --version (в CI — короткий SHA коммита).
-Файл sw.js генерируется и не хранится в репозитории.
+Версия кэша — хеш содержимого оболочки, поэтому sw.js можно хранить в
+репозитории: он меняется только при правке перечисленных файлов.
+`--check` проверяет, что файл актуален (используется в CI).
 
 Запуск: python tools/build_sw.py
-        python tools/build_sw.py --version 9bed7f1
+        python tools/build_sw.py --check
 """
 import argparse
+import hashlib
 import os
-import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -190,23 +191,47 @@ self.addEventListener('fetch', function (event) {
 """
 
 
-def git_version():
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "dev"
+TEXT_EXT = {".html", ".css", ".js", ".json", ".svg", ".webmanifest"}
+
+
+def file_bytes(name):
+    """Читает файл, приводя переводы строк к LF: хеш не зависит от CRLF."""
+    with open(os.path.join(ROOT, name), "rb") as fh:
+        data = fh.read()
+    if os.path.splitext(name)[1] in TEXT_EXT:
+        data = data.replace(b"\r\n", b"\n")
+    return data
+
+
+def content_version():
+    """Версия кэша = хеш содержимого оболочки.
+
+    Меняется только тогда, когда меняются файлы из SHELL, поэтому
+    сгенерированный sw.js можно хранить в репозитории.
+    """
+    digest = hashlib.sha256()
+    for name in SHELL:
+        digest.update(name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(file_bytes(name))
+        digest.update(b"\0")
+    return digest.hexdigest()[:8]
+
+
+def render(version):
+    precache = ",\n  ".join("'%s'" % name for name in SHELL)
+    return TEMPLATE % {
+        "version": repr(version),
+        "precache": "[\n  " + precache + "\n]",
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description="Собрать sw.js")
     parser.add_argument("--version", default=None, help="метка версии кэша")
     parser.add_argument("--out", default=OUT, help="куда писать sw.js")
+    parser.add_argument("--check", action="store_true",
+                        help="только проверить, что sw.js актуален")
     args = parser.parse_args()
 
     missing = [name for name in SHELL if not os.path.exists(os.path.join(ROOT, name))]
@@ -216,12 +241,20 @@ def main():
             print("  " + name, file=sys.stderr)
         sys.exit(1)
 
-    version = args.version or git_version()
-    precache = ",\n  ".join("'%s'" % name for name in SHELL)
-    text = TEMPLATE % {
-        "version": repr(version),
-        "precache": "[\n  " + precache + "\n]",
-    }
+    version = args.version or content_version()
+    text = render(version)
+
+    if args.check:
+        try:
+            with open(args.out, encoding="utf-8") as fh:
+                current = fh.read()
+        except OSError:
+            current = None
+        if current != text:
+            print("sw.js устарел: запустите python3 tools/build_sw.py", file=sys.stderr)
+            sys.exit(1)
+        print("sw.js актуален: версия %s" % version)
+        return
 
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)

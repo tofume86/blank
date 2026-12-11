@@ -34,8 +34,8 @@ jobs:
           python3 tools/build_subjects.py --check
           python3 tools/build_scoring.py --check
 
-      - name: Build service worker
-        run: python3 tools/build_sw.py --version "${GITHUB_SHA::7}"
+      - name: Check service worker
+        run: python3 tools/build_sw.py --check
 
       # Медиа на сайте остаются внешними (sdamgia/reshu): деплой не зависит
       # от скорости сторонних хостов. Локальный media/ нужен только для APK,
