@@ -9,9 +9,38 @@
     location.hostname === '127.0.0.1';
 
   if (!isTauri && isSecure && 'serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+
+    /* Новая версия воркера забирает управление сразу (skipWaiting + claim),
+       но открытая страница продолжает работать на старых файлах. После
+       смены воркера перезагружаем один раз, чтобы вёрстка и данные совпали. */
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+
     navigator.serviceWorker.register('sw.js').catch(function () {
       /* без service worker сайт работает как раньше */
     });
+
+    /* Долго открытое приложение (иконка на экране «Домой») само проверяет
+       обновления при возврате к нему. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      navigator.serviceWorker.getRegistration().then(function (registration) {
+        if (registration) registration.update().catch(function () {});
+      }).catch(function () {});
+    });
+
+    /* Просим браузер не вытеснять офлайн-кэш: без этого Android и Safari
+       могут удалить сохранённые задания при нехватке места. */
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(function (already) {
+        if (!already) navigator.storage.persist().catch(function () {});
+      }).catch(function () {});
+    }
   }
 
   if (isTauri) return;
