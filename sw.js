@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '2af51ca5';
+var VERSION = '5072f81c';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -151,6 +151,10 @@ self.addEventListener('fetch', function (event) {
   if (request.method !== 'GET') return;
 
   var url = new URL(request.url);
+  /* Чужие домены не трогаем: картинки заданий с sdamgia/reshu отдаёт
+     HTTP-кэш браузера (источники разрешают 15 и 90 дней). Класть их в
+     Cache Storage нельзя: непрозрачный ответ Chrome считает за ~6,4 МБ
+     квоты, и десяток рисунков съел бы весь лимит на телефоне. */
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

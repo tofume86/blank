@@ -175,6 +175,10 @@ self.addEventListener('fetch', function (event) {
   if (request.method !== 'GET') return;
 
   var url = new URL(request.url);
+  /* Чужие домены не трогаем: картинки заданий с sdamgia/reshu отдаёт
+     HTTP-кэш браузера (источники разрешают 15 и 90 дней). Класть их в
+     Cache Storage нельзя: непрозрачный ответ Chrome считает за ~6,4 МБ
+     квоты, и десяток рисунков съел бы весь лимит на телефоне. */
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

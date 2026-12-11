@@ -135,6 +135,31 @@ window.BLANK_TEST_START = function () {
   }
 
   /* ---------- вопросы ---------- */
+
+  /* Рисунки заданий лежат на сторонних хостах: офлайн их отдаёт HTTP-кэш
+     браузера (источники разрешают 15 и 90 дней). Если снимка нет — вместо
+     сломанной иконки показываем пояснение. */
+  function pictureFallback(img) {
+    var note = document.createElement('span');
+    note.className = 'q__missing';
+    note.textContent = 'Рисунок не сохранён на устройстве — откройте задание один раз с интернетом.';
+    var frame = img.closest ? img.closest('figure') : null;
+    if (frame) {
+      var link = img.parentNode;
+      if (link && link.tagName === 'A') link.remove();
+      frame.appendChild(note);
+      return;
+    }
+    if (img.parentNode) img.parentNode.replaceChild(note, img);
+  }
+
+  function watchPicture(img) {
+    img.addEventListener('error', function () {
+      pictureFallback(img);
+    });
+    if (img.complete && img.naturalWidth === 0) pictureFallback(img);
+  }
+
   function createQuestion(q) {
     var art = document.createElement('article');
     art.className = 'q';
@@ -164,6 +189,7 @@ window.BLANK_TEST_START = function () {
         if (!pictures[p].getAttribute('alt')) pictures[p].alt = taskLabel;
         if (!pictures[p].getAttribute('loading')) pictures[p].loading = 'lazy';
         if (!pictures[p].getAttribute('decoding')) pictures[p].decoding = 'async';
+        watchPicture(pictures[p]);
       }
       body.appendChild(text);
     } else if (q.media) {
@@ -184,6 +210,7 @@ window.BLANK_TEST_START = function () {
       link.appendChild(picture);
       figure.appendChild(link);
       body.appendChild(figure);
+      watchPicture(picture);
     } else {
       var stub = document.createElement('div');
       stub.className = 'q__stub';
