@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нет соединения — blank</title>
+<meta name="theme-color" content="#12120E">
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#12120E;--paper:#EFEBE0;--rule:#D8D3C4;--ink-3:#6F6A5B}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background-image:linear-gradient(rgba(18,18,14,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,14,.045) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .card{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--rule);padding:28px 26px 24px}
+  .mark{display:block;width:44px;height:44px;margin-bottom:18px;border-radius:50%;border:1px solid var(--ink);position:relative}
+  .mark::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+  .kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  h1{font-size:22px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+  p{margin:0 0 18px;font-size:14px;line-height:1.55;color:var(--ink-3)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  button,a{
+    font:inherit;font-size:13px;letter-spacing:.04em;text-decoration:none;
+    padding:11px 16px;border:1px solid var(--ink);border-radius:2px;cursor:pointer;
+  }
+  button{background:var(--ink);color:var(--paper)}
+  a{background:transparent;color:var(--ink)}
+  a:hover,button:hover{opacity:.86}
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="mark" aria-hidden="true"></span>
+    <p class="kicker">Офлайн</p>
+    <h1>Нет соединения</h1>
+    <p>Страница ещё не сохранена на устройстве. Подключитесь к сети и попробуйте снова — дальше посещённые предметы будут открываться без интернета.</p>
+    <div class="actions">
+      <button type="button" onclick="location.reload()">Повторить</button>
+      <a href="index.html">На главную</a>
+    </div>
+  </main>
+  <script>
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>

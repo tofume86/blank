@@ -32,6 +32,12 @@ jobs:
           restore-keys: |
             media-
 
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/js/*.js assets/data/*.js; do
+            node --check "$file"
+          done
+
       - name: Check generated data
         run: |
           python tools/build_subjects.py --check

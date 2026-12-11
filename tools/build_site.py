@@ -16,7 +16,7 @@ FONT_LINK_RE = re.compile(
 PRECONNECT_RE = re.compile(
     r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', re.I
 )
-LIVE_RE = re.compile(r'<script[^>]+assets/js/live\.js[^>]*></script>\s*', re.I)
+PWA_RE = re.compile(r'<script[^>]+assets/js/pwa\.js[^>]*></script>\s*', re.I)
 
 
 def load_map():
@@ -37,10 +37,6 @@ def prepare():
 
     def ignore(path, names):
         skip = {"__pycache__"}
-        if os.path.basename(path) == "js" and os.path.basename(os.path.dirname(path)) == "assets":
-            skip.add("live.js")
-        if os.path.basename(path) == "data" and os.path.basename(os.path.dirname(path)) == "assets":
-            skip.add("build.json")
         return [n for n in names if n in skip]
 
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"), ignore=ignore)
@@ -56,7 +52,7 @@ def rewrite_pages():
             '<link rel="stylesheet" href="media/fonts/fonts.css">', text
         )
         text = PRECONNECT_RE.sub("", text)
-        text = LIVE_RE.sub("", text)
+        text = PWA_RE.sub("", text)
         if "assets/js/app.js" not in text:
             text = text.replace("</body>", '  <script src="assets/js/app.js"></script>\n</body>')
         with open(path, "w", encoding="utf-8") as fh:

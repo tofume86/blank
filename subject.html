@@ -163,10 +163,10 @@
 </footer>
 
 <script src="assets/js/engine.js"></script>
-<script src="assets/data/scoring.js?v=20261210"></script>
-<script src="assets/data/keys.js?v=20261210"></script>
-<script src="assets/data/subjects.js?v=20261210"></script>
-<script src="assets/js/data.js?v=20261210"></script>
+<script src="assets/data/scoring.js"></script>
+<script src="assets/data/keys.js"></script>
+<script src="assets/data/subjects.js"></script>
+<script src="assets/js/data.js"></script>
 <script>
 (function () {
   'use strict';
@@ -433,6 +433,11 @@
 
   B.loadSubject(subject.id, function (error) {
     if (error) {
+      if (navigator.onLine === false) {
+        showEmpty('Офлайн · данные не сохранены', 'Нет соединения',
+          'Данные этого предмета ещё не сохранены на устройстве. Подключитесь к сети и обновите страницу — дальше предмет откроется и без интернета.');
+        return;
+      }
       showEmpty('Ошибка загрузки', 'Не удалось загрузить данные предмета',
         'Обновите страницу или выберите предмет заново.');
       return;
@@ -441,6 +446,6 @@
   });
 })();
 </script>
-<script src="assets/js/live.js"></script>
+<script src="assets/js/pwa.js"></script>
 </body>
 </html>

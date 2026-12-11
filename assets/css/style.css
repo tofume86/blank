@@ -922,3 +922,21 @@ body.is-result .scrim{display:none !important}
 .opt--text span{
   font-family:inherit;font-size:13.5px;font-weight:400;line-height:1.45;
 }
+
+
+/* ????????? ??????????? ?? iPhone? ? ?????? iOS Safari, ??????????? ???????? */
+.install-hint{
+  position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  z-index:80;display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:3px;background:var(--ink);color:var(--paper);
+  box-shadow:0 10px 28px rgba(18,18,14,.22);
+}
+.install-hint__text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.install-hint__text b{font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.install-hint__text span{font-size:13px;line-height:1.35;color:#C9C5B4}
+.install-hint__close{
+  margin-left:auto;flex:none;width:30px;height:30px;padding:0;
+  border:1px solid rgba(247,245,237,.35);border-radius:2px;
+  background:transparent;color:var(--paper);font-size:16px;line-height:1;cursor:pointer;
+}
+.install-hint__close:hover{border-color:rgba(247,245,237,.7)}

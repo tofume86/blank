@@ -23,10 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/js/*.js assets/data/*.js; do
+            node --check "$file"
+          done
+
       - name: Check generated data
         run: |
           python3 tools/build_subjects.py --check
           python3 tools/build_scoring.py --check
+
+      - name: Build service worker
+        run: python3 tools/build_sw.py --version "${GITHUB_SHA::7}"
 
       # Медиа на сайте остаются внешними (sdamgia/reshu): деплой не зависит
       # от скорости сторонних хостов. Локальный media/ нужен только для APK,

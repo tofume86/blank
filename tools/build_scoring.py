@@ -67,6 +67,10 @@ def validate(data):
                 )
             elif table[0] != 0 or table[-1] != 100:
                 errors.append(f"{where}: table должна начинаться с 0 и заканчиваться 100")
+            elif any(not isinstance(value, int) or value < 0 or value > 100 for value in table):
+                errors.append(f"{where}: table должна содержать целые числа 0–100")
+            elif any(table[i] > table[i + 1] for i in range(len(table) - 1)):
+                errors.append(f"{where}: table должна не убывать")
             structure = profile.get("structure") or {}
             for part in ("partA", "partB"):
                 if not isinstance(structure.get(part), int) or structure[part] <= 0:

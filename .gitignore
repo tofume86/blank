@@ -5,6 +5,9 @@ src-tauri/gen/
 # Builds
 dist/
 
+# Generated service worker
+sw.js
+
 # Downloaded source PDFs
 ct/source-pdfs/
 media/
