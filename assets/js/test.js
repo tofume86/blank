@@ -110,10 +110,18 @@ window.BLANK_TEST_START = function () {
   }
 
   function tick() {
+    /* В фоновой вкладке не трогаем DOM каждую секунду: время считается от
+       метки старта, поэтому при возврате показания догоняются сами. */
+    if (document.hidden) return;
     timerVal.textContent = B.formatTime((Date.now() - startedAt) / 1000);
   }
   tick();
   var timerInterval = window.setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', tick);
+
+  /* Пока идёт решение, service worker не должен перезагружать страницу
+     посреди работы: обновление применится при следующем заходе. */
+  window.BLANK_TEST_ACTIVE = true;
 
   function isFilled(q) {
     if (q.part === 'A') return (answers.a[q.id] || []).length > 0;
@@ -769,6 +777,7 @@ window.BLANK_TEST_START = function () {
 
     submitted = true;
     window.clearInterval(timerInterval);
+    window.BLANK_TEST_ACTIVE = false;
     timerVal.textContent = B.formatTime(elapsed);
     if (ok) sheetScore.textContent = String(score.test);
 
@@ -784,6 +793,7 @@ window.BLANK_TEST_START = function () {
         testLayout.hidden = false;
         resultView.hidden = true;
         submitted = false;
+        window.BLANK_TEST_ACTIVE = true;
         startedAt = Date.now() - elapsed * 1000;
         B.writeTimer(params, startedAt);
         timerInterval = window.setInterval(tick, 1000);

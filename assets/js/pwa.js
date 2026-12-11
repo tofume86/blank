@@ -17,6 +17,9 @@
        смены воркера перезагружаем один раз, чтобы вёрстка и данные совпали. */
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController || reloading) return;
+      /* Посреди решения не перезагружаем: ответы и таймер сохранены, но
+         прыжок страницы мешает. Новая версия применится при следующем заходе. */
+      if (window.BLANK_TEST_ACTIVE) return;
       reloading = true;
       location.reload();
     });
