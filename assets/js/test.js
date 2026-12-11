@@ -157,6 +157,14 @@ window.BLANK_TEST_START = function () {
       var text = document.createElement('div');
       text.className = 'q__text';
       text.innerHTML = q.media.html;
+      /* Картинки приходят из HTML задания без alt и без ленивой загрузки. */
+      var pictures = text.querySelectorAll('img');
+      var taskLabel = 'Рисунок к заданию ' + (q.part === 'A' ? 'А' : 'В') + q.n;
+      for (var p = 0; p < pictures.length; p++) {
+        if (!pictures[p].getAttribute('alt')) pictures[p].alt = taskLabel;
+        if (!pictures[p].getAttribute('loading')) pictures[p].loading = 'lazy';
+        if (!pictures[p].getAttribute('decoding')) pictures[p].decoding = 'async';
+      }
       body.appendChild(text);
     } else if (q.media) {
       var figure = document.createElement('figure');

@@ -7,7 +7,7 @@
   --card:#F7F5ED;
   --ink:#12120E;
   --ink-2:#43433B;
-  --ink-3:#78786C;
+  --ink-3:#6B6B5F;
   --rule:#CFC9B7;
   --rule-soft:#DED8C8;
   --mark:#F2CE3D;
@@ -336,7 +336,7 @@ img{max-width:100%}
 .footer__bottom{
   display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
   margin-top:44px;padding-top:18px;border-top:1px solid #2C2C24;
-  font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#7C7869;
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#84806F;
 }
 
 /* ---------- внутренние страницы: шапка ---------- */

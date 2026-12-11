@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '85feddad';
+var VERSION = '2af51ca5';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -35,7 +35,15 @@ var PRECACHE = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(SHELL).then(function (cache) {
-      return cache.addAll(PRECACHE);
+      /* cache: 'reload' — не брать файлы из HTTP-кэша (GitHub Pages отдаёт
+         их с max-age=600), иначе новая версия воркера кэширует старое. */
+      return Promise.all(PRECACHE.map(function (url) {
+        var request = new Request(url, { cache: 'reload' });
+        return fetch(request).then(function (response) {
+          if (!response || !response.ok) throw new Error('precache: ' + url);
+          return cache.put(request, response);
+        });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
