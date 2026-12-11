@@ -1,5 +1,8 @@
-name: Deploy to GitHub Pages
+name: Checks
 
+# Сайт публикуется из ветки main (Settings → Pages → Deploy from a branch),
+# поэтому отдельный деплой здесь не нужен: workflow только проверяет код и
+# сгенерированные файлы и подсвечивает ошибки красным.
 on:
   push:
     branches: [main]
@@ -7,19 +10,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
+  checks:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,22 +30,3 @@ jobs:
 
       - name: Check service worker
         run: python3 tools/build_sw.py --check
-
-      # Медиа на сайте остаются внешними (sdamgia/reshu): деплой не зависит
-      # от скорости сторонних хостов. Локальный media/ нужен только для APK,
-      # его собирает android.yml через fetch_media.py и build_site.py.
-      - name: Prepare site
-        run: |
-          mkdir -p _site
-          rsync -a --exclude='.git' --exclude='.github' ./ _site/
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
