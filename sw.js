@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '665253a9';
+var VERSION = '3d87be54';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -46,7 +46,8 @@ var PRECACHE = [
 var WARM_FILES = [
   'assets/data/russian.js',
   'assets/data/math.js',
-  'assets/data/physics.js'
+  'assets/data/physics.js',
+  'assets/data/chemistry.js'
 ];
 
 self.addEventListener('install', function (event) {

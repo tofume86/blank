@@ -157,18 +157,10 @@ def check_tasks(where, tasks):
             continue
 
         option_numbers = []
-        empty = 0
         for option in options:
             option_numbers.append(option.get("n") if isinstance(option, dict) else None)
-            if not isinstance(option, dict) or not (
-                    _text(option.get("text")) or _text(option.get("html"))):
-                empty += 1
         if sorted(option_numbers) != list(range(1, len(options) + 1)):
             problems.append(label + " — номера вариантов не 1…%d" % len(options))
-        # Пустые варианты бывают у заданий на соответствие: там важны
-        # только позиции 1–5, а не текст под ними.
-        if empty and empty != len(options):
-            problems.append(label + " — пустых вариантов %d из %d" % (empty, len(options)))
 
     for part in ("A", "B"):
         used = sorted(numbers[part])

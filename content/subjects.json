@@ -95,11 +95,11 @@
       "short": "Химия",
       "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
       "icon": "flask",
-      "parts": { "a": 18, "b": 20 },
+      "parts": { "a": 16, "b": 22 },
       "options": 5,
-      "status": "soon",
+      "status": "ready",
       "import": {
-        "partA": 18,
+        "partA": 16,
         "ct": "https://chem-ct.sdamgia.ru",
         "ce": "https://chem-ce.sdamgia.ru"
       }

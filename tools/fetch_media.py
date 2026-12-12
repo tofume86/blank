@@ -36,13 +36,23 @@ REFERERS = {
     "phys-ce.sdamgia.ru": "https://phys-ct.sdamgia.ru/",
     "rus-ct.sdamgia.ru": "https://rus-ct.sdamgia.ru/",
     "rus-ce.sdamgia.ru": "https://rus-ct.sdamgia.ru/",
+    "chem-ct.sdamgia.ru": "https://chem-ct.sdamgia.ru/",
+    "chem-ce.sdamgia.ru": "https://chem-ct.sdamgia.ru/",
+    "bio-ct.sdamgia.ru": "https://bio-ct.sdamgia.ru/",
+    "bio-ce.sdamgia.ru": "https://bio-ct.sdamgia.ru/",
+    "soc-ct.sdamgia.ru": "https://soc-ct.sdamgia.ru/",
+    "soc-ce.sdamgia.ru": "https://soc-ct.sdamgia.ru/",
+    "by-ct.sdamgia.ru": "https://by-ct.sdamgia.ru/",
+    "by-ce.sdamgia.ru": "https://by-ct.sdamgia.ru/",
+    "en-ct.sdamgia.ru": "https://en-ct.sdamgia.ru/",
 }
 
 
 def collect_urls():
     urls = set()
     for name in sorted(os.listdir(CONTENT)):
-        if not name.endswith(".json") or name == "media-map.json":
+        if not name.endswith(".json") or name in ("media-map.json", "subjects.json"):
+            # subjects.json — реестр предметов и адреса импорта, картинок там нет
             continue
         with open(os.path.join(CONTENT, name), encoding="utf-8") as fh:
             urls.update(URL_RE.findall(fh.read()))

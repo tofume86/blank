@@ -54,9 +54,13 @@ def load_subjects():
         source = subject.get("import") or {}
         ct = source.get("ct") or ""
         ce = source.get("ce") or ""
+        parts = subject.get("parts") or {}
         defaults[subject["id"]] = {
-            "partA": source.get("partA", 18),
+            "partA": source.get("partA", parts.get("a", 18)),
             "base": ct,
+            # Число заданий по реестру — запасной вариант, когда для года
+            # ещё нет профиля в ct/core/scoring.json (например, у химии).
+            "partB": parts.get("b"),
         }
         hosts[subject["id"]] = {"ct": ct, "ce": ce}
     return defaults, hosts
@@ -132,6 +136,31 @@ def parse_methodist(page, years):
         seen.add((year, variant))
         unique.append((year, variant, url))
     return unique
+
+
+def split_parts(tasks):
+    """Делит задания по факту: с вариантами ответа — часть А, без них — часть В.
+
+    Нужно для предметов, где структура менялась от года к году (химия:
+    в 2011–2019 было 50 заданий и до 40 в части А, с 2023 — 38 заданий,
+    А1–А16). Фиксированное число из реестра для таких предметов не годится.
+    """
+    count_a = 0
+    for task in tasks:
+        if len(task.get("options") or []) >= 2:
+            count_a += 1
+        else:
+            break
+    if count_a == 0:
+        return tasks
+    for index, task in enumerate(tasks, 1):
+        if index <= count_a:
+            task["part"] = "A"
+            task["n"] = index
+        else:
+            task["part"] = "B"
+            task["n"] = index - count_a
+    return tasks
 
 
 def parse_variant(page, base, part_a, part_total):
@@ -210,6 +239,8 @@ def main():
     parser.add_argument("--variant", type=int)
     parser.add_argument("--years", default="", help="диапазон или список: 2023-2026,2022")
     parser.add_argument("--partA", type=int, default=0)
+    parser.add_argument("--auto-parts", action="store_true",
+                        help="делить А/В по наличию вариантов ответа (нужно для химии)")
     parser.add_argument("--limit", type=int, default=0, help="ограничить число вариантов")
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
@@ -227,6 +258,7 @@ def main():
 
     base = SUBJECT_DEFAULTS[args.subject]["base"]
     part_a = args.partA or SUBJECT_DEFAULTS[args.subject]["partA"]
+    part_b = SUBJECT_DEFAULTS[args.subject].get("partB")
 
     jobs = []  # (format, year, variant, url)
     for methodist in args.methodist:
@@ -272,6 +304,8 @@ def main():
                 tasks = parse_variant(page, host, year_part_a, 0)
         for task in tasks:
             task["host"] = host
+        if args.auto_parts:
+            split_parts(tasks)
         return job, tasks
 
     parsed = []
@@ -324,8 +358,10 @@ def main():
         missing = 0
         for task in tasks:
             entry = {"part": task["part"], "n": task["n"], "html": task["html"]}
-            # неполный набор вариантов не показываем: номера без текста понятнее
-            if task["part"] == "A" and len(task["options"]) == 5:
+            # У химии до 2020 года в части А было 4 варианта ответа, позже 5.
+            # Меньше четырёх — почти наверняка не разобралась разметка,
+            # тогда лучше показать пустые клетки, чем неверный набор.
+            if task["part"] == "A" and len(task["options"]) >= 4:
                 entry["options"] = task["options"]
             task_list.append(entry)
             answer = answers.get(task["host"] + "/problem?id=" + task["problem"], "") if task["problem"] else ""
@@ -339,8 +375,12 @@ def main():
             })
         year_key = str(year)
         struct = structure_for(args.subject, year) or {}
-        expected = (struct.get("partA") or part_a) + (struct.get("partB") or 10)
-        if len(tasks) != expected:
+        if args.auto_parts and not struct:
+            # структура года неизвестна: проверяем только наличие ответов
+            expected = None
+        else:
+            expected = (struct.get("partA") or part_a) + (struct.get("partB") or part_b or 10)
+        if expected and len(tasks) != expected:
             status = "incomplete"
         elif missing:
             status = "draft"

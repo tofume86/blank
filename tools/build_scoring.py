@@ -39,6 +39,25 @@ def registry_ids():
         return []
 
 
+def _check_parts(where, block, size, errors):
+    """exact + partial покрывают номера части В ровно по одному разу."""
+    block = block or {}
+    exact = block.get("exact") or []
+    partial = block.get("partial") or []
+    for name, values in (("exact", exact), ("partial", partial)):
+        if not isinstance(values, list):
+            errors.append(f"{where}: partB.{name} должен быть списком")
+            return
+        for value in values:
+            if not isinstance(value, int) or not 1 <= value <= size:
+                errors.append(f"{where}: в partB.{name} номер {value!r} вне 1…{size}")
+                return
+    if sorted(exact + partial) != list(range(1, size + 1)):
+        errors.append(f"{where}: partB.exact + partB.partial не покрывают В1–В{size}")
+    if set(exact) & set(partial):
+        errors.append(f"{where}: задание есть и в exact, и в partial")
+
+
 def validate(data):
     errors = []
     years = data.get("years")
@@ -77,6 +96,21 @@ def validate(data):
                     errors.append(f"{where}: structure.{part} должен быть положительным числом")
             if not profile.get("exam"):
                 errors.append(f"{where}: нет поля exam")
+
+            size = structure.get("partB")
+            # У приблизительных профилей (ЦТ до 2019) вместо partB — approx.
+            if isinstance(size, int) and size > 0 and "partB" in profile:
+                _check_parts(where, profile.get("partB"), size, errors)
+                # Переопределение схемы для одного формата: у химии ЦТ и ЦЭ
+                # отличаются тем, какое задание части В даёт частичный балл.
+                for fmt, override in (profile.get("byFormat") or {}).items():
+                    if fmt not in ("ct", "ce"):
+                        errors.append(f"{where}: byFormat.{fmt} — неизвестный формат")
+                        continue
+                    if not isinstance(override, dict):
+                        errors.append(f"{where}: byFormat.{fmt} должен быть объектом")
+                        continue
+                    _check_parts(f"{where} ({fmt})", override.get("partB"), size, errors)
     return errors
 
 

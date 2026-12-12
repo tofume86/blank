@@ -85,8 +85,21 @@
     return (SCORING.profiles && SCORING.profiles[subjectId]) || {};
   }
 
-  function profile(subjectId, year) {
-    return profilesFor(subjectId)[String(year)] || null;
+  function profile(subjectId, year, formatId) {
+    var base = profilesFor(subjectId)[String(year)] || null;
+    if (!base || !formatId) return base;
+    /* У химии схемы ЦТ и ЦЭ отличаются: какое задание части В даёт
+       частичный балл. byFormat переопределяет только эти поля. */
+    var override = base.byFormat && base.byFormat[formatId];
+    if (!override) return base;
+    var merged = {};
+    for (var key in base) {
+      if (Object.prototype.hasOwnProperty.call(base, key)) merged[key] = base[key];
+    }
+    for (var own in override) {
+      if (Object.prototype.hasOwnProperty.call(override, own)) merged[own] = override[own];
+    }
+    return merged;
   }
 
   function profileSupports(prof, formatId) {
@@ -367,7 +380,7 @@
     var Engine = window.CTEngine;
     if (!Engine) return { available: false, reason: 'engine' };
 
-    var prof = profile(payload.subject, payload.year);
+    var prof = profile(payload.subject, payload.year, payload.format);
     if (!prof) return { available: false, reason: 'profile' };
     if (!profileSupports(prof, payload.format)) return { available: false, reason: 'format' };
 
