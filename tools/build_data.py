@@ -11,6 +11,10 @@
 Ключи остаются в индексе: они нужны для отметок «ключи проверены» и для
 расчёта баллов, а вместе занимают десятки килобайт.
 
+Перед сборкой content проверяется на смысловые ошибки: битые номера заданий,
+ключи от другого варианта, пустой текст, ответы вне диапазона. Такие ошибки
+останавливают и сборку, и CI: лучше не опубликовать, чем показать пустой бланк.
+
 Запуск:
   python tools/build_data.py                 # пересобрать все предметы
   python tools/build_data.py --subject math  # только один предмет
@@ -103,6 +107,199 @@ def subject_files(subject_id, content):
     return files
 
 
+STATUSES = ("ready", "draft", "incomplete", "missing")
+FORMATS = ("ct", "ce")
+DIGITS = "0123456789"
+
+
+def _text(value):
+    """Непустой текст: у заданий и вариантов текстом может быть html."""
+    return isinstance(value, str) and value.strip() != ""
+
+
+def check_tasks(where, tasks):
+    """Проверяет один вариант: номера, части, текст, варианты ответа."""
+    if not isinstance(tasks, list) or not tasks:
+        return [where + ": нет заданий"]
+    problems = []
+    seen = set()
+    numbers = {"A": [], "B": []}
+    for position, task in enumerate(tasks, 1):
+        if not isinstance(task, dict):
+            problems.append("%s: задание №%d — не объект" % (where, position))
+            continue
+        part = task.get("part")
+        n = task.get("n")
+        if part not in numbers:
+            problems.append("%s: задание №%d — неизвестная часть %r" % (where, position, part))
+        if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+            problems.append("%s: задание №%d — неверный номер %r" % (where, position, n))
+            continue
+
+        label = "%s: %s%d" % (where, part, n)
+        if part in numbers:
+            numbers[part].append(n)
+            if (part, n) in seen:
+                problems.append(label + " — номер повторяется")
+            seen.add((part, n))
+        else:
+            label = "%s: задание №%d" % (where, position)
+        if not _text(task.get("html")):
+            problems.append(label + " — пустой текст задания")
+
+        options = task.get("options")
+        if part == "B" and options:
+            problems.append(label + " — у части В есть варианты ответа")
+        if part != "A" or not options:
+            continue
+        if not isinstance(options, list) or len(options) < 2:
+            problems.append(label + " — меньше двух вариантов ответа")
+            continue
+
+        option_numbers = []
+        empty = 0
+        for option in options:
+            option_numbers.append(option.get("n") if isinstance(option, dict) else None)
+            if not isinstance(option, dict) or not (
+                    _text(option.get("text")) or _text(option.get("html"))):
+                empty += 1
+        if sorted(option_numbers) != list(range(1, len(options) + 1)):
+            problems.append(label + " — номера вариантов не 1…%d" % len(options))
+        # Пустые варианты бывают у заданий на соответствие: там важны
+        # только позиции 1–5, а не текст под ними.
+        if empty and empty != len(options):
+            problems.append(label + " — пустых вариантов %d из %d" % (empty, len(options)))
+
+    for part in ("A", "B"):
+        used = sorted(numbers[part])
+        if used and used != list(range(1, len(used) + 1)):
+            missing = [x for x in range(1, used[-1] + 1) if x not in set(used)]
+            shown = ", ".join(str(x) for x in missing[:6])
+            if len(missing) > 6:
+                shown += "…"
+            problems.append("%s: часть %s — пропущены номера %s" % (where, part, shown))
+    return problems
+
+
+def check_keys(where, tasks, entry):
+    """Проверяет ключи варианта против самих заданий."""
+    if not isinstance(entry, dict):
+        return [where + ": ключи — не объект"]
+    problems = []
+    status = entry.get("status")
+    if status not in STATUSES:
+        problems.append("%s: неизвестный статус ключей %r" % (where, status))
+
+    by_id = {}
+    for task in tasks:
+        if isinstance(task, dict):
+            by_id[(task.get("part"), task.get("n"))] = task
+
+    entries = entry.get("tasks")
+    if not isinstance(entries, list):
+        return problems + [where + ": в ключах нет списка заданий"]
+    # status «missing» — ключей нет совсем; пустой список это и означает.
+    if status == "missing" and not entries:
+        return problems
+    if len(entries) != len(by_id):
+        problems.append("%s: ключей %d, а заданий %d" % (where, len(entries), len(by_id)))
+
+    seen = set()
+    for item in entries:
+        if not isinstance(item, dict):
+            problems.append(where + ": ключ — не объект")
+            continue
+        part = item.get("p")
+        n = item.get("n")
+        if isinstance(n, bool) or not isinstance(n, int):
+            problems.append(where + ": ключ с неверным номером %r" % (n,))
+            continue
+        task = by_id.get((part, n))
+        if task is None:
+            problems.append("%s: ключ %s%d — нет такого задания" % (where, part, n))
+            continue
+        if (part, n) in seen:
+            problems.append("%s: ключ %s%d — повторяется" % (where, part, n))
+        seen.add((part, n))
+
+        answer = item.get("a")
+        if not isinstance(answer, str):
+            problems.append("%s: ключ %s%d — ответ не строка: %r" % (where, part, n, answer))
+            continue
+        if not answer.strip():
+            # Пустой ответ допустим только у черновых и неполных ключей:
+            # импорт так помечает задания, для которых ответ ещё не найден.
+            if status == "ready":
+                problems.append("%s: ключ %s%d — пустой ответ при проверенных ключах"
+                                % (where, part, n))
+            continue
+
+        options = task.get("options")
+        if part == "A" and options:
+            for char in answer:
+                if char not in DIGITS or not 1 <= int(char) <= len(options):
+                    problems.append("%s: ключ %s%d — ответ %r вне 1…%d"
+                                    % (where, part, n, answer, len(options)))
+                    break
+    return problems
+
+
+def validate_subject(subject_id, content):
+    """Смысловая проверка content/<subject>.json перед сборкой.
+
+    Ловит то, что не видно по диффу файлов: битый импорт, дубли номеров,
+    ключи от другого варианта, пустые задания. Возвращает список ошибок.
+    """
+    payload = content.get(subject_id)
+    if not isinstance(payload, dict) or not payload:
+        return ["%s: нет вариантов" % subject_id]
+
+    problems = []
+    for extra in content:
+        if extra not in (subject_id, "_keys"):
+            problems.append("%s: лишний раздел %r в файле предмета" % (subject_id, extra))
+
+    keys_block = content.get("_keys") or {}
+    if not isinstance(keys_block, dict):
+        problems.append("%s: _keys — не объект" % subject_id)
+        keys_block = {}
+    for extra in keys_block:
+        if extra != subject_id:
+            problems.append("%s: в _keys лежат ключи чужого предмета %r" % (subject_id, extra))
+    keys = keys_block.get(subject_id) or {}
+
+    for year, formats in payload.items():
+        if not (isinstance(year, str) and year.isdigit() and len(year) == 4):
+            problems.append("%s: странный год %r" % (subject_id, year))
+        if not isinstance(formats, dict):
+            problems.append("%s %s: форматы — не объект" % (subject_id, year))
+            continue
+        for fmt, variants in formats.items():
+            if fmt not in FORMATS:
+                problems.append("%s %s: неизвестный формат %r (нужен ct или ce)"
+                                % (subject_id, year, fmt))
+            if not isinstance(variants, dict):
+                problems.append("%s %s %s: варианты — не объект" % (subject_id, year, fmt))
+                continue
+            for variant, tasks in variants.items():
+                number = str(variant)
+                where = "%s %s %s в.%s" % (subject_id, fmt, year, number)
+                if not number.isdigit() or str(int(number)) != number:
+                    problems.append("%s: странный номер варианта %r" % (where, variant))
+                problems.extend(check_tasks(where, tasks))
+
+    for fmt, years in keys.items():
+        for year, variants in (years or {}).items():
+            for variant, entry in (variants or {}).items():
+                where = "%s %s %s в.%s" % (subject_id, fmt, year, variant)
+                tasks = (payload.get(str(year)) or {}).get(fmt, {}).get(str(variant))
+                if tasks is None:
+                    problems.append("%s: ключи без варианта" % where)
+                    continue
+                problems.extend(check_keys(where, tasks, entry))
+    return problems
+
+
 def write_subject(subject_id, content, check=False):
     files = subject_files(subject_id, content)
     errors = []
@@ -138,18 +335,25 @@ def write_subject(subject_id, content, check=False):
 
 
 def discover():
-    """Читает content/<subject>.json, пропуская реестр и карту медиа."""
+    """Читает content/<subject>.json, пропуская реестр и карту медиа.
+
+    Возвращает (найденные предметы, ошибки чтения). Ошибку чтения нельзя
+    пропускать молча: файл с опечаткой просто выпал бы из сборки, а CI
+    остался бы зелёным. utf-8-sig — чтобы BOM от редактора не ломал JSON.
+    """
     found = []
+    broken = []
     for path in sorted(glob.glob(os.path.join(ROOT, "content", "*.json"))):
         subject_id = os.path.splitext(os.path.basename(path))[0]
         try:
-            with open(path, encoding="utf-8") as fh:
+            with open(path, encoding="utf-8-sig") as fh:
                 content = json.load(fh)
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            broken.append("content/%s: %s" % (os.path.basename(path), error))
             continue
         if isinstance(content, dict) and isinstance(content.get(subject_id), dict):
             found.append((subject_id, content))
-    return found
+    return found, broken
 
 
 def main():
@@ -159,12 +363,28 @@ def main():
                         help="только проверить, что файлы актуальны")
     args = parser.parse_args()
 
-    subjects = discover()
+    subjects, broken = discover()
+    if broken:
+        print("Не удалось прочитать данные:", file=sys.stderr)
+        for line in broken:
+            print("  " + line, file=sys.stderr)
+        return 1
     if args.subject:
         subjects = [item for item in subjects if item[0] == args.subject]
         if not subjects:
             print("Нет content/%s.json" % args.subject, file=sys.stderr)
             return 1
+
+    broken = []
+    for subject_id, content in subjects:
+        broken.extend(validate_subject(subject_id, content))
+    if broken:
+        print("Данные повреждены, сборка остановлена:", file=sys.stderr)
+        for problem in broken[:40]:
+            print("  " + problem, file=sys.stderr)
+        if len(broken) > 40:
+            print("  … ещё %d" % (len(broken) - 40), file=sys.stderr)
+        return 1
 
     problems = []
     for subject_id, content in subjects:

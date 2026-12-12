@@ -48,6 +48,12 @@
 
   if (isTauri) return;
 
+  /* На бланке плашка висит поверх нижней кнопки «Завершить» и мешает
+     решать, поэтому установку предлагаем только на остальных страницах. */
+  var quietPage = document.body &&
+    document.body.getAttribute('data-page') === 'test';
+  if (quietPage) return;
+
   var standalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
@@ -56,6 +62,20 @@
      условий установки (https, manifest, service worker). */
   var deferredPrompt = null;
   var installBanner = null;
+  var DISMISS_KEY = 'blank:v1:install-dismissed';
+  var DISMISS_DAYS = 30;
+
+  /* Закрытую плашку не показываем месяц: иначе она всплывает при каждом
+     открытии. Через месяц напомним — вдруг передумали. */
+  function installDismissed() {
+    try {
+      var stamp = Number(window.localStorage.getItem(DISMISS_KEY) || 0);
+      if (!stamp) return false;
+      return Date.now() - stamp < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+    } catch (error) {
+      return false;
+    }
+  }
 
   function hideInstallBanner() {
     if (!installBanner) return;
@@ -63,8 +83,16 @@
     installBanner = null;
   }
 
+  function dismissInstallBanner() {
+    hideInstallBanner();
+    try {
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch (error) { /* приватный режим — покажем в следующий раз */ }
+  }
+
   function showInstallBanner() {
     if (installBanner || !deferredPrompt || standalone) return;
+    if (installDismissed()) return;
     installBanner = document.createElement('div');
     installBanner.className = 'install-hint';
     installBanner.setAttribute('role', 'status');
@@ -76,7 +104,7 @@
       '<button type="button" class="install-hint__go">Установить</button>' +
       '<button type="button" class="install-hint__close" aria-label="Скрыть">×</button>';
 
-    installBanner.querySelector('.install-hint__close').addEventListener('click', hideInstallBanner);
+    installBanner.querySelector('.install-hint__close').addEventListener('click', dismissInstallBanner);
     installBanner.querySelector('.install-hint__go').addEventListener('click', function () {
       var prompt = deferredPrompt;
       deferredPrompt = null;

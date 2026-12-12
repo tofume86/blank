@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '99225d40';
+var VERSION = '665253a9';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -93,45 +93,54 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-function timeout(ms) {
-  return new Promise(function (_, reject) {
-    setTimeout(reject, ms);
-  });
-}
-
 /* Навигация: сеть, при обрыве — последняя сохранённая страница,
    затем офлайн-заглушка. Кэш страниц общий для всех вариантов:
    ключ без query, поэтому ?subject=... работает офлайн. */
 async function networkFirst(request) {
   var url = new URL(request.url);
-  var key = new Request(url.origin + url.pathname);
+  var path = url.pathname;
+  /* Корень сайта («/» и «/blank/») кэшируем как index.html: установленное
+     приложение стартует офлайн, даже если корень ни разу не открывали. */
+  if (path.charAt(path.length - 1) === '/') path += 'index.html';
+  var key = new Request(url.origin + path);
+
+  /* Таймаут отменяет запрос, а не бросает его: брошенный fetch продолжал
+     бы висеть в фоне, занимать соединение и не попадал бы в кэш страниц. */
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, NAV_TIMEOUT);
+  var response = null;
   try {
-    var response = await Promise.race([fetch(request), timeout(NAV_TIMEOUT)]);
-    if (response && response.ok) {
-      var copy = response.clone();
-      await caches.open(PAGES).then(function (cache) {
-        return cache.put(key, copy);
-      }).catch(function () {});
-    }
-    return response;
+    response = await fetch(request, { signal: controller.signal });
   } catch (error) {
-    var hit = await caches.open(PAGES).then(function (cache) {
+    response = null;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (response && response.ok) {
+    var copy = response.clone();
+    await caches.open(PAGES).then(function (cache) {
+      return cache.put(key, copy);
+    }).catch(function () {});
+  }
+  if (response) return response;
+
+  var hit = await caches.open(PAGES).then(function (cache) {
+    return cache.match(key, { ignoreSearch: true });
+  });
+  if (!hit) {
+    /* Страницы из оболочки уже лежат в precache: после установки сайт
+       открывается офлайн даже без первого захода на эту страницу. */
+    hit = await caches.open(SHELL).then(function (cache) {
       return cache.match(key, { ignoreSearch: true });
     });
-    if (!hit) {
-      /* Страницы из оболочки уже лежат в precache: после установки сайт
-         открывается офлайн даже без первого захода на эту страницу. */
-      hit = await caches.open(SHELL).then(function (cache) {
-        return cache.match(key, { ignoreSearch: true });
-      });
-    }
-    if (hit) return hit;
-    var offline = await caches.open(SHELL).then(function (cache) {
-      return cache.match('offline.html');
-    });
-    if (offline) return offline;
-    throw error;
   }
+  if (hit) return hit;
+  var offline = await caches.open(SHELL).then(function (cache) {
+    return cache.match('offline.html');
+  });
+  if (offline) return offline;
+  throw new Error('offline: ' + url.pathname);
 }
 
 /* Данные предмета: сразу из кэша, обновление — в фоне.
