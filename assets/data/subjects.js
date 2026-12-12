@@ -120,11 +120,11 @@ window.BLANK_SUBJECTS = {
       "desc": "Человек и общество, экономика, политика, право и духовная культура.",
       "icon": "people",
       "parts": {
-        "a": 18,
-        "b": 20
+        "a": 16,
+        "b": 22
       },
       "options": 5,
-      "status": "soon"
+      "status": "ready"
     }
   ]
 };

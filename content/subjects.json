@@ -129,11 +129,11 @@
       "short": "Общество",
       "desc": "Человек и общество, экономика, политика, право и духовная культура.",
       "icon": "people",
-      "parts": { "a": 18, "b": 20 },
+      "parts": { "a": 16, "b": 22 },
       "options": 5,
-      "status": "soon",
+      "status": "ready",
       "import": {
-        "partA": 18,
+        "partA": 16,
         "ct": "https://soc-ct.sdamgia.ru",
         "ce": "https://soc-ce.sdamgia.ru"
       }
