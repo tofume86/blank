@@ -15,8 +15,14 @@
      только строка с возвратом, таймером и кнопкой. В браузере — как было. */
   if (isTauri) {
     document.body.classList.add('is-tauri');
-    if (document.body.getAttribute('data-page') === 'test') {
+    var isTestPage = document.body.getAttribute('data-page') === 'test';
+    if (isTestPage) {
       document.body.classList.add('is-focus');
+    } else {
+      /* На остальных страницах системные панели Android на месте. */
+      try {
+        if (window.BlankSystemBars) window.BlankSystemBars.show();
+      } catch (error) { /* моста нет — не страшно */ }
     }
   }
 

@@ -21,15 +21,22 @@ TEMPLATE = '''package {package}
 
 /* {marker}: контент не залезает под статус-бар и панель навигации.
    Android WebView не сообщает их высоту в CSS, поэтому отступы
-   выставляет нативный слой. Правка генерируется tools/patch_android_insets.py. */
+   выставляет нативный слой. Плюс мост для режима чтения: веб-слой
+   просит скрыть или вернуть системные панели.
+   Правка генерируется tools/patch_android_insets.py. */
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {{
+    private var bars: WindowInsetsControllerCompat? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {{
         super.onCreate(savedInstanceState)
 
@@ -39,16 +46,37 @@ class MainActivity : TauriActivity() {{
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = true
         controller.isAppearanceLightNavigationBars = true
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars = controller
 
         val root: View = findViewById(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) {{ view, insets ->
-            val bars = insets.getInsets(
+            val i = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            view.setPadding(i.left, i.top, i.right, i.bottom)
             insets
         }}
         ViewCompat.requestApplyInsets(root)
+    }}
+
+    override fun onWebViewCreate(webView: WebView) {{
+        super.onWebViewCreate(webView)
+        webView.addJavascriptInterface(SystemBars(), "BlankSystemBars")
+    }}
+
+    /* Мост для бланка: скрыть панели (режим чтения) или вернуть их. */
+    inner class SystemBars {{
+        @JavascriptInterface
+        fun hide() {{
+            runOnUiThread {{ bars?.hide(WindowInsetsCompat.Type.systemBars()) }}
+        }}
+
+        @JavascriptInterface
+        fun show() {{
+            runOnUiThread {{ bars?.show(WindowInsetsCompat.Type.systemBars()) }}
+        }}
     }}
 }}
 '''

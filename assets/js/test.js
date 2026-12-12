@@ -127,10 +127,23 @@ window.BLANK_TEST_START = function () {
 
   /* Кнопка режима чтения — только в APK (в браузере её нет в разметке). */
   var focusToggle = document.getElementById('focusToggle');
+
+  /* В APK режим чтения прячет и системные панели Android: через мост
+     BlankSystemBars. Свайп от края возвращает их на время. */
+  function applySystemBars(focused) {
+    try {
+      if (!window.BlankSystemBars) return;
+      if (focused) window.BlankSystemBars.hide();
+      else window.BlankSystemBars.show();
+    } catch (error) { /* моста нет — не страшно */ }
+  }
+  applySystemBars(document.body.classList.contains('is-focus'));
+
   if (focusToggle) {
     focusToggle.addEventListener('click', function () {
       var focused = document.body.classList.toggle('is-focus');
       focusToggle.setAttribute('aria-pressed', focused ? 'true' : 'false');
+      applySystemBars(focused);
     });
   }
 
@@ -692,8 +705,9 @@ window.BLANK_TEST_START = function () {
 
   function showResults() {
     B.writeAnswers(params, answers);
-    /* Результаты показываем с полным интерфейсом. */
+    /* Результаты показываем с полным интерфейсом и системными панелями. */
     document.body.classList.remove('is-focus');
+    applySystemBars(false);
     var c = counts();
     var filled = c.aFilled + c.bFilled;
 
