@@ -392,6 +392,14 @@ window.BLANK_TEST_START = function () {
         questionsEl.appendChild(createQuestion(q));
       });
     });
+
+    /* Первому рисунку на странице — приоритет: он обычно выше сгиба,
+       остальные грузятся лениво по мере прокрутки. */
+    var firstPicture = questionsEl.querySelector('.q__text img, .q__media img');
+    if (firstPicture) {
+      firstPicture.loading = 'eager';
+      firstPicture.setAttribute('fetchpriority', 'high');
+    }
   }
 
   /* ---------- бланк в сайдбаре ---------- */
@@ -835,6 +843,131 @@ window.BLANK_TEST_START = function () {
         toast('Бланк очищен');
       }
     });
+  });
+
+  /* ---------- копия ответов ---------- */
+  function exportAnswers() {
+    B.writeAnswers(params, answers);
+    var payload = {
+      app: 'blank',
+      version: 1,
+      subject: params.subject,
+      format: params.format,
+      year: params.year,
+      variant: params.variant,
+      savedAt: new Date().toISOString(),
+      answers: answers
+    };
+    var stamp = payload.savedAt.slice(0, 10);
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'blank-' + params.subject + '-' + params.format + '-' +
+      params.year + '-' + params.variant + '-' + stamp + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('Копия ответов сохранена');
+  }
+
+  function importLabel(data) {
+    var subject = B.getSubject(String(data.subject || ''));
+    var format = B.getFormat(String(data.format || ''));
+    var name = subject ? subject.name : 'неизвестный предмет';
+    var exam = format ? format.label : '—';
+    return name + ' · ' + exam + ' ' + (data.year || '—') +
+      ' · вариант ' + (data.variant || '—');
+  }
+
+  function applyImported(source) {
+    var clean = { a: {}, b: {} };
+    questions.forEach(function (q) {
+      if (q.part === 'A') {
+        var list = Array.isArray(source.a && source.a[q.id]) ? source.a[q.id] : [];
+        var picked = [];
+        list.forEach(function (value) {
+          var n = Number(value);
+          if (q.options.indexOf(n) !== -1 && picked.indexOf(n) === -1) picked.push(n);
+        });
+        if (picked.length) clean.a[q.id] = picked;
+      } else {
+        var value = source.b && source.b[q.id];
+        if (typeof value === 'string' && value.trim()) {
+          clean.b[q.id] = value.trim().slice(0, 80);
+        }
+      }
+    });
+
+    answers = clean;
+    B.writeAnswers(params, answers);
+
+    questions.forEach(function (q) {
+      var art = document.getElementById('q-' + q.id);
+      if (!art) return;
+      if (q.part === 'A') {
+        Array.prototype.forEach.call(art.querySelectorAll('input[type="checkbox"]'), function (input) {
+          input.checked = (answers.a[q.id] || []).indexOf(Number(input.value)) !== -1;
+        });
+      } else {
+        var input = art.querySelector('.binput');
+        if (input) input.value = answers.b[q.id] || '';
+      }
+      updateQuestionState(art, q);
+    });
+
+    renderSheet();
+    updateProgress();
+    saveState.textContent = 'Сохранено';
+    toast('Ответы загружены');
+  }
+
+  function readImport(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try {
+        data = JSON.parse(String(reader.result || ''));
+      } catch (e) {
+        toast('Файл не похож на копию ответов');
+        return;
+      }
+      var source = data && data.answers;
+      if (!source || typeof source !== 'object') {
+        toast('В файле нет ответов');
+        return;
+      }
+      var same = String(data.subject) === params.subject &&
+        String(data.format) === params.format &&
+        Number(data.year) === params.year &&
+        Number(data.variant) === params.variant;
+      if (!same) {
+        openModal({
+          title: 'Другая работа',
+          text: 'Копия сохранена для ' + importLabel(data) +
+            '. Загрузить ответы в текущий бланк? Совпадающие задания заполнятся, остальные не изменятся.',
+          confirm: 'Загрузить',
+          cancel: 'Отмена',
+          onConfirm: function () { applyImported(source); }
+        });
+        return;
+      }
+      applyImported(source);
+    };
+    reader.onerror = function () { toast('Не удалось прочитать файл'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', exportAnswers);
+  var importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', function () {
+    importFile.value = '';
+    importFile.click();
+  });
+  importFile.addEventListener('change', function () {
+    var file = importFile.files && importFile.files[0];
+    if (file) readImport(file);
   });
 
   /* ---------- вспомогательное ---------- */
