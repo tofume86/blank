@@ -20,6 +20,15 @@ window.BLANK_TEST_START = function () {
     B.yearsFor(subject.id, params.format).indexOf(params.year) !== -1 &&
     B.variantsFor(subject.id, params.format, params.year).indexOf(params.variant) !== -1;
 
+  /* Бланк открыли — запоминаем вариант, чтобы «вернуться» вело сюда же. */
+  if (valid) {
+    B.writeLast(subject.id, {
+      format: params.format,
+      year: params.year,
+      variant: params.variant
+    });
+  }
+
   var root = document.getElementById('testRoot');
   var mobileBar = document.getElementById('mobileBar');
 
@@ -46,8 +55,6 @@ window.BLANK_TEST_START = function () {
   var progressBar = document.getElementById('progressBar');
   var progressCount = document.getElementById('progressCount');
   var saveState = document.getElementById('saveState');
-  var timerVal = document.getElementById('timerVal');
-  var barTimerVal = document.getElementById('barTimerVal');
   var testLayout = document.getElementById('testLayout');
   var resultView = document.getElementById('resultView');
   var modal = document.getElementById('modal');
@@ -106,53 +113,6 @@ window.BLANK_TEST_START = function () {
     });
     answers = { a: a, b: b };
   })();
-
-  /* ---------- таймер ----------
-     Считаем не «от метки старта», а накопленное время: когда приложение
-     уходит в фон (свернули, переключились), счёт ставится на паузу.
-     Так «время решения» не растёт, пока бланк закрыт. */
-  var saved = B.readTimer(params);
-  var elapsedBase = saved ? saved.elapsed : 0;
-  if (elapsedBase > 12 * 60 * 60) elapsedBase = 0;
-  var paused = document.hidden;
-  var runStart = Date.now();
-
-  function elapsedNow() {
-    return paused ? elapsedBase : elapsedBase + (Date.now() - runStart) / 1000;
-  }
-
-  function pauseTimer() {
-    if (paused) return;
-    elapsedBase = elapsedNow();
-    paused = true;
-    B.writeTimer(params, elapsedBase);
-  }
-
-  function resumeTimer() {
-    if (!paused) return;
-    paused = false;
-    runStart = Date.now();
-    tick();
-  }
-
-  function tick() {
-    if (document.hidden || paused) return;
-    var text = B.formatTime(elapsedNow());
-    timerVal.textContent = text;
-    if (barTimerVal) barTimerVal.textContent = text;
-  }
-  tick();
-  var timerInterval = window.setInterval(tick, 1000);
-  /* Раз в 15 секунд сохраняем накопленное время: если приложение закроют
-     без события pagehide, потеряется не больше этих секунд. */
-  window.setInterval(function () {
-    if (!paused && !document.hidden) B.writeTimer(params, elapsedNow());
-  }, 15000);
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) pauseTimer();
-    else resumeTimer();
-  });
-  window.addEventListener('pagehide', pauseTimer);
 
   /* Пока идёт решение, service worker не должен перезагружать страницу
      посреди работы: обновление применится при следующем заходе. */
@@ -507,16 +467,34 @@ window.BLANK_TEST_START = function () {
   }
 
   /* ---------- сохранение ---------- */
-  function scheduleSave() {
-    window.clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(function () {
-      B.writeAnswers(params, answers);
-      saveState.textContent = 'Сохранено';
-    }, 250);
+  function saveStamp() {
+    var now = new Date();
+    var hh = now.getHours();
+    var mm = now.getMinutes();
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
   }
 
-  window.addEventListener('beforeunload', function () {
+  function persist() {
     B.writeAnswers(params, answers);
+    saveState.textContent = 'Сохранено в ' + saveStamp();
+  }
+
+  /* Задержка короткая: ответ должен быть на диске почти сразу, но без
+     записи на каждый символ при наборе в части В. */
+  function scheduleSave() {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(persist, 120);
+  }
+
+  /* Закрытие, сворачивание, переключение приложения: пишем сразу. */
+  function flushSave() {
+    window.clearTimeout(saveTimer);
+    persist();
+  }
+  window.addEventListener('beforeunload', flushSave);
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) flushSave();
   });
 
   /* ---------- навигация по бланку ---------- */
@@ -707,10 +685,8 @@ window.BLANK_TEST_START = function () {
 
   function showResults() {
     B.writeAnswers(params, answers);
-    pauseTimer();
     /* Результаты показываем с полным интерфейсом. */
     document.body.classList.remove('is-focus');
-    var elapsed = Math.floor(elapsedNow());
     var c = counts();
     var filled = c.aFilled + c.bFilled;
 
@@ -721,8 +697,7 @@ window.BLANK_TEST_START = function () {
         format: params.format,
         year: params.year,
         variant: params.variant,
-        answers: JSON.parse(JSON.stringify(answers)),
-        elapsed: elapsed
+        answers: JSON.parse(JSON.stringify(answers))
       });
     } catch (e) {
       score = { available: false, reason: 'error' };
@@ -775,7 +750,7 @@ window.BLANK_TEST_START = function () {
             '<div>' +
               '<div class="sec-num mono"><span>Итог</span><i></i><span>' + fmtLabel + ' · ' + params.year + ' · ' + B.variantLabel(params.variant) + '</span></div>' +
               '<h2 class="display">' + heading + '</h2>' +
-              '<p>' + subject.name + ' · ' + B.taskCount(total) + ' · время ' + B.formatTime(elapsed) + '. Ответы сохранены в браузере.</p>' +
+              '<p>' + subject.name + ' · ' + B.taskCount(total) + '. Ответы сохранены в браузере.</p>' +
             '</div>' +
             '<div class="result__stamp">' + stamp + '</div>' +
           '</div>' +
@@ -806,10 +781,7 @@ window.BLANK_TEST_START = function () {
       '</div>';
 
     submitted = true;
-    window.clearInterval(timerInterval);
     window.BLANK_TEST_ACTIVE = false;
-    timerVal.textContent = B.formatTime(elapsed);
-    if (barTimerVal) barTimerVal.textContent = timerVal.textContent;
     if (ok) sheetScore.textContent = String(score.test);
 
     document.body.classList.add('is-result');
@@ -825,12 +797,6 @@ window.BLANK_TEST_START = function () {
         resultView.hidden = true;
         submitted = false;
         window.BLANK_TEST_ACTIVE = true;
-        elapsedBase = elapsed;
-        paused = false;
-        runStart = Date.now();
-        B.writeTimer(params, elapsedBase);
-        timerInterval = window.setInterval(tick, 1000);
-        tick();
         window.scrollTo(0, 0);
       });
     }
@@ -846,11 +812,6 @@ window.BLANK_TEST_START = function () {
       onConfirm: function () {
         B.clearAnswers(params);
         answers = { a: {}, b: {} };
-        elapsedBase = 0;
-        paused = false;
-        runStart = Date.now();
-        B.writeTimer(params, 0);
-        tick();
 
         Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"]'), function (el) {
           el.checked = false;
@@ -946,7 +907,7 @@ window.BLANK_TEST_START = function () {
 
     renderSheet();
     updateProgress();
-    saveState.textContent = 'Сохранено';
+    saveState.textContent = 'Сохранено в ' + saveStamp();
     toast('Ответы загружены');
   }
 

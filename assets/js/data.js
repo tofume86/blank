@@ -500,10 +500,6 @@
     return PREFIX + 'answers:' + params.subject + ':' + params.format + ':' + params.year + ':' + params.variant;
   }
 
-  function timerKey(params) {
-    return PREFIX + 'timer:' + params.subject + ':' + params.format + ':' + params.year + ':' + params.variant;
-  }
-
   function readJSON(key, fallback) {
     try {
       var raw = window.localStorage.getItem(key);
@@ -534,35 +530,28 @@
   function clearAnswers(params) {
     try {
       window.localStorage.removeItem(answersKey(params));
-      window.localStorage.removeItem(timerKey(params));
     } catch (e) { /* noop */ }
   }
 
-  /* Таймер бланка храним как накопленные секунды, а не метку старта:
-     в фоне счёт ставится на паузу, и время закрытого приложения не идёт. */
-  function readTimer(params) {
-    var raw = readJSON(timerKey(params), null);
-    if (raw && typeof raw === 'object' && typeof raw.elapsed === 'number') {
-      return { elapsed: Math.max(0, raw.elapsed) };
-    }
-    /* старый формат — метка старта в миллисекундах */
-    if (typeof raw === 'number' && raw > 0) {
-      return { elapsed: Math.max(0, (Date.now() - raw) / 1000) };
-    }
-    return null;
+  /* Последний открытый вариант предмета: страница предмета открывается на
+     нём, а не на «лучшем» по умолчанию. */
+  var LAST_KEY = PREFIX + 'last:';
+
+  function readLast(subjectId) {
+    var data = readJSON(LAST_KEY + subjectId, null);
+    if (!data || typeof data !== 'object') return null;
+    if (typeof data.format !== 'string' ||
+        typeof data.year !== 'number' ||
+        typeof data.variant !== 'number') return null;
+    return { format: data.format, year: data.year, variant: data.variant };
   }
 
-  function writeTimer(params, elapsed) {
-    var value = Number(elapsed);
-    writeJSON(timerKey(params), {
-      elapsed: isFinite(value) && value > 0 ? Math.round(value) : 0
+  function writeLast(subjectId, state) {
+    writeJSON(LAST_KEY + subjectId, {
+      format: state.format,
+      year: state.year,
+      variant: state.variant
     });
-  }
-
-  function clearTimer(params) {
-    try {
-      window.localStorage.removeItem(timerKey(params));
-    } catch (e) { /* noop */ }
   }
 
   /* ---------- загрузка данных предмета ---------- */
@@ -703,9 +692,8 @@
     readAnswers: readAnswers,
     writeAnswers: writeAnswers,
     clearAnswers: clearAnswers,
-    readTimer: readTimer,
-    writeTimer: writeTimer,
-    clearTimer: clearTimer,
+    readLast: readLast,
+    writeLast: writeLast,
     answersKey: answersKey,
     calculateScore: calculateScore
   };

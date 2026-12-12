@@ -466,24 +466,13 @@ img{max-width:100%}
 .test-head .wrap{padding-bottom:22px}
 .test-head__row{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-top:20px}
 .test-head h1{font-size:clamp(26px,3.8vw,48px);letter-spacing:-.04em}
-.test-head__meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:4px}
 .test-head__sub{margin-top:8px;color:var(--ink-3)}
-.timer{
-  display:inline-flex;align-items:center;gap:9px
-}
-.timer__val{
-  font-family:"JetBrains Mono",monospace;font-size:14px;letter-spacing:.06em;
-  border:1px solid var(--ink);border-radius:2px;padding:7px 12px;background:var(--card);
-  font-variant-numeric:tabular-nums;
-}
-.timer__val i{width:6px;height:6px;background:var(--pen);display:inline-block;border-radius:50%;margin-right:8px;vertical-align:1px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .save-state{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:inline-flex;align-items:center;gap:7px}
 .save-state::before{content:"";width:6px;height:6px;background:var(--ok);display:inline-block}
 
 .testbar{border-bottom:1px solid var(--ink);background:var(--card)}
 .testbar__in{display:flex;align-items:center;gap:18px;padding:11px 0;flex-wrap:wrap}
-/* Компактная строка бланка: на телефоне возврат, таймер и прогресс
+/* Компактная строка бланка: на телефоне возврат, сохранение и прогресс
    остаются наверху, а шапка сайта скрывается (см. медиазапрос ниже). */
 .testbar__back{
   display:none;flex:none;
@@ -492,9 +481,7 @@ img{max-width:100%}
   font-size:16px;line-height:1;text-decoration:none;color:var(--ink);
 }
 .testbar__back:hover{background:var(--ink);color:var(--paper)}
-.testbar .timer__val{padding:5px 9px;font-size:12.5px}
-/* Таймер в строке нужен только на телефоне: на десктопе он в заголовке. */
-.testbar__timer{display:none}
+.testbar .save-state{font-size:9px;letter-spacing:.06em;white-space:nowrap}
 /* Кнопка «интерфейс» есть только в APK: скрывает и возвращает всё лишнее. */
 .testbar__focus{
   display:none;flex:none;align-items:center;justify-content:center;
@@ -517,16 +504,13 @@ img{max-width:100%}
 
 @media (max-width:820px){
   /* Бланк на телефоне: шапка сайта и верхняя полоса скрыты, сверху
-     остаётся только липкая строка с возвратом, таймером и прогрессом.
+     остаётся только липкая строка с возвратом, сохранением и прогрессом.
      На компьютере шапка остаётся как раньше. */
   body[data-page="test"] .strip,
   body[data-page="test"] .header{display:none}
   body[data-page="test"] .testbar{position:sticky;top:0;z-index:35}
   body[data-page="test"] .testbar__in{padding-left:16px;padding-right:16px}
   body[data-page="test"] .testbar__back{display:inline-flex}
-  body[data-page="test"] .testbar__timer{display:inline-flex}
-  /* Таймер уже есть в липкой строке — в заголовке он не нужен. */
-  body[data-page="test"] .test-head__meta .timer{display:none}
   body[data-page="test"] .q{scroll-margin-top:84px}
 }
 .testbar__label{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
@@ -900,9 +884,6 @@ body.is-result .scrim{display:none !important}
   .chips{gap:6px}
   .chip{min-width:70px;flex:0 0 auto;height:40px;padding:0 14px}
   .test-head__row{margin-top:16px}
-  /* На телефоне в заголовке бланка остаются только название и подпись:
-     таймер и прогресс уже в липкой строке ниже. */
-  .test-head__meta{display:none}
   .test-head .wrap{padding-bottom:12px}
   .testbar__in{gap:10px;padding:9px 16px}
   .testbar__label{display:none}

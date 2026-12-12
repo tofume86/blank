@@ -201,6 +201,16 @@
     }
 
     var initial = B.bestPick(subject.id);
+    /* Если этот предмет уже открывали, возвращаемся к тому же варианту:
+       иначе кажется, что черновик потерялся. */
+    var last = B.readLast(subject.id);
+    if (last) {
+      var lastYears = B.yearsFor(subject.id, last.format);
+      if (lastYears.indexOf(last.year) !== -1 &&
+          B.variantsFor(subject.id, last.format, last.year).indexOf(last.variant) !== -1) {
+        initial = last;
+      }
+    }
     var state = { format: initial.format, year: initial.year, variant: initial.variant };
 
     document.title = subject.name + ' — blank';
@@ -341,22 +351,37 @@
       var status = B.variantStatus(subject.id, state.format, state.year, state.variant);
       var total = struct.a + struct.b;
 
+      /* Сколько ответов уже сохранено в черновике этого варианта. */
+      var saved = B.readAnswers({
+        subject: subject.id,
+        format: state.format,
+        year: state.year,
+        variant: state.variant
+      });
+      var filled = 0;
+      Object.keys(saved.a).forEach(function (key) {
+        if (Array.isArray(saved.a[key]) && saved.a[key].length) filled++;
+      });
+      Object.keys(saved.b).forEach(function (key) {
+        if (String(saved.b[key] == null ? '' : saved.b[key]).trim()) filled++;
+      });
+
       var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
         '&format=' + encodeURIComponent(state.format) +
         '&year=' + encodeURIComponent(state.year) +
         '&variant=' + encodeURIComponent(state.variant);
 
       els.start.href = href;
-      // открытие бланка с этой страницы всегда начинает попытку заново
-      els.start.onclick = function () {
-        B.clearAnswers({ subject: subject.id, format: state.format,
-                         year: state.year, variant: state.variant });
-      };
-      els.start.innerHTML = 'Открыть бланк · ' + format.label + ' ' + state.year +
+      els.start.innerHTML =
+        (filled ? 'Продолжить бланк' : 'Открыть бланк') +
+        ' · ' + format.label + ' ' + state.year +
         ' <span class="ar" aria-hidden="true">→</span>';
 
-      els.hint.textContent = B.KEY_STATUS_LABEL[status] + ' · ' + B.taskCount(total) +
-        ' · черновик сохраняется автоматически';
+      els.hint.textContent =
+        (filled ? 'Черновик: ' + filled + ' из ' + total + ' · ' : '') +
+        B.KEY_STATUS_LABEL[status] + ' · сохраняется автоматически';
+
+      B.writeLast(subject.id, state);
 
       els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
       els.sumSubject.textContent = subject.name;
