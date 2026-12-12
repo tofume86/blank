@@ -2,8 +2,8 @@
 """Собирает sw.js — service worker для офлайн-работы сайта.
 
 Список файлов оболочки фиксирован: это страницы, стили, скрипты, реестр
-предметов и иконки. Данные предметов (assets/data/<id>.js) и медиа
-кэшируются по требованию уже в браузере.
+предметов, иконки и локальные шрифты (assets/fonts). Данные предметов
+(assets/data/<id>.js) и медиа кэшируются по требованию уже в браузере.
 
 Версия кэша — хеш содержимого оболочки, поэтому sw.js можно хранить в
 репозитории: он меняется только при правке перечисленных файлов.
@@ -14,6 +14,7 @@
 """
 import argparse
 import hashlib
+import json
 import os
 import sys
 
@@ -50,11 +51,17 @@ var VERSION = %(version)s;
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
+var WARM = 'blank-warm';
 var MEDIA = 'blank-media';
 var MEDIA_LIMIT = 300;
+var DATA_LIMIT = 250;
 var NAV_TIMEOUT = 3500;
 
 var PRECACHE = %(precache)s;
+/* Индексы готовых предметов кладём в отдельный кэш при установке:
+   страница предмета открывается офлайн сразу, без первого захода.
+   Файлы вариантов по-прежнему кэшируются только при открытии бланка. */
+var WARM_FILES = %(warm)s;
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -69,6 +76,17 @@ self.addEventListener('install', function (event) {
         });
       }));
     }).then(function () {
+      return caches.open(WARM).then(function (cache) {
+        return Promise.all(WARM_FILES.map(function (url) {
+          var request = new Request(url, { cache: 'reload' });
+          return fetch(request).then(function (response) {
+            if (response && response.ok) return cache.put(request, response);
+          }).catch(function () {
+            /* индекс не согрелся — страница предмета загрузит его из сети */
+          });
+        }));
+      });
+    }).then(function () {
       return self.skipWaiting();
     })
   );
@@ -78,7 +96,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (key) {
-        return key !== SHELL && key !== PAGES && key !== DATA && key !== MEDIA;
+        return key !== SHELL && key !== PAGES && key !== DATA &&
+          key !== WARM && key !== MEDIA;
       }).map(function (key) {
         return caches.delete(key);
       }));
@@ -113,6 +132,13 @@ async function networkFirst(request) {
     var hit = await caches.open(PAGES).then(function (cache) {
       return cache.match(key, { ignoreSearch: true });
     });
+    if (!hit) {
+      /* Страницы из оболочки уже лежат в precache: после установки сайт
+         открывается офлайн даже без первого захода на эту страницу. */
+      hit = await caches.open(SHELL).then(function (cache) {
+        return cache.match(key, { ignoreSearch: true });
+      });
+    }
     if (hit) return hit;
     var offline = await caches.open(SHELL).then(function (cache) {
       return cache.match('offline.html');
@@ -122,15 +148,28 @@ async function networkFirst(request) {
   }
 }
 
-/* Данные предмета: сразу из кэша, обновление — в фоне. */
+/* Данные предмета: сразу из кэша, обновление — в фоне.
+   В blank-data ограничиваем число файлов: варианты копятся годами, а
+   браузер при нехватке места вытесняет кэш непредсказуемо. Удаляем самые
+   давние добавленные — свежие и прогретые индексы остаются. */
+async function trimData(cache) {
+  var keys = await cache.keys();
+  while (keys.length > DATA_LIMIT) {
+    await cache.delete(keys.shift());
+  }
+}
+
 async function dataFile(request) {
   var shell = await caches.open(SHELL);
   var data = await caches.open(DATA);
+  var warm = await caches.open(WARM);
   var cached = (await data.match(request, { ignoreSearch: true })) ||
+    (await warm.match(request, { ignoreSearch: true })) ||
     (await shell.match(request, { ignoreSearch: true }));
   var fresh = fetch(request).then(async function (response) {
     if (response && response.ok) {
       await data.put(request, response.clone()).catch(function () {});
+      await trimData(data).catch(function () {});
     }
     return response;
   }).catch(function () {
@@ -203,7 +242,27 @@ self.addEventListener('fetch', function (event) {
 """
 
 
+FONT_DIR = "assets/fonts"
+
 TEXT_EXT = {".html", ".css", ".js", ".json", ".svg", ".webmanifest"}
+
+
+def shell_files():
+    """Оболочка: фиксированный список плюс локальные шрифты.
+
+    Шрифты лежат в assets/fonts (лицензия OFL позволяет хранить их в
+    репозитории). Имена меняются вместе с содержимым, поэтому каталог
+    читается при сборке, а не перечисляется вручную.
+    """
+    fonts = [FONT_DIR + "/fonts.css"]
+    folder = os.path.join(ROOT, FONT_DIR)
+    if os.path.isdir(folder):
+        fonts += [
+            FONT_DIR + "/" + name
+            for name in sorted(os.listdir(folder))
+            if name.endswith(".woff2")
+        ]
+    return list(SHELL) + fonts
 
 
 def file_bytes(name):
@@ -215,7 +274,30 @@ def file_bytes(name):
     return data
 
 
-def content_version():
+def warm_files():
+    """Индексы готовых предметов для прогрева при установке.
+
+    Берём только subjects.json со статусом ready и существующим файлом:
+    файлы вариантов остаются по требованию, иначе установка тянула бы
+    десятки мегабайт.
+    """
+    path = os.path.join(ROOT, "content", "subjects.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    files = []
+    for subject in data.get("subjects", []):
+        if subject.get("status") != "ready":
+            continue
+        name = "assets/data/%s.js" % subject.get("id")
+        if os.path.exists(os.path.join(ROOT, name)):
+            files.append(name)
+    return files
+
+
+def content_version(files, warm):
     """Версия кэша = хеш содержимого оболочки.
 
     Меняется только тогда, когда меняются файлы из SHELL, поэтому
@@ -224,19 +306,22 @@ def content_version():
     # Версия учитывает и сам шаблон: правка логики воркера тоже обновляет кэш.
     digest = hashlib.sha256()
     digest.update(TEMPLATE.encode("utf-8"))
-    for name in SHELL:
+    for name in files + warm:
         digest.update(name.encode("utf-8"))
         digest.update(b"\0")
-        digest.update(file_bytes(name))
-        digest.update(b"\0")
+        if name in files:
+            digest.update(file_bytes(name))
+            digest.update(b"\0")
     return digest.hexdigest()[:8]
 
 
-def render(version):
-    precache = ",\n  ".join("'%s'" % name for name in SHELL)
+def render(version, files, warm):
+    precache = ",\n  ".join("'%s'" % name for name in files)
+    warm_list = ",\n  ".join("'%s'" % name for name in warm)
     return TEMPLATE % {
         "version": repr(version),
         "precache": "[\n  " + precache + "\n]",
+        "warm": "[\n  " + warm_list + "\n]",
     }
 
 
@@ -248,15 +333,17 @@ def main():
                         help="только проверить, что sw.js актуален")
     args = parser.parse_args()
 
-    missing = [name for name in SHELL if not os.path.exists(os.path.join(ROOT, name))]
+    files = shell_files()
+    warm = warm_files()
+    missing = [name for name in files + warm if not os.path.exists(os.path.join(ROOT, name))]
     if missing:
         print("Нет файлов для кэша оболочки:", file=sys.stderr)
         for name in missing:
             print("  " + name, file=sys.stderr)
         sys.exit(1)
 
-    version = args.version or content_version()
-    text = render(version)
+    version = args.version or content_version(files, warm)
+    text = render(version, files, warm)
 
     if args.check:
         try:
@@ -272,7 +359,7 @@ def main():
 
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
-    print("sw.js готов: версия %s, файлов в оболочке %d" % (version, len(SHELL)))
+    print("sw.js готов: версия %s, файлов в оболочке %d" % (version, len(files)))
 
 
 if __name__ == "__main__":

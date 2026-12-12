@@ -10,12 +10,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist", "site")
 PAGES = ["index.html", "catalog.html", "subject.html", "test.html"]
 URL_RE = re.compile(r'https?://[^\s"\'<>\\]+')
-FONT_LINK_RE = re.compile(
-    r'<link[^>]+fonts\.googleapis\.com/css2[^>]*>', re.I
-)
-PRECONNECT_RE = re.compile(
-    r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', re.I
-)
 PWA_RE = re.compile(r'<script[^>]+assets/js/pwa\.js[^>]*></script>\s*', re.I)
 
 
@@ -48,10 +42,6 @@ def rewrite_pages():
         path = os.path.join(DIST, page)
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        text = FONT_LINK_RE.sub(
-            '<link rel="stylesheet" href="media/fonts/fonts.css">', text
-        )
-        text = PRECONNECT_RE.sub("", text)
         text = PWA_RE.sub("", text)
         if "assets/js/app.js" not in text:
             text = text.replace("</body>", '  <script src="assets/js/app.js"></script>\n</body>')
@@ -91,9 +81,9 @@ def check_remote():
 
 def main():
     mapping = load_map()
-    fonts = os.path.join(ROOT, "media", "fonts", "fonts.css")
+    fonts = os.path.join(ROOT, "assets", "fonts", "fonts.css")
     if not os.path.exists(fonts):
-        print("Нет media/fonts/fonts.css: сначала tools/fetch_fonts.py", file=sys.stderr)
+        print("Нет assets/fonts/fonts.css: сначала tools/fetch_fonts.py", file=sys.stderr)
         sys.exit(1)
     prepare()
     rewrite_pages()

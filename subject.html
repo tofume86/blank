@@ -13,9 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="blank">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -91,6 +89,7 @@
         <div class="picker__start">
           <a class="btn btn--solid btn--block" id="startBtn" href="test.html">Открыть бланк <span class="ar" aria-hidden="true">→</span></a>
           <p class="picker__hint" id="startHint">Черновик ответов сохраняется в браузере автоматически</p>
+          <p class="picker__offline">Доступно офлайн после первого открытия</p>
         </div>
       </div>
 
@@ -111,11 +110,11 @@
             <div><dt>Вариант</dt><dd id="sumVariant">—</dd></div>
           </dl>
 
-          <div class="summary__counts">
+          <dl class="summary__counts">
             <div><dt>Заданий</dt><dd id="sumTasks">—</dd></div>
             <div><dt>Часть А</dt><dd id="sumA">—</dd></div>
             <div><dt>Часть В</dt><dd id="sumB">—</dd></div>
-          </div>
+          </dl>
 
           <div class="sheet__part">Структура <i></i></div>
           <div class="rows" aria-hidden="true">

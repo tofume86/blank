@@ -43,10 +43,9 @@ jobs:
           python tools/build_subjects.py --check
           python tools/build_scoring.py --check
 
-      - name: Prepare offline site (media, fonts, dist/site)
+      - name: Prepare offline site (media, dist/site)
         run: |
           python tools/fetch_media.py
-          python tools/fetch_fonts.py
           python tools/build_site.py
 
       - name: Set up JDK 21

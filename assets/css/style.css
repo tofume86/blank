@@ -448,6 +448,15 @@ img{max-width:100%}
 .chip--approx[aria-pressed="true"]::after{color:#A8A493}
 .picker__start{margin-top:30px;padding-top:24px;border-top:1px solid var(--rule);display:grid;gap:12px}
 .picker__hint{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);line-height:1.7}
+.picker__offline{
+  display:flex;align-items:center;gap:8px;
+  font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);line-height:1.6;
+}
+.picker__offline::before{
+  content:"";width:6px;height:6px;border-radius:50%;flex:none;
+  background:var(--ok);box-shadow:0 0 0 1px rgba(18,18,14,.18);
+}
 
 /* ---------- страница предмета ---------- */
 .subject-layout{padding:44px 0 64px}
@@ -456,11 +465,11 @@ img{max-width:100%}
 .summary__meta div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--rule-soft)}
 .summary__meta dt{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .summary__meta dd{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em}
-.summary__counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--ink)}
+.summary__counts{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border-top:1px solid var(--ink)}
 .summary__counts div{padding:14px 0 0}
 .summary__counts dt{font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .summary__counts dd{font-family:"Unbounded",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.04em;margin-top:2px}
-.summary .stamp{font-size:8.5px;bottom:26px;left:-10px;letter-spacing:.18em}
+.summary .stamp{font-size:8.5px;bottom:26px;left:-10px;letter-spacing:.18em;color:#A82E1D;border-color:#A82E1D;opacity:1}
 .section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .section-title i{flex:1;height:1px;background:var(--rule)}
 
@@ -929,7 +938,7 @@ body.is-result .scrim{display:none !important}
 }
 
 
-/* ????????? ??????????? ?? iPhone? ? ?????? iOS Safari, ??????????? ???????? */
+/* Подсказка установки: Android/Chrome и iPhone (в iOS Safari своего баннера нет) */
 .install-hint{
   position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
   z-index:80;display:flex;align-items:center;gap:12px;
@@ -939,6 +948,15 @@ body.is-result .scrim{display:none !important}
 .install-hint__text{display:flex;flex-direction:column;gap:3px;min-width:0}
 .install-hint__text b{font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .install-hint__text span{font-size:13px;line-height:1.35;color:#C9C5B4}
+.install-hint__go{
+  margin-left:auto;flex:none;height:34px;padding:0 14px;
+  border:1px solid var(--paper);border-radius:2px;
+  background:var(--paper);color:var(--ink);cursor:pointer;
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.install-hint__go:hover{background:transparent;color:var(--paper)}
+.install-hint__go + .install-hint__close{margin-left:0}
 .install-hint__close{
   margin-left:auto;flex:none;width:30px;height:30px;padding:0;
   border:1px solid rgba(247,245,237,.35);border-radius:2px;

@@ -48,13 +48,70 @@
 
   if (isTauri) return;
 
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+  /* Android и настольный Chrome: своя кнопка установки, потому что браузер
+     больше не показывает баннер сам. Событие приходит только при выполнении
+     условий установки (https, manifest, service worker). */
+  var deferredPrompt = null;
+  var installBanner = null;
+
+  function hideInstallBanner() {
+    if (!installBanner) return;
+    installBanner.remove();
+    installBanner = null;
+  }
+
+  function showInstallBanner() {
+    if (installBanner || !deferredPrompt || standalone) return;
+    installBanner = document.createElement('div');
+    installBanner.className = 'install-hint';
+    installBanner.setAttribute('role', 'status');
+    installBanner.innerHTML =
+      '<span class="install-hint__text">' +
+        '<b>Установить приложение</b>' +
+        '<span>Отдельное окно · офлайн после первого открытия</span>' +
+      '</span>' +
+      '<button type="button" class="install-hint__go">Установить</button>' +
+      '<button type="button" class="install-hint__close" aria-label="Скрыть">×</button>';
+
+    installBanner.querySelector('.install-hint__close').addEventListener('click', hideInstallBanner);
+    installBanner.querySelector('.install-hint__go').addEventListener('click', function () {
+      var prompt = deferredPrompt;
+      deferredPrompt = null;
+      hideInstallBanner();
+      if (!prompt) return;
+      prompt.prompt();
+      prompt.userChoice.catch(function () { /* пользователь закрыл окно */ });
+    });
+
+    document.body.appendChild(installBanner);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showInstallBanner);
+    } else {
+      showInstallBanner();
+    }
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    hideInstallBanner();
+    try {
+      window.localStorage.setItem('blank:v1:installed', '1');
+    } catch (error) { /* приватный режим — не страшно */ }
+  });
+
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (!isIOS) return;
 
-  var standalone = window.navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   if (standalone) return;
 
   var KEY = 'blank:v1:ios-hint';

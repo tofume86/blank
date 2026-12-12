@@ -923,7 +923,13 @@ window.BLANK_TEST_START = function () {
     toast('Ответы загружены');
   }
 
+  var MAX_COPY_BYTES = 1024 * 1024;
+
   function readImport(file) {
+    if (file.size > MAX_COPY_BYTES) {
+      toast('Файл больше 1 МБ — это не копия ответов');
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       var data;

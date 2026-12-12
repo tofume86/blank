@@ -1,12 +1,14 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '8e813805';
+var VERSION = '99225d40';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
+var WARM = 'blank-warm';
 var MEDIA = 'blank-media';
 var MEDIA_LIMIT = 300;
+var DATA_LIMIT = 250;
 var NAV_TIMEOUT = 3500;
 
 var PRECACHE = [
@@ -29,7 +31,22 @@ var PRECACHE = [
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-512-maskable.png',
-  'assets/icons/apple-touch-icon.png'
+  'assets/icons/apple-touch-icon.png',
+  'assets/fonts/fonts.css',
+  'assets/fonts/028edbf56089a47f.woff2',
+  'assets/fonts/0a7197f9e2dd7a3d.woff2',
+  'assets/fonts/465785f870555e20.woff2',
+  'assets/fonts/83cb19f9b7b02d1d.woff2',
+  'assets/fonts/92a5380fb0d42000.woff2',
+  'assets/fonts/f2b2b22d29b5efaa.woff2'
+];
+/* Индексы готовых предметов кладём в отдельный кэш при установке:
+   страница предмета открывается офлайн сразу, без первого захода.
+   Файлы вариантов по-прежнему кэшируются только при открытии бланка. */
+var WARM_FILES = [
+  'assets/data/russian.js',
+  'assets/data/math.js',
+  'assets/data/physics.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -45,6 +62,17 @@ self.addEventListener('install', function (event) {
         });
       }));
     }).then(function () {
+      return caches.open(WARM).then(function (cache) {
+        return Promise.all(WARM_FILES.map(function (url) {
+          var request = new Request(url, { cache: 'reload' });
+          return fetch(request).then(function (response) {
+            if (response && response.ok) return cache.put(request, response);
+          }).catch(function () {
+            /* индекс не согрелся — страница предмета загрузит его из сети */
+          });
+        }));
+      });
+    }).then(function () {
       return self.skipWaiting();
     })
   );
@@ -54,7 +82,8 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (key) {
-        return key !== SHELL && key !== PAGES && key !== DATA && key !== MEDIA;
+        return key !== SHELL && key !== PAGES && key !== DATA &&
+          key !== WARM && key !== MEDIA;
       }).map(function (key) {
         return caches.delete(key);
       }));
@@ -89,6 +118,13 @@ async function networkFirst(request) {
     var hit = await caches.open(PAGES).then(function (cache) {
       return cache.match(key, { ignoreSearch: true });
     });
+    if (!hit) {
+      /* Страницы из оболочки уже лежат в precache: после установки сайт
+         открывается офлайн даже без первого захода на эту страницу. */
+      hit = await caches.open(SHELL).then(function (cache) {
+        return cache.match(key, { ignoreSearch: true });
+      });
+    }
     if (hit) return hit;
     var offline = await caches.open(SHELL).then(function (cache) {
       return cache.match('offline.html');
@@ -98,15 +134,28 @@ async function networkFirst(request) {
   }
 }
 
-/* Данные предмета: сразу из кэша, обновление — в фоне. */
+/* Данные предмета: сразу из кэша, обновление — в фоне.
+   В blank-data ограничиваем число файлов: варианты копятся годами, а
+   браузер при нехватке места вытесняет кэш непредсказуемо. Удаляем самые
+   давние добавленные — свежие и прогретые индексы остаются. */
+async function trimData(cache) {
+  var keys = await cache.keys();
+  while (keys.length > DATA_LIMIT) {
+    await cache.delete(keys.shift());
+  }
+}
+
 async function dataFile(request) {
   var shell = await caches.open(SHELL);
   var data = await caches.open(DATA);
+  var warm = await caches.open(WARM);
   var cached = (await data.match(request, { ignoreSearch: true })) ||
+    (await warm.match(request, { ignoreSearch: true })) ||
     (await shell.match(request, { ignoreSearch: true }));
   var fresh = fetch(request).then(async function (response) {
     if (response && response.ok) {
       await data.put(request, response.clone()).catch(function () {});
+      await trimData(data).catch(function () {});
     }
     return response;
   }).catch(function () {
