@@ -497,7 +497,7 @@ img{max-width:100%}
   background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;
 }
 .testbar__focus:hover{background:var(--ink);color:var(--paper)}
-.is-tauri .testbar__focus{display:inline-flex}
+.is-tauri .testbar__focus{display:inline-flex;margin-left:auto}
 /* Режим чтения в APK: ни заголовка, ни прогресса, ни нижней панели. */
 .is-tauri.is-focus .test-head,
 .is-tauri.is-focus .footer,
