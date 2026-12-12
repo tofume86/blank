@@ -391,33 +391,8 @@ window.BLANK_TEST_START = function () {
     scheduleSave();
   }
 
-  function noteText() {
-    var prof = B.profile(subject.id, params.year);
-    var approx = prof && prof.approximate;
-    if (keyStatus === 'ready') {
-      if (!prof) {
-        return '<span>Ключи ответов подключены</span><span>Перевод баллов для этого года не заведён</span>';
-      }
-      return approx
-        ? '<span>Ключи ответов подключены</span><span>Для этого года балл ориентировочный: ±5–10</span>'
-        : '<span>Ключи ответов подключены</span><span>Часть А — ' + struct.a + ', часть В — ' + struct.b + ' · схема ' + params.year + ' года</span>';
-    }
-    if (keyStatus === 'draft') {
-      return '<span>Черновые ключи</span><span>Ответы восстановлены из сканов и не сверены полностью — балл может быть неточным</span>';
-    }
-    if (keyStatus === 'incomplete') {
-      return '<span>Ключи восстановлены не полностью</span><span>Балл не считается, пока не найдены все ответы варианта</span>';
-    }
-    return '<span>Ключи ответов не подключены</span><span>Бланк можно заполнить и сохранить, балл пока не считается</span>';
-  }
-
   function renderQuestions() {
     questionsEl.innerHTML = '';
-
-    var note = document.createElement('div');
-    note.className = 'test-note';
-    note.innerHTML = noteText();
-    questionsEl.appendChild(note);
 
     ['A', 'B'].forEach(function (part) {
       var partQuestions = questions.filter(function (q) { return q.part === part; });
