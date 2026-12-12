@@ -79,6 +79,12 @@
 
   <div class="testbar">
     <div class="wrap testbar__in">
+      <a class="testbar__back" id="barExit" href="catalog.html" aria-label="К предмету">
+        <span aria-hidden="true">←</span>
+      </a>
+      <span class="timer testbar__timer" title="Время с начала заполнения">
+        <span class="timer__val"><i aria-hidden="true"></i><span id="barTimerVal">00:00</span></span>
+      </span>
       <span class="testbar__label">Заполнено</span>
       <div class="progress" role="progressbar" aria-label="Заполненность бланка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progressBar"></i></div>
       <span class="progress__count" id="progressCount">0 / 0</span>

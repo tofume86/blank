@@ -47,6 +47,7 @@ window.BLANK_TEST_START = function () {
   var progressCount = document.getElementById('progressCount');
   var saveState = document.getElementById('saveState');
   var timerVal = document.getElementById('timerVal');
+  var barTimerVal = document.getElementById('barTimerVal');
   var testLayout = document.getElementById('testLayout');
   var resultView = document.getElementById('resultView');
   var modal = document.getElementById('modal');
@@ -71,7 +72,11 @@ window.BLANK_TEST_START = function () {
   document.getElementById('crumbSubject').textContent = subject.name;
   document.getElementById('crumbSubject').href = 'subject.html?subject=' + encodeURIComponent(subject.id);
   document.getElementById('crumbVariant').textContent = B.variantLabel(params.variant) + ' · ' + params.year;
-  document.getElementById('headerExit').href = 'subject.html?subject=' + encodeURIComponent(subject.id);
+  var subjectHref = 'subject.html?subject=' + encodeURIComponent(subject.id);
+  document.getElementById('headerExit').href = subjectHref;
+  /* На телефоне шапки нет, возврат живёт в липкой строке бланка. */
+  var barExit = document.getElementById('barExit');
+  if (barExit) barExit.href = subjectHref;
   document.getElementById('sheetForm').textContent = subject.code + ' · ' + fmtLabel + '-' + params.year;
 
   /* ---------- состояние ---------- */
@@ -113,7 +118,9 @@ window.BLANK_TEST_START = function () {
     /* В фоновой вкладке не трогаем DOM каждую секунду: время считается от
        метки старта, поэтому при возврате показания догоняются сами. */
     if (document.hidden) return;
-    timerVal.textContent = B.formatTime((Date.now() - startedAt) / 1000);
+    var text = B.formatTime((Date.now() - startedAt) / 1000);
+    timerVal.textContent = text;
+    if (barTimerVal) barTimerVal.textContent = text;
   }
   tick();
   var timerInterval = window.setInterval(tick, 1000);
@@ -787,6 +794,7 @@ window.BLANK_TEST_START = function () {
     window.clearInterval(timerInterval);
     window.BLANK_TEST_ACTIVE = false;
     timerVal.textContent = B.formatTime(elapsed);
+    if (barTimerVal) barTimerVal.textContent = timerVal.textContent;
     if (ok) sheetScore.textContent = String(score.test);
 
     document.body.classList.add('is-result');
