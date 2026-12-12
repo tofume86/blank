@@ -102,8 +102,13 @@ jobs:
           set -euo pipefail
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --print-certs out/blank.apk
-          unzip -l out/blank.apk | grep -q "index.html"
-          test "$(stat -c%s out/blank.apk)" -gt 1000000
+          # Tauri 2 кладёт фронтенд внутрь нативной библиотеки, а не файлами
+          # в APK, поэтому проверяем саму библиотеку и размер: пустой сайт
+          # дал бы APK заметно меньше.
+          unzip -l out/blank.apk | grep -q "lib/arm64-v8a/"
+          test -f dist/site/index.html
+          test -f dist/site/assets/data/chemistry.js
+          test "$(stat -c%s out/blank.apk)" -gt 20000000
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4

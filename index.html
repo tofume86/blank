@@ -18,6 +18,16 @@
 </head>
 <body>
 
+<div class="boot" id="boot" role="status" aria-label="Загрузка">
+  <div class="boot__ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="boot__track" cx="60" cy="60" r="52"></circle>
+      <circle class="boot__comet" cx="60" cy="60" r="52"></circle>
+    </svg>
+    <img src="assets/blnk-mark.svg" alt="" width="88" height="88">
+  </div>
+</div>
+
 <div class="strip mono-sm">
   <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
   <div class="strip__mid">ЦТ и ЦЭ · основные предметы</div>
@@ -191,6 +201,7 @@
 
 <script src="assets/data/subjects.js"></script>
 <script src="assets/js/catalog.js"></script>
+<script src="assets/js/boot.js"></script>
 <script src="assets/js/pwa.js"></script>
 </body>
 </html>

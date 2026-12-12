@@ -920,6 +920,26 @@ body.is-result .scrim{display:none !important}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
 
+/* ---------- заставка запуска приложения ---------- */
+.boot{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  background:var(--paper);transition:opacity .35s ease;
+}
+.boot.is-done{opacity:0;pointer-events:none}
+.boot__ring{position:relative;width:136px;height:136px;display:grid;place-items:center}
+.boot__ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.boot__track{fill:none;stroke:var(--rule-soft);stroke-width:2.5}
+/* «комета»: жёлтая дуга бежит по окружности; длина окружности r=52 ≈ 327 */
+.boot__comet{
+  fill:none;stroke:var(--mark);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:24 303;animation:boot-run 1.3s linear infinite;
+}
+@keyframes boot-run{from{stroke-dashoffset:0}to{stroke-dashoffset:-327}}
+.boot__ring img{width:88px;height:88px;display:block}
+@media (prefers-reduced-motion:reduce){
+  .boot__comet{animation:none;stroke-dasharray:80 247}
+}
+
 /* Текстовые задания (русский язык) */
 .q__text{
   margin:0 0 16px;max-width:72ch;font-size:14.5px;line-height:1.6;
