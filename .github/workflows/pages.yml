@@ -27,6 +27,7 @@ jobs:
         run: |
           python3 tools/build_subjects.py --check
           python3 tools/build_scoring.py --check
+          python3 tools/build_data.py --check
 
       - name: Check service worker
         run: python3 tools/build_sw.py --check

@@ -23,12 +23,14 @@
 | `assets/data/subjects.js` | Сборка реестра для сайта; генерируется `tools/build_subjects.py`. |
 | `assets/data/scoring.js` | Официальные профили и таблицы перевода первичных баллов 2023–2026. |
 | `content/<subject>.json` | Исходники импортированных предметов: задания и ключи. |
-| `assets/data/<subject>.js` | Сборка из `content/`: задания, варианты и ключи; грузится только нужный предмет. |
+| `assets/data/<subject>.js` | Индекс предмета: годы, варианты, структура и ключи (60–90 КБ); генерируется `tools/build_data.py`. |
+| `assets/data/<subject>-<fmt>-<год>-<N>.js` | Задания одного варианта (25–40 КБ); грузятся только при открытии бланка. |
 | `media/` | Локальные картинки и формулы, скачанные по `content/media-map.json`. |
 | `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
 | `tools/fetch_fonts.py` | Локальные копии Unbounded, Golos Text, JetBrains Mono. |
 | `tools/build_subjects.py` | Проверка `content/subjects.json` и сборка `assets/data/subjects.js`. |
 | `tools/build_scoring.py` | Сборка `assets/data/scoring.js` из `ct/core/scoring.json`. |
+| `tools/build_data.py` | Разбивка `content/<subject>.json` на индекс и файлы вариантов. |
 | `tools/build_site.py` | Сборка `dist/site`: страницы, локальные шрифты и медиа для Tauri. |
 | `tools/import_sdamgia.py` | Импорт вариантов с sdamgia.ru в `content/` и `assets/data/`. |
 | `src-tauri/` | Обёртка Tauri 2: конфиг, права окна, Rust-код. |
@@ -40,7 +42,8 @@
 - математика — 61 вариант: ЦТ 2011–2026, ЦЭ 2023–2025;
 - физика — 60 вариантов: ЦТ 2011–2026, ЦЭ 2023–2026.
 
-`assets/data/keys.js` остался пустым: ключи лежат внутри файлов предметов.
+`assets/data/keys.js` остался пустым: ключи лежат в индексе предмета
+(`assets/data/<subject>.js`).
 В русском 2025 года одно задание (А7) без опубликованного ответа — «Черновые
 ключи». В ЦТ 2016, вариант 5, на источнике только 38 заданий из 40 — «Ключи
 неполные». Математика ЦТ 2025, варианты 3–4, и ЦЭ 2025, вариант 1, требуют
@@ -62,6 +65,7 @@
 ```sh
 python3 tools/build_subjects.py
 python3 tools/build_scoring.py
+python3 tools/build_data.py
 python3 tools/fetch_media.py
 python3 tools/build_site.py
 ```
@@ -71,11 +75,12 @@ python3 tools/build_site.py
 HTML править не нужно. Пока у предмета нет контента, ставьте `"status": "soon"`;
 после импорта смените на `"ready"`.
 
-Бланк подгружает только данные выбранного предмета
-(`assets/data/<id>.js`), а не все предметы сразу. Структура варианта берётся
-из профиля года, затем из самих заданий, затем из реестра — поэтому новый
-предмет с нестандартным числом заданий или вариантов ответа работает без
-правки JavaScript.
+`tools/build_data.py` раскладывает `content/<id>.json` на индекс
+`assets/data/<id>.js` (годы, варианты, структура и ключи) и отдельные файлы
+заданий `assets/data/<id>-<fmt>-<год>-<N>.js`. Страница предмета грузит только
+индекс, бланк — ещё один вариант. Структура варианта берётся из профиля года,
+затем из индекса, затем из реестра — поэтому новый предмет с нестандартным
+числом заданий или вариантов ответа работает без правки JavaScript.
 
 ## Импорт предметов
 
@@ -106,13 +111,15 @@ python3 tools/import_sdamgia.py \
   --subject chemistry --years 2011-2026
 ```
 
-Повторный запуск обновляет `content/<subject>.json` и `assets/data/<subject>.js`.
-После импорта пересоберите реестр, профили (если появились новые годы),
-докачайте картинки и соберите сайт:
+Повторный запуск обновляет `content/<subject>.json`, индекс
+`assets/data/<subject>.js` и файлы вариантов. После импорта пересоберите
+реестр, профили (если появились новые годы), докачайте картинки и соберите
+сайт:
 
 ```sh
 python3 tools/build_subjects.py
 python3 tools/build_scoring.py
+python3 tools/build_data.py
 python3 tools/fetch_media.py
 python3 tools/build_site.py
 ```
@@ -129,12 +136,13 @@ python3 tools/build_site.py
 for file in assets/js/*.js assets/data/*.js; do node --check "$file"; done
 python3 tools/build_subjects.py --check
 python3 tools/build_scoring.py --check
+python3 tools/build_data.py --check
 ```
 
-Если `assets/data/subjects.js` или `assets/data/scoring.js` устарели, шаг
-падает: значит, после правки `content/subjects.json` или `ct/core/scoring.json`
-не запустили генератор. `build_scoring.py` дополнительно проверяет, что таблица
-перевода начинается с 0, заканчивается 100 и не убывает.
+Если `assets/data/subjects.js`, `assets/data/scoring.js` или файлы данных
+предметов устарели, шаг падает: значит, после правки `content/` не запустили
+генератор. `build_scoring.py` дополнительно проверяет, что таблица перевода
+начинается с 0, заканчивается 100 и не убывает.
 
 ## Офлайн и установка (PWA)
 
@@ -149,7 +157,9 @@ python3 tools/build_sw.py --check  # проверка в CI
 
 Стратегии: навигация — сеть с таймаутом 3,5 с и откатом на кэш/`offline.html`;
 данные предметов — из кэша с обновлением в фоне; медиа — кэш на 300 файлов;
-остальные файлы `assets/` — из оболочки.
+остальные файлы `assets/` — из оболочки. Индекс предмета сохраняется при первом
+открытии страницы, файл варианта — при первом открытии бланка: офлайн доступны
+те варианты, которые хотя бы раз открывали с интернетом.
 В APK service worker не нужен: `build_site.py` убирает `pwa.js` из страниц.
 
 Установка: Android — баннер Chrome «Установить приложение»; iPhone — Safari →

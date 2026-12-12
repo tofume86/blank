@@ -33,11 +33,33 @@
     return subject.status !== 'ready';
   });
 
-  /* Данные предмета подключаются отдельным файлом assets/data/<id>.js
-     (лениво, по требованию страницы) — см. loadSubject ниже. */
+  /* Данные предмета разбиты на две части:
+     assets/data/<id>.js — индекс: годы, варианты, структура и ключи;
+     assets/data/<id>-<формат>-<год>-<вариант>.js — задания одного варианта.
+     Страница предмета грузит только индекс, бланк — ещё и выбранный
+     вариант, поэтому первый заход стоит десятки килобайт вместо 2 МБ. */
   function contentRoot(subjectId) {
     var key = 'BLANK_' + String(subjectId || '').toUpperCase();
     return window[key] || null;
+  }
+
+  function indexRoot(subjectId) {
+    var key = 'BLANK_' + String(subjectId || '').toUpperCase() + '_INDEX';
+    return window[key] || null;
+  }
+
+  function contentIndex(subjectId) {
+    var index = indexRoot(subjectId);
+    return (index && index.years) || null;
+  }
+
+  function variantKey(subjectId, formatId, year, variant) {
+    return subjectId + '|' + formatId + '|' + year + '|' + variant;
+  }
+
+  function variantContent(subjectId, formatId, year, variant) {
+    var store = window.BLANK_VARIANTS;
+    return (store && store[variantKey(subjectId, formatId, year, variant)]) || null;
   }
 
   var DEFAULT_VARIANTS = [1, 2, 3, 4];
@@ -91,7 +113,7 @@
   }
 
   function yearsWithContent(subjectId, formatId) {
-    var byYear = contentRoot(subjectId);
+    var byYear = contentIndex(subjectId) || contentRoot(subjectId);
     if (!byYear) return [];
     return Object.keys(byYear).filter(function (year) {
       return byYear[year][formatId];
@@ -104,6 +126,10 @@
   }
 
   function contentFor(subjectId, formatId, year, variant) {
+    var loaded = variantContent(subjectId, formatId, year, variant);
+    if (loaded) return loaded;
+
+    // Совместимость со старым кэшем: там весь предмет лежал одним файлом.
     var byYear = contentRoot(subjectId);
     var byFormat = byYear && byYear[String(year)];
     var byVariant = byFormat && byFormat[formatId];
@@ -114,6 +140,18 @@
      где официальной таблицы перевода нет, а бланк должен совпадать
      с реальным вариантом. */
   function contentStructure(subjectId, formatId, year, variant) {
+    var byYear = contentIndex(subjectId);
+    var byFormat = byYear && byYear[String(year)];
+    var byVariant = byFormat && byFormat[formatId];
+    var meta = byVariant && byVariant[String(variant)];
+    if (meta && (meta.a || meta.b)) {
+      return {
+        a: Number(meta.a) || 0,
+        b: Number(meta.b) || 0,
+        options: Number(meta.options) || 5
+      };
+    }
+
     var content = contentFor(subjectId, formatId, year, variant);
     if (!content || !content.length) return null;
 
@@ -237,8 +275,8 @@
   }
 
   function variantsFor(subjectId, formatId, year) {
-    var content = contentRoot(subjectId);
-    var byFormat = content && content[String(year)] && content[String(year)][formatId];
+    var years = contentIndex(subjectId) || contentRoot(subjectId);
+    var byFormat = years && years[String(year)] && years[String(year)][formatId];
     if (byFormat) {
       return Object.keys(byFormat).map(Number).sort(function (a, b) { return a - b; });
     }
@@ -264,7 +302,7 @@
   }
 
   function bestPick(subjectId) {
-    var content = contentRoot(subjectId);
+    var content = contentIndex(subjectId) || contentRoot(subjectId);
     if (content) {
       var contentYears = Object.keys(content).map(Number).sort(function (a, b) { return b - a; });
       for (var i = 0; i < contentYears.length; i++) {
@@ -504,37 +542,107 @@
 
   /* ---------- загрузка данных предмета ---------- */
 
-  var loading = {};
+  var indexLoading = {};
+  var variantLoading = {};
 
-  function flush(subjectId, error) {
-    var callbacks = loading[subjectId] || [];
-    delete loading[subjectId];
+  function injectScript(src, onload, onerror) {
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = src;
+    script.onload = function () {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      onload();
+    };
+    script.onerror = function () {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      onerror();
+    };
+    document.head.appendChild(script);
+  }
+
+  function flushIndex(id, error) {
+    var callbacks = indexLoading[id] || [];
+    delete indexLoading[id];
     callbacks.forEach(function (cb) { cb(error); });
   }
 
-  /* Подключает assets/data/<id>.js, если он ещё не загружен.
-     done(error) вызывается один раз на каждый вызов. */
-  function loadSubject(subjectId, done) {
+  function flushVariant(src, error) {
+    var callbacks = variantLoading[src] || [];
+    delete variantLoading[src];
+    callbacks.forEach(function (cb) { cb(error); });
+  }
+
+  /* Индекс предмета: годы, варианты, структура и ключи. Он небольшой,
+     поэтому его грузит и страница предмета, и бланк. */
+  function loadIndex(subjectId, done) {
     var id = String(subjectId || '');
-    var key = 'BLANK_' + id.toUpperCase();
-    if (!id || window[key]) {
+    if (!id || indexRoot(id) || contentRoot(id)) {
       done(null);
       return;
     }
-    if (loading[id]) {
-      loading[id].push(done);
+    if (indexLoading[id]) {
+      indexLoading[id].push(done);
       return;
     }
-    loading[id] = [done];
+    indexLoading[id] = [done];
+    injectScript('assets/data/' + id + '.js', function () {
+      flushIndex(id, null);
+    }, function () {
+      flushIndex(id, new Error('Не удалось загрузить данные предмета'));
+    });
+  }
 
-    var script = document.createElement('script');
-    script.async = true;
-    script.src = 'assets/data/' + id + '.js';
-    script.onload = function () { flush(id, null); };
-    script.onerror = function () {
-      flush(id, new Error('Не удалось загрузить данные предмета'));
-    };
-    document.head.appendChild(script);
+  /* Задания одного варианта: грузятся только при открытии бланка. */
+  function loadVariant(subjectId, formatId, year, variant, done) {
+    var id = String(subjectId || '');
+    if (!id || !formatId || !year || !variant || contentRoot(id) ||
+        variantContent(id, formatId, year, variant)) {
+      done(null);
+      return;
+    }
+    var src = 'assets/data/' + id + '-' + formatId + '-' + year + '-' + variant + '.js';
+    if (variantLoading[src]) {
+      variantLoading[src].push(done);
+      return;
+    }
+    variantLoading[src] = [done];
+    injectScript(src, function () {
+      flushVariant(src, null);
+    }, function () {
+      flushVariant(src, new Error('Не удалось загрузить вариант'));
+    });
+  }
+
+  /* loadSubject(id, done) — только индекс (страница предмета).
+     loadSubject(id, params, done) — индекс и выбранный вариант (бланк).
+     Если вариант не существует, done(null): страница сама покажет 404. */
+  function loadSubject(subjectId, params, done) {
+    if (typeof params === 'function') {
+      done = params;
+      params = null;
+    }
+    if (typeof done !== 'function') done = function () {};
+
+    loadIndex(subjectId, function (error) {
+      if (error) {
+        done(error);
+        return;
+      }
+      if (!params) {
+        done(null);
+        return;
+      }
+      var formatId = params.format;
+      var year = Number(params.year);
+      var variant = Number(params.variant);
+      if (!formatId || !year || !variant ||
+          yearsFor(subjectId, formatId).indexOf(year) === -1 ||
+          variantsFor(subjectId, formatId, year).indexOf(variant) === -1) {
+        done(null);
+        return;
+      }
+      loadVariant(subjectId, formatId, year, variant, done);
+    });
   }
 
   window.BLANK = {
@@ -550,6 +658,7 @@
     yearsFor: yearsFor,
     hasContent: hasContent,
     loadSubject: loadSubject,
+    loadVariant: loadVariant,
     structure: structure,
     totalTasks: totalTasks,
     buildQuestions: buildQuestions,

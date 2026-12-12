@@ -203,11 +203,15 @@
     return;
   }
 
-  B.loadSubject(subject.id, function (error) {
+  B.loadSubject(subject.id, {
+    format: B.param('format'),
+    year: Number(B.param('year')),
+    variant: Number(B.param('variant'))
+  }, function (error) {
     if (error) {
       if (navigator.onLine === false) {
         showEmpty('Офлайн · данные не сохранены', 'Нет соединения',
-          'Данные этого предмета ещё не сохранены на устройстве. Подключитесь к сети и обновите страницу — дальше предмет откроется и без интернета.');
+          'Этот вариант ещё не сохранён на устройстве. Подключитесь к сети и откройте его один раз — дальше он будет работать без интернета.');
         return;
       }
       showEmpty('Ошибка загрузки', 'Не удалось загрузить данные предмета',

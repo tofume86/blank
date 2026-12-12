@@ -22,6 +22,8 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import build_data
+
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -363,19 +365,8 @@ def main():
     with open(content_file, "w", encoding="utf-8") as fh:
         json.dump(content, fh, ensure_ascii=False, indent=1)
 
-    data_file = os.path.join(ROOT, "assets", "data", f"{args.subject}.js")
-    payload = content.get(args.subject, {})
-    keys_payload = content.get("_keys", {}).get(args.subject, {})
-    with open(data_file, "w", encoding="utf-8") as fh:
-        fh.write("/* Сгенерировано tools/import_sdamgia.py. Личное использование. */\n")
-        fh.write(f"window.BLANK_{args.subject.upper()} = ")
-        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
-        fh.write(";\n")
-        fh.write("window.BLANK_KEYS = window.BLANK_KEYS || {};\n")
-        fh.write(f"window.BLANK_KEYS.{args.subject} = ")
-        json.dump(keys_payload, fh, ensure_ascii=False, separators=(",", ":"))
-        fh.write(";\n")
-    print(f"Готово: {data_file}")
+    build_data.write_subject(args.subject, content)
+    print(f"Готово: assets/data/{args.subject}.js и варианты")
 
 
 if __name__ == "__main__":
