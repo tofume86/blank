@@ -158,6 +158,15 @@ window.BLANK_TEST_START = function () {
      посреди работы: обновление применится при следующем заходе. */
   window.BLANK_TEST_ACTIVE = true;
 
+  /* Кнопка режима чтения — только в APK (в браузере её нет в разметке). */
+  var focusToggle = document.getElementById('focusToggle');
+  if (focusToggle) {
+    focusToggle.addEventListener('click', function () {
+      var focused = document.body.classList.toggle('is-focus');
+      focusToggle.setAttribute('aria-pressed', focused ? 'true' : 'false');
+    });
+  }
+
   function isFilled(q) {
     if (q.part === 'A') return (answers.a[q.id] || []).length > 0;
     return !!(answers.b[q.id] || '').trim();
@@ -724,6 +733,8 @@ window.BLANK_TEST_START = function () {
   function showResults() {
     B.writeAnswers(params, answers);
     pauseTimer();
+    /* Результаты показываем с полным интерфейсом. */
+    document.body.classList.remove('is-focus');
     var elapsed = Math.floor(elapsedNow());
     var c = counts();
     var filled = c.aFilled + c.bFilled;

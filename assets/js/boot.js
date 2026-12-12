@@ -11,6 +11,15 @@
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   var isTauri = !!window.__TAURI_INTERNALS__;
 
+  /* В APK бланк открывается в режиме чтения: интерфейс скрыт, остаётся
+     только строка с возвратом, таймером и кнопкой. В браузере — как было. */
+  if (isTauri) {
+    document.body.classList.add('is-tauri');
+    if (document.body.getAttribute('data-page') === 'test') {
+      document.body.classList.add('is-focus');
+    }
+  }
+
   if (!standalone && !isTauri) {
     boot.remove();
     return;
