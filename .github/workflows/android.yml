@@ -77,6 +77,9 @@ jobs:
       - name: Init Android project
         run: tauri android init --ci --skip-targets-install
 
+      - name: Patch Android insets
+        run: python tools/patch_android_insets.py
+
       - name: Configure APK signing
         env:
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
