@@ -84,7 +84,7 @@
       "import": {
         "partA": 18,
         "ct": "https://en-ct.sdamgia.ru",
-        "ce": "https://en-ct.reshu.by"
+        "ce": "https://en-ce.sdamgia.ru"
       }
     },
     {
@@ -112,11 +112,11 @@
       "short": "Биология",
       "desc": "Ботаника, зоология, анатомия человека, общая биология.",
       "icon": "leaf",
-      "parts": { "a": 18, "b": 20 },
+      "parts": { "a": 16, "b": 22 },
       "options": 5,
       "status": "soon",
       "import": {
-        "partA": 18,
+        "partA": 16,
         "ct": "https://bio-ct.sdamgia.ru",
         "ce": "https://bio-ce.sdamgia.ru"
       }

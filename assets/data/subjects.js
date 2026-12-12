@@ -105,8 +105,8 @@ window.BLANK_SUBJECTS = {
       "desc": "Ботаника, зоология, анатомия человека, общая биология.",
       "icon": "leaf",
       "parts": {
-        "a": 18,
-        "b": 20
+        "a": 16,
+        "b": 22
       },
       "options": 5,
       "status": "soon"

@@ -94,6 +94,8 @@ def clean_html(fragment, base):
     fragment = re.sub(r'(src|href)="(?!https?:|data:|#|/)', r'\1="' + base + r"/", fragment)
     fragment = re.sub(r"(src|href)='(?!https?:|data:|#|/)", r"\1='" + base + r"/", fragment)
     fragment = re.sub(r'(src|href)="/(?!/)', r'\1="' + base + r'/', fragment)
+    # В исходнике иногда перенос строки внутри адреса картинки: «id= 15198».
+    fragment = re.sub(r'(get_file\?id=)\s+', r'\1', fragment)
     return fragment.strip()
 
 
@@ -365,13 +367,21 @@ def main():
         missing = 0
         for task in tasks:
             entry = {"part": task["part"], "n": task["n"], "html": task["html"]}
-            # У химии до 2020 года в части А было 4 варианта ответа, позже 5.
-            # Меньше четырёх — почти наверняка не разобралась разметка,
-            # тогда лучше показать пустые клетки, чем неверный набор.
-            if task["part"] == "A" and len(task["options"]) >= 4:
+            # Набор вариантов ответа сохраняем как разобран: у английского
+            # языка часть заданий с тремя вариантами, у остальных предметов 4–5.
+            # Потерянный вариант ловится проверкой ответа в build_data.py.
+            if task["part"] == "A" and len(task["options"]) >= 2:
                 entry["options"] = task["options"]
             task_list.append(entry)
             answer = answers.get(task["host"] + "/problem?id=" + task["problem"], "") if task["problem"] else ""
+            # Ответ части А — номера выбранных вариантов. Если источник
+            # ссылается на несуществующий номер (бывает у sdamgia), ответ
+            # бесполезен: считаем его отсутствующим, ключи станут черновыми.
+            if answer and task["part"] == "A" and task["options"]:
+                wrong = [ch for ch in answer
+                         if not ch.isdigit() or not 1 <= int(ch) <= len(task["options"])]
+                if wrong:
+                    answer = ""
             if not answer:
                 missing += 1
             key_list.append({
