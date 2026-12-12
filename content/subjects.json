@@ -137,6 +137,23 @@
         "ct": "https://soc-ct.sdamgia.ru",
         "ce": "https://soc-ce.sdamgia.ru"
       }
+    },
+    {
+      "id": "history",
+      "code": "ИСТ",
+      "index": "09",
+      "name": "История Беларуси",
+      "short": "История",
+      "desc": "События, даты, личности и документы истории Беларуси; с 2026 года — в контексте всемирной истории.",
+      "icon": "columns",
+      "parts": { "a": 16, "b": 22 },
+      "options": 5,
+      "status": "ready",
+      "import": {
+        "partA": 16,
+        "ct": "https://bh-ct.sdamgia.ru",
+        "ce": "https://bh-ce.sdamgia.ru"
+      }
     }
   ]
 }

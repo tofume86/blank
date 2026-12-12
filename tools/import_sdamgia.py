@@ -13,6 +13,7 @@ content/<subject>.json и assets/data/<subject>.js. Личное использ�
 """
 
 import argparse
+import collections
 import html as htmllib
 import json
 import os
@@ -358,6 +359,17 @@ def main():
                     del by_year[year_key][fmt][var]
                     keys.get(fmt, {}).get(year_key, {}).pop(var, None)
 
+    # Типичное число заданий в году: если один вариант выбивается (на
+    # источнике не хватает заданий), он должен попасть в «Ключи неполные»,
+    # даже когда официальной структуры для этого года нет.
+    typical = {}
+    buckets = {}
+    for (fmt, year, variant, url), tasks in parsed:
+        if tasks:
+            buckets.setdefault((fmt, year), []).append(len(tasks))
+    for key, sizes in buckets.items():
+        typical[key] = collections.Counter(sizes).most_common(1)[0][0]
+
     for (fmt, year, variant, url), tasks in parsed:
         if not tasks:
             print(f"  пропуск {args.subject} {fmt} {year} №{variant}: нужна авторизация")
@@ -395,8 +407,7 @@ def main():
         if args.partA or struct.get("partA"):
             expected = (args.partA or struct["partA"]) + (struct.get("partB") or part_b or 10)
         else:
-            # официальной структуры года нет: проверяем только наличие ответов
-            expected = None
+            expected = typical.get((fmt, year))
         if expected and len(tasks) != expected:
             status = "incomplete"
         elif missing:

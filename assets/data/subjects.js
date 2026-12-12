@@ -3,7 +3,7 @@ window.BLANK_SUBJECTS = {
   "meta": {
     "generated": "tools/build_subjects.py",
     "version": 1,
-    "count": 8
+    "count": 9
   },
   "subjects": [
     {
@@ -119,6 +119,21 @@ window.BLANK_SUBJECTS = {
       "short": "Общество",
       "desc": "Человек и общество, экономика, политика, право и духовная культура.",
       "icon": "people",
+      "parts": {
+        "a": 16,
+        "b": 22
+      },
+      "options": 5,
+      "status": "ready"
+    },
+    {
+      "id": "history",
+      "code": "ИСТ",
+      "index": "09",
+      "name": "История Беларуси",
+      "short": "История",
+      "desc": "События, даты, личности и документы истории Беларуси; с 2026 года — в контексте всемирной истории.",
+      "icon": "columns",
       "parts": {
         "a": 16,
         "b": 22
