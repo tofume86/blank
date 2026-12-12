@@ -538,13 +538,25 @@
     } catch (e) { /* noop */ }
   }
 
+  /* Таймер бланка храним как накопленные секунды, а не метку старта:
+     в фоне счёт ставится на паузу, и время закрытого приложения не идёт. */
   function readTimer(params) {
-    var started = readJSON(timerKey(params), null);
-    return typeof started === 'number' ? started : null;
+    var raw = readJSON(timerKey(params), null);
+    if (raw && typeof raw === 'object' && typeof raw.elapsed === 'number') {
+      return { elapsed: Math.max(0, raw.elapsed) };
+    }
+    /* старый формат — метка старта в миллисекундах */
+    if (typeof raw === 'number' && raw > 0) {
+      return { elapsed: Math.max(0, (Date.now() - raw) / 1000) };
+    }
+    return null;
   }
 
-  function writeTimer(params, startedAt) {
-    writeJSON(timerKey(params), startedAt);
+  function writeTimer(params, elapsed) {
+    var value = Number(elapsed);
+    writeJSON(timerKey(params), {
+      elapsed: isFinite(value) && value > 0 ? Math.round(value) : 0
+    });
   }
 
   function clearTimer(params) {

@@ -107,24 +107,52 @@ window.BLANK_TEST_START = function () {
     answers = { a: a, b: b };
   })();
 
-  /* ---------- таймер ---------- */
-  var startedAt = B.readTimer(params);
-  if (!startedAt || startedAt < Date.now() - 12 * 60 * 60 * 1000) {
-    startedAt = Date.now();
-    B.writeTimer(params, startedAt);
+  /* ---------- таймер ----------
+     Считаем не «от метки старта», а накопленное время: когда приложение
+     уходит в фон (свернули, переключились), счёт ставится на паузу.
+     Так «время решения» не растёт, пока бланк закрыт. */
+  var saved = B.readTimer(params);
+  var elapsedBase = saved ? saved.elapsed : 0;
+  if (elapsedBase > 12 * 60 * 60) elapsedBase = 0;
+  var paused = document.hidden;
+  var runStart = Date.now();
+
+  function elapsedNow() {
+    return paused ? elapsedBase : elapsedBase + (Date.now() - runStart) / 1000;
+  }
+
+  function pauseTimer() {
+    if (paused) return;
+    elapsedBase = elapsedNow();
+    paused = true;
+    B.writeTimer(params, elapsedBase);
+  }
+
+  function resumeTimer() {
+    if (!paused) return;
+    paused = false;
+    runStart = Date.now();
+    tick();
   }
 
   function tick() {
-    /* В фоновой вкладке не трогаем DOM каждую секунду: время считается от
-       метки старта, поэтому при возврате показания догоняются сами. */
-    if (document.hidden) return;
-    var text = B.formatTime((Date.now() - startedAt) / 1000);
+    if (document.hidden || paused) return;
+    var text = B.formatTime(elapsedNow());
     timerVal.textContent = text;
     if (barTimerVal) barTimerVal.textContent = text;
   }
   tick();
   var timerInterval = window.setInterval(tick, 1000);
-  document.addEventListener('visibilitychange', tick);
+  /* Раз в 15 секунд сохраняем накопленное время: если приложение закроют
+     без события pagehide, потеряется не больше этих секунд. */
+  window.setInterval(function () {
+    if (!paused && !document.hidden) B.writeTimer(params, elapsedNow());
+  }, 15000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseTimer();
+    else resumeTimer();
+  });
+  window.addEventListener('pagehide', pauseTimer);
 
   /* Пока идёт решение, service worker не должен перезагружать страницу
      посреди работы: обновление применится при следующем заходе. */
@@ -695,7 +723,8 @@ window.BLANK_TEST_START = function () {
 
   function showResults() {
     B.writeAnswers(params, answers);
-    var elapsed = Math.floor((Date.now() - startedAt) / 1000);
+    pauseTimer();
+    var elapsed = Math.floor(elapsedNow());
     var c = counts();
     var filled = c.aFilled + c.bFilled;
 
@@ -810,8 +839,10 @@ window.BLANK_TEST_START = function () {
         resultView.hidden = true;
         submitted = false;
         window.BLANK_TEST_ACTIVE = true;
-        startedAt = Date.now() - elapsed * 1000;
-        B.writeTimer(params, startedAt);
+        elapsedBase = elapsed;
+        paused = false;
+        runStart = Date.now();
+        B.writeTimer(params, elapsedBase);
         timerInterval = window.setInterval(tick, 1000);
         tick();
         window.scrollTo(0, 0);
@@ -829,8 +860,10 @@ window.BLANK_TEST_START = function () {
       onConfirm: function () {
         B.clearAnswers(params);
         answers = { a: {}, b: {} };
-        startedAt = Date.now();
-        B.writeTimer(params, startedAt);
+        elapsedBase = 0;
+        paused = false;
+        runStart = Date.now();
+        B.writeTimer(params, 0);
         tick();
 
         Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"]'), function (el) {
