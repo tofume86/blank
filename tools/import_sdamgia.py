@@ -138,21 +138,28 @@ def parse_methodist(page, years):
     return unique
 
 
-def split_parts(tasks):
-    """Делит задания по факту: с вариантами ответа — часть А, без них — часть В.
+def split_parts(tasks, expected_a=None):
+    """Нумерует задания по частям А и В.
 
-    Нужно для предметов, где структура менялась от года к году (химия:
-    в 2011–2019 было 50 заданий и до 40 в части А, с 2023 — 38 заданий,
-    А1–А16). Фиксированное число из реестра для таких предметов не годится.
+    Если для года есть официальная структура (structure.partA в
+    ct/core/scoring.json) или явное --partA, делим по ней. Иначе смотрим на
+    сами задания: у части А есть варианты ответа, у части В их нет. Правило
+    верно для химии и обществоведения всех лет (проверено на всех вариантах);
+    для предметов со стабильной структурой используется официальное число,
+    поэтому сбой разбора одного задания не сдвинет границу.
+
+    Возвращает число заданий в части А (для отчёта).
     """
-    count_a = 0
-    for task in tasks:
-        if len(task.get("options") or []) >= 2:
-            count_a += 1
-        else:
-            break
-    if count_a == 0:
-        return tasks
+    count_a = expected_a
+    if not count_a:
+        count_a = 0
+        for task in tasks:
+            if len(task.get("options") or []) >= 2:
+                count_a += 1
+            else:
+                break
+    if count_a <= 0 or count_a > len(tasks):
+        return 0
     for index, task in enumerate(tasks, 1):
         if index <= count_a:
             task["part"] = "A"
@@ -160,7 +167,7 @@ def split_parts(tasks):
         else:
             task["part"] = "B"
             task["n"] = index - count_a
-    return tasks
+    return count_a
 
 
 def parse_variant(page, base, part_a, part_total):
@@ -238,9 +245,8 @@ def main():
     parser.add_argument("--year", type=int)
     parser.add_argument("--variant", type=int)
     parser.add_argument("--years", default="", help="диапазон или список: 2023-2026,2022")
-    parser.add_argument("--partA", type=int, default=0)
-    parser.add_argument("--auto-parts", action="store_true",
-                        help="делить А/В по наличию вариантов ответа (нужно для химии)")
+    parser.add_argument("--partA", type=int, default=0,
+                        help="ручное число заданий в части А (иначе — из структуры года)")
     parser.add_argument("--limit", type=int, default=0, help="ограничить число вариантов")
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
@@ -290,10 +296,12 @@ def main():
         # ссылки с подчёркиванием (en_ct.reshu.by) не проходят проверку TLS
         full = re.sub(r"^https://([a-z]+)_(ct|ce)\.", r"https://\1-\2.", full)
         struct = structure_for(args.subject, year) or {}
-        year_part_a = args.partA or struct.get("partA") or part_a
+        # Официальная структура года или ручное --partA; иначе границу
+        # частей определит split_parts по вариантам ответа.
+        expected_a = args.partA or struct.get("partA")
         page, final = fetch(full, with_url=True)
         host = "/".join(final.split("/")[:3])
-        tasks = parse_variant(page, host, year_part_a, 0)
+        tasks = parse_variant(page, host, expected_a or part_a, 0)
         if not tasks:
             # часть вариантов ЦЭ лежит на хосте ЦТ
             alt = full.replace(f"{args.subject}-ce.sdamgia.ru", f"{args.subject}-ct.sdamgia.ru") \
@@ -301,11 +309,10 @@ def main():
             if alt != full:
                 page, final = fetch(alt, with_url=True)
                 host = "/".join(final.split("/")[:3])
-                tasks = parse_variant(page, host, year_part_a, 0)
+                tasks = parse_variant(page, host, expected_a or part_a, 0)
         for task in tasks:
             task["host"] = host
-        if args.auto_parts:
-            split_parts(tasks)
+        split_parts(tasks, expected_a)
         return job, tasks
 
     parsed = []
@@ -375,11 +382,11 @@ def main():
             })
         year_key = str(year)
         struct = structure_for(args.subject, year) or {}
-        if args.auto_parts and not struct:
-            # структура года неизвестна: проверяем только наличие ответов
-            expected = None
+        if args.partA or struct.get("partA"):
+            expected = (args.partA or struct["partA"]) + (struct.get("partB") or part_b or 10)
         else:
-            expected = (struct.get("partA") or part_a) + (struct.get("partB") or part_b or 10)
+            # официальной структуры года нет: проверяем только наличие ответов
+            expected = None
         if expected and len(tasks) != expected:
             status = "incomplete"
         elif missing:
