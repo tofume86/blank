@@ -554,6 +554,25 @@
     });
   }
 
+  /* Одноразовая уборка: раньше таймер хранился по варианту. Ключи больше
+     не нужны — удаляем, чтобы не занимали место. */
+  function cleanupTimerKeys() {
+    var removed = 0;
+    try {
+      var prefix = PREFIX + 'timer:';
+      var keys = [];
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var key = window.localStorage.key(i);
+        if (key && key.indexOf(prefix) === 0) keys.push(key);
+      }
+      for (var j = 0; j < keys.length; j++) {
+        window.localStorage.removeItem(keys[j]);
+        removed++;
+      }
+    } catch (e) { /* приватный режим — нечего чистить */ }
+    return removed;
+  }
+
   /* ---------- загрузка данных предмета ---------- */
 
   var indexLoading = {};
@@ -694,6 +713,7 @@
     clearAnswers: clearAnswers,
     readLast: readLast,
     writeLast: writeLast,
+    cleanupTimerKeys: cleanupTimerKeys,
     answersKey: answersKey,
     calculateScore: calculateScore
   };

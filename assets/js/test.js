@@ -27,6 +27,13 @@ window.BLANK_TEST_START = function () {
       year: params.year,
       variant: params.variant
     });
+    /* Раз за сессию убираем старые ключи таймера. */
+    try {
+      if (!window.sessionStorage.getItem('blank:timer-cleaned')) {
+        B.cleanupTimerKeys();
+        window.sessionStorage.setItem('blank:timer-cleaned', '1');
+      }
+    } catch (error) { /* приватный режим — не страшно */ }
   }
 
   var root = document.getElementById('testRoot');
