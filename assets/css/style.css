@@ -364,14 +364,6 @@ img{max-width:100%}
 .page-hero h1{font-size:clamp(38px,5.2vw,68px);letter-spacing:-.045em}
 .page-hero__code{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--ink-3);padding-bottom:10px}
 .page-hero__lead{margin-top:18px;max-width:56ch;font-size:16px;line-height:1.65;color:var(--ink-2)}
-.page-hero__facts{
-  display:flex;flex-wrap:wrap;gap:0;margin-top:30px;
-  border-top:1px solid var(--rule);
-}
-.page-hero__facts div{padding:12px 24px 0 0;margin-right:24px;border-right:1px solid var(--rule-soft)}
-.page-hero__facts div:last-child{border:0;margin:0;padding-right:0}
-.page-hero__facts dt{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
-.page-hero__facts dd{margin-top:4px;font-family:"JetBrains Mono",monospace;font-size:13px}
 .page-hero--compact .page-hero__in{padding-bottom:38px}
 .page-hero--compact h1{font-size:clamp(34px,4.4vw,56px)}
 
@@ -465,10 +457,6 @@ img{max-width:100%}
 .summary__meta div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--rule-soft)}
 .summary__meta dt{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .summary__meta dd{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em}
-.summary__counts{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border-top:1px solid var(--ink)}
-.summary__counts div{padding:14px 0 0}
-.summary__counts dt{font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.summary__counts dd{font-family:"Unbounded",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.04em;margin-top:2px}
 .summary .stamp{font-size:8.5px;bottom:26px;left:-10px;letter-spacing:.18em;color:#A82E1D;border-color:#A82E1D;opacity:1}
 .section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .section-title i{flex:1;height:1px;background:var(--rule)}
@@ -903,16 +891,6 @@ body.is-result .scrim{display:none !important}
   .card__desc{min-height:0}
   .page-hero__in{padding-bottom:34px}
   .page-hero__title{gap:10px}
-  .page-hero__facts{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
-  }
-  .page-hero__facts div{
-    padding:10px 16px 10px 0;margin:0;border-right:0;
-    border-bottom:1px solid var(--rule-soft);
-  }
-  .page-hero__facts div:nth-child(odd){border-right:1px solid var(--rule-soft);padding-right:16px}
-  .page-hero__facts div:nth-child(even){padding-left:16px}
-  .page-hero__facts div:nth-last-child(-n+2){border-bottom:0}
   .picker__form{padding:22px 18px}
   .fieldset{margin-bottom:24px}
   .variants{grid-template-columns:repeat(4,1fr)}
@@ -922,8 +900,10 @@ body.is-result .scrim{display:none !important}
   .chips{gap:6px}
   .chip{min-width:70px;flex:0 0 auto;height:40px;padding:0 14px}
   .test-head__row{margin-top:16px}
-  .test-head__meta{gap:12px;width:100%;justify-content:space-between}
-  .save-state{display:none}
+  /* На телефоне в заголовке бланка остаются только название и подпись:
+     таймер и прогресс уже в липкой строке ниже. */
+  .test-head__meta{display:none}
+  .test-head .wrap{padding-bottom:12px}
   .testbar__in{gap:10px;padding:9px 16px}
   .testbar__label{display:none}
   .testbar .progress{min-width:70px}
@@ -941,7 +921,6 @@ body.is-result .scrim{display:none !important}
   .cta__in{padding:40px 0}
   .cta .btn{width:100%}
   .test-layout{padding-bottom:110px}
-  .summary__counts dd{font-size:20px}
 }
 @media (max-width:390px){
   .mark-hit::before{left:-.04em;right:-.04em}

@@ -65,12 +65,6 @@
         <span class="page-hero__code" id="subjectCode">—</span>
       </div>
       <p class="page-hero__lead" id="subjectLead">Загрузка…</p>
-      <dl class="page-hero__facts">
-        <div><dt>Заданий</dt><dd id="factTasks">—</dd></div>
-        <div><dt>Часть А</dt><dd id="factA">—</dd></div>
-        <div><dt>Часть В</dt><dd id="factB">—</dd></div>
-        <div><dt>Экзамены</dt><dd>ЦТ · ЦЭ</dd></div>
-      </dl>
     </div>
   </section>
 
@@ -118,12 +112,6 @@
             <div><dt>Формат</dt><dd id="sumFormat">—</dd></div>
             <div><dt>Год</dt><dd id="sumYear">—</dd></div>
             <div><dt>Вариант</dt><dd id="sumVariant">—</dd></div>
-          </dl>
-
-          <dl class="summary__counts">
-            <div><dt>Заданий</dt><dd id="sumTasks">—</dd></div>
-            <div><dt>Часть А</dt><dd id="sumA">—</dd></div>
-            <div><dt>Часть В</dt><dd id="sumB">—</dd></div>
           </dl>
 
           <div class="sheet__part">Структура <i></i></div>
@@ -222,9 +210,6 @@
       title: document.getElementById('subjectTitle'),
       code: document.getElementById('subjectCode'),
       lead: document.getElementById('subjectLead'),
-      tasks: document.getElementById('factTasks'),
-      a: document.getElementById('factA'),
-      b: document.getElementById('factB'),
       formatBtns: document.getElementById('formatBtns'),
       years: document.getElementById('yearChips'),
       variants: document.getElementById('variantBtns'),
@@ -235,10 +220,7 @@
       sumSubject: document.getElementById('sumSubject'),
       sumFormat: document.getElementById('sumFormat'),
       sumYear: document.getElementById('sumYear'),
-      sumVariant: document.getElementById('sumVariant'),
-      sumTasks: document.getElementById('sumTasks'),
-      sumA: document.getElementById('sumA'),
-      sumB: document.getElementById('sumB')
+      sumVariant: document.getElementById('sumVariant')
     };
 
     els.crumb.textContent = subject.name;
@@ -376,18 +358,11 @@
       els.hint.textContent = B.KEY_STATUS_LABEL[status] + ' · ' + B.taskCount(total) +
         ' · черновик сохраняется автоматически';
 
-      els.tasks.textContent = total;
-      els.a.textContent = struct.a;
-      els.b.textContent = struct.b;
-
       els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
       els.sumSubject.textContent = subject.name;
       els.sumFormat.textContent = format.label;
       els.sumYear.textContent = state.year;
       els.sumVariant.textContent = state.variant;
-      els.sumTasks.textContent = total;
-      els.sumA.textContent = struct.a;
-      els.sumB.textContent = struct.b;
     }
 
     function defaultYearFor(formatId) {
