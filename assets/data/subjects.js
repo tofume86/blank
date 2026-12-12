@@ -79,7 +79,7 @@ window.BLANK_SUBJECTS = {
         "b": 22
       },
       "options": 5,
-      "status": "soon"
+      "status": "ready"
     },
     {
       "id": "chemistry",
@@ -109,7 +109,7 @@ window.BLANK_SUBJECTS = {
         "b": 22
       },
       "options": 5,
-      "status": "soon"
+      "status": "ready"
     },
     {
       "id": "social",

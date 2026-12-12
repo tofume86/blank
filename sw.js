@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '022f8001';
+var VERSION = '2688f291';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -47,7 +47,9 @@ var WARM_FILES = [
   'assets/data/russian.js',
   'assets/data/math.js',
   'assets/data/physics.js',
+  'assets/data/english.js',
   'assets/data/chemistry.js',
+  'assets/data/biology.js',
   'assets/data/social.js'
 ];
 
