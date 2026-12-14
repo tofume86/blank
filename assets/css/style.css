@@ -209,9 +209,9 @@ img{max-width:100%}
   fill:none;stroke:currentColor;stroke-width:1.6;
   stroke-linecap:round;stroke-linejoin:round;
 }
-html[data-theme-mode="auto"] .theme-toggle__auto{display:block}
-html[data-theme-mode="light"] .theme-toggle__sun{display:block}
-html[data-theme-mode="dark"] .theme-toggle__moon{display:block}
+.theme-toggle svg.theme-toggle__sun{display:block}
+html[data-theme="dark"] .theme-toggle__sun{display:none}
+html[data-theme="dark"] .theme-toggle__moon{display:block}
 
 /* ---------- кнопки ---------- */
 .btn{
