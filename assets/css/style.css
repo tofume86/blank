@@ -45,6 +45,10 @@
   --selected:#12120E;
   --on-selected:#EFEBE0;
   --on-selected-2:#A8A493;
+  --action:#12120E;
+  --on-action:#EFEBE0;
+  --action-hover:#F2CE3D;
+  --on-action-hover:#12120E;
   --scrim:rgba(18,18,14,.4);
   --modal-scrim:rgba(18,18,14,.45);
   --glass:rgba(239,235,224,.92);
@@ -59,48 +63,54 @@
 /* Тёмная тема: включается скриптом theme.js до первой отрисовки. */
 html[data-theme="dark"]{
   color-scheme:dark;
-  --paper:#11110C;
-  --card:#1E1E18;
-  --ink:#F0EDE1;
-  --ink-2:#C9C5B6;
-  --ink-3:#A8A393;
-  --rule:#55554A;
-  --rule-soft:#3A3A30;
-  --gold:#282820;
-  --pen:#F2684F;
+  --paper:#15140F;
+  --card:#24231B;
+  --ink:#EDE8D8;
+  --ink-2:#CFC9B8;
+  --ink-3:#BEB8A7;
+  --rule:#615C4C;
+  --rule-soft:#3C3A2F;
+  --gold:#2A2A22;
+  --pen:#E0715A;
   --ok:#6FBF8F;
-  --field:#2E2E25;
-  --hatch:#3A3A2F;
-  --placeholder:#8A8575;
-  --grid:rgba(240,237,225,.07);
-  --wash:rgba(240,237,225,.04);
-  --hover:rgba(240,237,225,.08);
-  --dot-ring:rgba(240,237,225,.35);
-  --dot-ring-on:rgba(18,18,13,.55);
-  --on-pen:#12120D;
+  --field:#2D2C23;
+  --hatch:#3A382C;
+  --placeholder:#8F8A79;
+  --grid:rgba(237,232,216,.06);
+  --wash:rgba(237,232,216,.035);
+  --hover:rgba(237,232,216,.07);
+  --dot-ring:rgba(237,232,216,.35);
+  --dot-ring-on:rgba(21,20,15,.55);
+  --on-pen:#15140F;
   --warn:#E3B341;
-  --stamp:#F2684F;
-  --fade-card:rgba(30,30,24,.6);
-  --inverse:#080806;
-  --on-inverse:#EFEBE0;
+  --stamp:#E0715A;
+  --fade-card:rgba(36,35,27,.6);
+  --inverse:#0B0A07;
+  --on-inverse:#EDE8D8;
   --on-inverse-2:#D9D4C4;
   --on-inverse-3:#A8A493;
   --on-inverse-4:#8C887A;
   --inverse-rule:#242420;
   --on-inverse-a35:rgba(239,235,224,.35);
   --on-inverse-a70:rgba(239,235,224,.7);
-  --selected:#F0EDE1;
-  --on-selected:#12120D;
+  --selected:#EDE8D8;
+  --on-selected:#15140F;
   --on-selected-2:#5F5B4E;
+  --action:#E3C24B;
+  --on-action:#15140F;
+  --action-hover:#F2CE3D;
+  --on-action-hover:#15140F;
   --scrim:rgba(0,0,0,.6);
   --modal-scrim:rgba(0,0,0,.65);
-  --glass:rgba(17,17,12,.92);
+  --glass:rgba(21,20,15,.92);
   --shadow:10px 10px 0 rgba(0,0,0,.45);
   --shadow-sm:6px 6px 0 rgba(0,0,0,.35);
   --shadow-hard:6px 6px 0 rgba(0,0,0,.55);
   --shadow-lg:10px 10px 0 rgba(0,0,0,.6);
-  --focus-shadow:4px 4px 0 rgba(240,237,225,.2);
+  --focus-shadow:4px 4px 0 rgba(237,232,216,.2);
   --drop:0 10px 28px rgba(0,0,0,.5);
+  --mark:#E3C24B;
+  --on-mark:#15140F;
 }
 
 *{box-sizing:border-box}
@@ -195,14 +205,13 @@ img{max-width:100%}
   transition:background .18s ease,color .18s ease;
 }
 .theme-toggle:hover{background:var(--inverse);color:var(--on-inverse)}
-.theme-toggle svg{
-  width:17px;height:17px;display:block;
+.theme-toggle svg{width:17px;height:17px;display:none;
   fill:none;stroke:currentColor;stroke-width:1.6;
   stroke-linecap:round;stroke-linejoin:round;
 }
-.theme-toggle svg.theme-toggle__sun{display:none}
-html[data-theme="dark"] .theme-toggle__moon{display:none}
-html[data-theme="dark"] .theme-toggle__sun{display:block}
+html[data-theme-mode="auto"] .theme-toggle__auto{display:block}
+html[data-theme-mode="light"] .theme-toggle__sun{display:block}
+html[data-theme-mode="dark"] .theme-toggle__moon{display:block}
 
 /* ---------- кнопки ---------- */
 .btn{
@@ -214,8 +223,8 @@ html[data-theme="dark"] .theme-toggle__sun{display:block}
   transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
   background:transparent;
 }
-.btn--solid{background:var(--selected);color:var(--on-selected)}
-.btn--solid:hover{background:var(--mark);color:var(--on-mark);transform:translateY(-2px)}
+.btn--solid{background:var(--action);color:var(--on-action)}
+.btn--solid:hover{background:var(--action-hover);color:var(--on-action-hover);transform:translateY(-2px)}
 .btn--mark{background:var(--mark);color:var(--on-mark)}
 .btn--mark:hover{background:var(--paper);color:var(--ink);transform:translateY(-2px)}
 .btn .ar{display:inline-block;transition:transform .2s ease}

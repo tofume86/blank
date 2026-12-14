@@ -30,6 +30,7 @@ SHELL = [
     "manifest.webmanifest",
     "assets/css/style.css",
     "assets/blnk-mark.svg",
+    "assets/blnk-mark-night.svg",
     "assets/js/catalog.js",
     "assets/js/data.js",
     "assets/js/engine.js",

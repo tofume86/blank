@@ -1,36 +1,61 @@
-/* Тема оформления: светлая / тёмная.
+/* Тема оформления: авто / светлая / тёмная.
    Скрипт подключён в <head> до первой отрисовки, поэтому страница не
-   мигает светлым фоном. Пока пользователь не выбрал тему вручную,
-   работает настройка системы; выбор хранится в localStorage. */
+   мигает светлым фоном. В авто работает настройка системы. Кнопка
+   показывает текущее состояние: белый полукруг, солнце или луну. */
 (function () {
   'use strict';
 
   var KEY = 'blank:theme';
   var root = document.documentElement;
   var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var ORDER = ['auto', 'light', 'dark'];
 
   function stored() {
     try {
       var value = window.localStorage.getItem(KEY);
-      return value === 'dark' || value === 'light' ? value : null;
+      return value === 'dark' || value === 'light' || value === 'auto' ? value : null;
     } catch (error) {
       return null;
     }
   }
 
+  function mode() {
+    return stored() || 'auto';
+  }
+
   function resolved() {
-    var choice = stored();
-    if (choice) return choice;
+    var choice = mode();
+    if (choice !== 'auto') return choice;
     return media && media.matches ? 'dark' : 'light';
   }
 
+  /* Знак в шапке, на заставке и в favicon: в тёмной теме — ночной вариант. */
+  function syncLogos(dark) {
+    var want = dark ? 'assets/blnk-mark-night.svg' : 'assets/blnk-mark.svg';
+
+    var images = document.querySelectorAll('img[src]');
+    for (var i = 0; i < images.length; i++) {
+      var src = images[i].getAttribute('src') || '';
+      if (src.indexOf('blnk-mark') !== -1) images[i].setAttribute('src', want);
+    }
+
+    var icon = document.querySelector('link[rel~="icon"]');
+    if (icon) {
+      var href = icon.getAttribute('href') || '';
+      if (href.indexOf('blnk-mark') !== -1) icon.setAttribute('href', want);
+    }
+  }
+
   function apply() {
+    var chosen = mode();
     var dark = resolved() === 'dark';
+
     if (dark) root.setAttribute('data-theme', 'dark');
     else root.removeAttribute('data-theme');
+    root.setAttribute('data-theme-mode', chosen);
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#12120D' : '#12120E');
+    if (meta) meta.setAttribute('content', dark ? '#15140F' : '#12120E');
 
     /* В APK фон системных панелей задаёт нативный слой. */
     var native = window.BlankSystemBars;
@@ -42,11 +67,18 @@
       }
     }
 
+    syncLogos(dark);
+
     var button = document.getElementById('themeToggle');
     if (button) {
-      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      button.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
-      button.title = dark ? 'Светлая тема' : 'Тёмная тема';
+      var labels = {
+        auto: 'Тема: авто, по системе',
+        light: 'Тема: светлая',
+        dark: 'Тема: тёмная'
+      };
+      button.setAttribute('aria-label', labels[chosen] + '. Переключить тему');
+      button.title = labels[chosen] + ' · нажмите, чтобы сменить';
+      button.setAttribute('data-mode', chosen);
     }
   }
 
@@ -54,7 +86,7 @@
 
   if (media) {
     var onChange = function () {
-      if (!stored()) apply();
+      if (mode() === 'auto') apply();
     };
     if (media.addEventListener) media.addEventListener('change', onChange);
     else if (media.addListener) media.addListener(onChange);
@@ -70,18 +102,23 @@
     button.id = 'themeToggle';
     button.className = 'theme-toggle';
     button.innerHTML =
-      '<svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">' +
-        '<path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/>' +
+      '<svg class="theme-toggle__auto" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+        '<path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/>' +
       '</svg>' +
       '<svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="4"/>' +
         '<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>' +
+      '</svg>' +
+      '<svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/>' +
       '</svg>';
 
     button.addEventListener('click', function () {
-      var dark = root.getAttribute('data-theme') === 'dark';
+      var next = ORDER[(ORDER.indexOf(mode()) + 1) % ORDER.length];
       try {
-        window.localStorage.setItem(KEY, dark ? 'light' : 'dark');
+        if (next === 'auto') window.localStorage.removeItem(KEY);
+        else window.localStorage.setItem(KEY, next);
       } catch (error) {
         /* приватный режим — тема просто не запомнится */
       }
@@ -95,8 +132,12 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', makeButton);
+    document.addEventListener('DOMContentLoaded', function () {
+      makeButton();
+      apply();
+    });
   } else {
     makeButton();
+    apply();
   }
 })();
