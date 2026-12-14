@@ -10,6 +10,13 @@
   var standalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   var isTauri = !!window.__TAURI_INTERNALS__;
+  var isMobile = window.matchMedia ? window.matchMedia('(max-width: 820px)').matches : false;
+
+  /* Экран приложения (компактная шапка, главная плитками) — в APK и в
+     установленной PWA на телефоне. Обычный сайт в браузере не трогаем. */
+  if (isTauri || (standalone && isMobile)) {
+    document.body.classList.add('is-app');
+  }
 
   /* В APK бланк открывается в режиме чтения: интерфейс скрыт, остаётся
      только строка с возвратом, таймером и кнопкой. В браузере — как было. */

@@ -1,11 +1,32 @@
-/* Главный экран APK: компактный список предметов и карточка «Продолжить».
-   На сайте и в PWA не работает — секция .app-home там скрыта, а скрипт
-   выходит сразу, если body не получил класс is-tauri. */
+/* Главный экран приложения (APK и установленная PWA на телефоне): компактный
+   список предметов и карточка «Продолжить». В обычном сайте и на десктопе
+   секция пустая и скрытая; скрипт выходит сразу, если body не получил
+   класс is-app (его ставит boot.js). */
 (function () {
   'use strict';
 
   var body = document.body;
-  if (!body.classList.contains('is-tauri') || body.getAttribute('data-page') !== 'home') return;
+  if (!body.classList.contains('is-app') || body.getAttribute('data-page') !== 'home') return;
+
+  var home = document.getElementById('appHome');
+  if (!home) return;
+  home.innerHTML =
+    '<div class="app-home__in">' +
+      '<div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>' +
+      '<h1 class="app-home__title">Выбери предмет</h1>' +
+      '<p class="app-home__sub">Бланк ответов и баллы ЦТ и ЦЭ. Черновик сохраняется автоматически.</p>' +
+      '<a class="app-continue" id="appContinue" href="#" hidden></a>' +
+      '<div class="app-home__head">' +
+        '<h2>Предметы</h2>' +
+        '<span id="appCount"></span>' +
+      '</div>' +
+      '<div class="app-subjects" id="appSubjects"></div>' +
+      '<div class="app-tip">' +
+        '<span class="app-tip__ico" aria-hidden="true">i</span>' +
+        '<p>Можно закрыть приложение и вернуться к черновику — ответы останутся на месте. В бланке интерфейс прячется, чтобы не мешать заданиям.</p>' +
+      '</div>' +
+    '</div>';
+  home.hidden = false;
 
   var subjects = (window.BLANK_SUBJECTS && window.BLANK_SUBJECTS.subjects) || [];
   var ICONS = window.BLANK_ICONS || {};

@@ -1117,31 +1117,31 @@ body.is-result .scrim{display:none !important}
 .install-hint__close:hover{border-color:var(--on-inverse-a70)}
 
 /* ============================================================
-   APK: главный экран приложения
-   Всё ниже включается только по body.is-tauri; сайт и PWA не меняются.
+   Приложение: главный экран и компактная шапка
+   Включается классом is-app — в APK и установленной PWA на телефоне.
+   Обычный сайт в браузере не меняется.
    ============================================================ */
 .app-home{display:none}
 
-/* Компактная шапка-приложение на всех страницах APK, кроме бланка. */
-.is-tauri{--header-h:56px}
-.is-tauri .strip,
-.is-tauri .footer,
-.is-tauri .header .nav,
-.is-tauri .header .header__src{display:none}
-.is-tauri .header{background:var(--paper);backdrop-filter:none;border-bottom:1px solid var(--rule)}
-.is-tauri .header__in{height:56px;gap:10px;padding:0 16px}
-.is-tauri .brand{gap:9px}
-.is-tauri .brand__logo{width:34px;height:34px}
+.is-app{--header-h:56px}
+.is-app .strip,
+.is-app .footer,
+.is-app .header .nav,
+.is-app .header .header__src{display:none}
+.is-app .header{background:var(--paper);backdrop-filter:none;border-bottom:1px solid var(--rule)}
+.is-app .header__in{height:56px;gap:10px;padding:0 16px}
+.is-app .brand{gap:9px}
+.is-app .brand__logo{width:34px;height:34px}
 .brand__app{display:none}
-.is-tauri .brand__app{display:block;font-family:"Unbounded",sans-serif;font-size:15px;font-weight:700;line-height:1;letter-spacing:-.03em}
-.is-tauri .brand__sub{display:block;margin-top:3px;font-size:7.5px;letter-spacing:.11em;color:var(--ink-3)}
-.is-tauri .theme-toggle{width:34px;height:34px;margin-left:auto}
-.is-tauri .crumbs{display:none}
-.is-tauri .subject-layout{padding-top:18px}
-.is-tauri[data-page="test"] .header{display:none}
+.is-app .brand__app{display:block;font-family:"Unbounded",sans-serif;font-size:15px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.is-app .brand__sub{display:block;margin-top:3px;font-size:7.5px;letter-spacing:.11em;color:var(--ink-3)}
+.is-app .theme-toggle{width:34px;height:34px;margin-left:auto}
+.is-app .crumbs{display:none}
+.is-app .subject-layout{padding-top:18px}
+.is-app[data-page="test"] .header{display:none}
 
-.is-tauri[data-page="home"] .app-home{display:block}
-.is-tauri[data-page="home"] main > :not(.app-home){display:none}
+.is-app[data-page="home"] .app-home{display:block}
+.is-app[data-page="home"] main > :not(.app-home){display:none}
 
 .app-home{padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
 .app-home__in{width:100%;max-width:720px;margin:0 auto;padding:0 16px}
@@ -1186,18 +1186,37 @@ body.is-result .scrim{display:none !important}
   .app-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* APK, бланк: компактный заголовок и меньше служебного текста вокруг заданий. */
-.is-tauri .test-head{display:block;background:transparent;border-bottom:0}
-.is-tauri .test-head .wrap{padding:14px 16px 10px}
-.is-tauri .test-head__row{margin-top:0}
-.is-tauri .test-head h1{font-size:clamp(19px,5vw,26px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
-.is-tauri .test-head__sub{margin-top:6px;font-size:8.5px;line-height:1.5;letter-spacing:.07em}
-.is-tauri .testbar__in{padding:9px 16px}
-.is-tauri .testbar__back{display:inline-flex}
-.is-tauri .testbar__label{display:none}
-.is-tauri:not(.is-focus) .testbar .save-state{display:none}
-.is-tauri .qgroup i,
-.is-tauri .qgroup span:last-child{display:none}
-.is-tauri .q__tag{display:none}
-.is-tauri .q__prompt{display:none}
-.is-tauri .q__state:not(.is-ok){display:none}
+/* Приложение, бланк: компактный заголовок и меньше служебного текста. */
+.is-app .test-head{display:block;background:transparent;border-bottom:0}
+.is-app .test-head .wrap{padding:14px 16px 10px}
+.is-app .test-head__row{margin-top:0}
+.is-app .test-head h1{font-size:clamp(19px,5vw,26px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.is-app .test-head__sub{margin-top:6px;font-size:8.5px;line-height:1.5;letter-spacing:.07em}
+.is-app .testbar__in{padding:9px 16px}
+.is-app .testbar__back{display:inline-flex}
+.is-app .testbar__label{display:none}
+.is-app:not(.is-focus) .testbar .save-state{display:none}
+.is-app .qgroup i,
+.is-app .qgroup span:last-child{display:none}
+.is-app .q__tag{display:none}
+.is-app .q__prompt{display:none}
+.is-app .q__state:not(.is-ok){display:none}
+
+/* То же для мобильной PWA/сайта в браузере: на телефоне бланк тоже без
+   крупной шапки и повторяющихся подсказок. */
+@media (max-width:820px){
+  .test-head{background:transparent;border-bottom:0}
+  .test-head .wrap{padding:14px 16px 10px}
+  .test-head__row{margin-top:0}
+  .test-head h1{font-size:clamp(19px,5vw,26px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+  .test-head__sub{margin-top:6px;font-size:8.5px;line-height:1.5;letter-spacing:.07em}
+  .testbar__in{padding:9px 16px}
+  .testbar__back{display:inline-flex}
+  .testbar__label{display:none}
+  .testbar .save-state{display:none}
+  .qgroup i,
+  .qgroup span:last-child{display:none}
+  .q__tag{display:none}
+  .q__prompt{display:none}
+  .q__state:not(.is-ok){display:none}
+}

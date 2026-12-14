@@ -82,8 +82,11 @@ window.BLANK_TEST_START = function () {
   document.getElementById('testTitle').textContent = titleText;
   var subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total) + ' · часть А ' +
     struct.a + ' / часть В ' + struct.b + ' · ' + B.KEY_STATUS_LABEL[keyStatus];
-  /* В APK под заголовком оставляем только формат, год и число заданий. */
-  if (document.body.classList.contains('is-tauri')) {
+  /* В приложении и на телефоне под заголовком оставляем только формат,
+     год и число заданий. */
+  var compactHead = document.body.classList.contains('is-app') ||
+    (window.matchMedia && window.matchMedia('(max-width: 820px)').matches);
+  if (compactHead) {
     subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total);
   }
   document.getElementById('testSub').textContent = subText;
