@@ -1115,3 +1115,73 @@ body.is-result .scrim{display:none !important}
   background:transparent;color:var(--on-inverse);font-size:16px;line-height:1;cursor:pointer;
 }
 .install-hint__close:hover{border-color:var(--on-inverse-a70)}
+
+/* ============================================================
+   APK: главный экран приложения
+   Всё ниже включается только по body.is-tauri; сайт и PWA не меняются.
+   ============================================================ */
+.app-home{display:none}
+
+/* Компактная шапка-приложение на всех страницах APK, кроме бланка. */
+.is-tauri{--header-h:56px}
+.is-tauri .strip,
+.is-tauri .footer,
+.is-tauri .header .nav,
+.is-tauri .header .header__src{display:none}
+.is-tauri .header{background:var(--paper);backdrop-filter:none;border-bottom:1px solid var(--rule)}
+.is-tauri .header__in{height:56px;gap:10px;padding:0 16px}
+.is-tauri .brand{gap:9px}
+.is-tauri .brand__logo{width:34px;height:34px}
+.brand__app{display:none}
+.is-tauri .brand__app{display:block;font-family:"Unbounded",sans-serif;font-size:15px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.is-tauri .brand__sub{display:block;margin-top:3px;font-size:7.5px;letter-spacing:.11em;color:var(--ink-3)}
+.is-tauri .theme-toggle{width:34px;height:34px;margin-left:auto}
+.is-tauri .crumbs{display:none}
+.is-tauri .subject-layout{padding-top:18px}
+.is-tauri[data-page="test"] .header{display:none}
+
+.is-tauri[data-page="home"] .app-home{display:block}
+.is-tauri[data-page="home"] main > :not(.app-home){display:none}
+
+.app-home{padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+.app-home__in{width:100%;max-width:720px;margin:0 auto;padding:0 16px}
+.app-home__eyebrow{display:flex;align-items:center;gap:8px;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.app-home__title{font-family:"Unbounded",sans-serif;font-size:clamp(26px,7vw,36px);font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:9px 0 0}
+.app-home__sub{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:46ch}
+
+.app-continue{display:block;margin-top:18px;padding:13px 14px 14px;background:var(--card);border:1px solid var(--ink);border-radius:3px;box-shadow:var(--shadow-sm);color:var(--ink);text-decoration:none;transition:transform .14s ease,box-shadow .14s ease}
+.app-continue:active{transform:translateY(1px);box-shadow:none}
+.app-continue[hidden]{display:none}
+.app-continue__top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-continue__label{font-family:"JetBrains Mono",monospace;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.app-continue__count{font-family:"JetBrains Mono",monospace;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:right}
+.app-continue__name{display:flex;align-items:center;gap:11px;margin-top:10px}
+.app-continue__name b{display:block;font-family:"Unbounded",sans-serif;font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.app-continue__meta{margin-top:4px;font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.app-continue__ico{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--rule);border-radius:3px;color:var(--ink-2)}
+.app-continue__ico svg{width:20px;height:20px}
+.app-continue__go{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 13px;border-radius:2px;background:var(--action);color:var(--on-action);font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+
+.app-home__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 0 10px}
+.app-home__head h2{font-family:"Unbounded",sans-serif;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.app-home__head span{font-family:"JetBrains Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.app-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app-subject{position:relative;display:flex;flex-direction:column;min-height:108px;padding:12px;background:var(--card);border:1px solid var(--rule);border-radius:3px;color:var(--ink);text-decoration:none;transition:border-color .14s ease,transform .14s ease,background .14s ease}
+.app-subject:hover{border-color:var(--ink)}
+.app-subject:active{transform:scale(.985);background:var(--paper)}
+.app-subject__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app-subject__ico{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--rule);border-radius:3px;color:var(--ink-2)}
+.app-subject__ico svg{width:18px;height:18px}
+.app-subject__code{font-family:"JetBrains Mono",monospace;font-size:7.5px;letter-spacing:.1em;color:var(--ink-3)}
+.app-subject__name{display:block;margin-top:10px;padding-right:14px;font-size:15px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.app-subject__meta{display:block;margin-top:4px;font-family:"JetBrains Mono",monospace;font-size:7.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.app-subject__arrow{position:absolute;right:12px;bottom:10px;font-size:14px;line-height:1;color:var(--ink-3)}
+.app-subject.is-soon{opacity:.55;background:repeating-linear-gradient(-45deg,transparent,transparent 9px,var(--wash) 9px,var(--wash) 10px)}
+
+.app-tip{display:flex;align-items:flex-start;gap:10px;margin-top:18px;padding:12px 13px;border:1px dashed var(--rule);border-radius:3px;color:var(--ink-3);font-size:12px;line-height:1.5}
+.app-tip__ico{display:grid;place-items:center;width:18px;height:18px;flex:none;border:1px solid var(--rule);border-radius:50%;font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;color:var(--ink-2)}
+.app-tip p{margin:0}
+
+@media (min-width:600px){
+  .app-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = '74186783';
+var VERSION = '36c6543e';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -22,6 +22,7 @@ var PRECACHE = [
   'assets/blnk-mark.svg',
   'assets/blnk-mark-night.svg',
   'assets/js/catalog.js',
+  'assets/js/app-home.js',
   'assets/js/data.js',
   'assets/js/engine.js',
   'assets/js/test.js',

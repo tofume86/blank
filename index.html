@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body data-page="home">
 
 <div class="boot" id="boot" role="status" aria-label="Загрузка">
   <div class="boot__ring">
@@ -40,6 +40,7 @@
     <a class="brand" href="index.html" aria-label="blank, ЦТ · ЦЭ · баллы — на главную">
       <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
       <span>
+        <span class="brand__app">blank</span>
         <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
       </span>
     </a>
@@ -52,6 +53,27 @@
 </header>
 
 <main>
+  <section class="app-home" id="appHome" aria-label="Главная">
+    <div class="app-home__in">
+      <div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>
+      <h1 class="app-home__title">Выбери предмет</h1>
+      <p class="app-home__sub">Бланк ответов и баллы ЦТ и ЦЭ. Черновик сохраняется автоматически.</p>
+
+      <a class="app-continue" id="appContinue" href="#" hidden></a>
+
+      <div class="app-home__head">
+        <h2>Предметы</h2>
+        <span id="appCount"></span>
+      </div>
+      <div class="app-subjects" id="appSubjects"></div>
+
+      <div class="app-tip">
+        <span class="app-tip__ico" aria-hidden="true">i</span>
+        <p>Можно закрыть приложение и вернуться к черновику — ответы останутся на месте. В бланке интерфейс прячется, чтобы не мешать заданиям.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="hero">
     <div class="wrap hero__in">
       <div>
@@ -203,6 +225,7 @@
 <script src="assets/data/subjects.js"></script>
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/boot.js"></script>
+<script src="assets/js/app-home.js"></script>
 <script src="assets/js/pwa.js"></script>
 </body>
 </html>

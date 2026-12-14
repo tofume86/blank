@@ -19,6 +19,8 @@
     people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M14.5 15.5c2.5.4 4.5 2.1 4.5 4.5"/>',
     columns: '<path d="M4 21h16M6 21V9m4 12V9m4 12V9m4 12V9M3 9l9-5 9 5Z"/>'
   };
+  /* Тем же набором пользуется главный экран APK (app-home.js). */
+  window.BLANK_ICONS = ICONS;
 
   var subjects = (window.BLANK_SUBJECTS && window.BLANK_SUBJECTS.subjects) || [];
 

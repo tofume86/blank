@@ -32,6 +32,7 @@ SHELL = [
     "assets/blnk-mark.svg",
     "assets/blnk-mark-night.svg",
     "assets/js/catalog.js",
+    "assets/js/app-home.js",
     "assets/js/data.js",
     "assets/js/engine.js",
     "assets/js/test.js",
