@@ -1185,3 +1185,15 @@ body.is-result .scrim{display:none !important}
 @media (min-width:600px){
   .app-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* APK, бланк: меньше служебного текста вокруг заданий. */
+.is-tauri .test-head{display:none}
+.is-tauri .testbar__in{padding:9px 16px}
+.is-tauri .testbar__back{display:inline-flex}
+.is-tauri .testbar__label{display:none}
+.is-tauri:not(.is-focus) .testbar .save-state{display:none}
+.is-tauri .qgroup i,
+.is-tauri .qgroup span:last-child{display:none}
+.is-tauri .q__tag{display:none}
+.is-tauri .q__prompt{display:none}
+.is-tauri .q__state:not(.is-ok){display:none}
