@@ -7,14 +7,15 @@
 <meta name="theme-color" content="#12120E">
 <meta name="robots" content="noindex">
 <style>
-  :root{--ink:#12120E;--paper:#EFEBE0;--rule:#D8D3C4;--ink-3:#6F6A5B}
+  :root{--ink:#12120E;--paper:#EFEBE0;--rule:#D8D3C4;--ink-3:#6F6A5B;--grid:rgba(18,18,14,.045)}
+  html[data-theme="dark"]{--ink:#F0EDE1;--paper:#12120D;--rule:#3C3C33;--ink-3:#9A9586;--grid:rgba(240,237,225,.06)}
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0;background:var(--paper);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     display:flex;align-items:center;justify-content:center;padding:24px;
-    background-image:linear-gradient(rgba(18,18,14,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,14,.045) 1px,transparent 1px);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
     background-size:32px 32px;
   }
   .card{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--rule);padding:28px 26px 24px}
@@ -32,6 +33,7 @@
   a{background:transparent;color:var(--ink)}
   a:hover,button:hover{opacity:.86}
 </style>
+<script src="assets/js/theme.js"></script>
 </head>
 <body>
   <main class="card">

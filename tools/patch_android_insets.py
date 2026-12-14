@@ -77,6 +77,17 @@ class MainActivity : TauriActivity() {{
         fun show() {{
             runOnUiThread {{ bars?.show(WindowInsetsCompat.Type.systemBars()) }}
         }}
+
+        /* Тема веб-слоя: фон системных панелей и цвет их иконок. */
+        @JavascriptInterface
+        fun theme(dark: Boolean) {{
+            runOnUiThread {{
+                val color = if (dark) 0xFF11110C else 0xFFEFEBE0
+                window.setBackgroundDrawable(ColorDrawable(color.toInt()))
+                bars?.isAppearanceLightStatusBars = !dark
+                bars?.isAppearanceLightNavigationBars = !dark
+            }}
+        }}
     }}
 }}
 '''

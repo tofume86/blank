@@ -77,6 +77,9 @@ jobs:
       - name: Init Android project
         run: tauri android init --ci --skip-targets-install
 
+      - name: Apply app icons
+        run: python tools/patch_android_icons.py
+
       - name: Patch Android insets
         run: python tools/patch_android_insets.py
 

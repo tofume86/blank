@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = 'a23ceda4';
+var VERSION = '56d07de2';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -26,6 +26,7 @@ var PRECACHE = [
   'assets/js/test.js',
   'assets/js/pwa.js',
   'assets/js/boot.js',
+  'assets/js/theme.js',
   'assets/data/subjects.js',
   'assets/data/scoring.js',
   'assets/data/keys.js',
