@@ -80,9 +80,13 @@ window.BLANK_TEST_START = function () {
 
   document.title = subject.name + ' · ' + fmtLabel + ' ' + params.year + ' — blank';
   document.getElementById('testTitle').textContent = titleText;
-  document.getElementById('testSub').textContent =
-    fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total) + ' · часть А ' +
+  var subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total) + ' · часть А ' +
     struct.a + ' / часть В ' + struct.b + ' · ' + B.KEY_STATUS_LABEL[keyStatus];
+  /* В APK под заголовком оставляем только формат, год и число заданий. */
+  if (document.body.classList.contains('is-tauri')) {
+    subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total);
+  }
+  document.getElementById('testSub').textContent = subText;
   document.getElementById('crumbSubject').textContent = subject.name;
   document.getElementById('crumbSubject').href = 'subject.html?subject=' + encodeURIComponent(subject.id);
   document.getElementById('crumbVariant').textContent = B.variantLabel(params.variant) + ' · ' + params.year;

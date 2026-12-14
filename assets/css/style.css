@@ -1186,8 +1186,12 @@ body.is-result .scrim{display:none !important}
   .app-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* APK, бланк: меньше служебного текста вокруг заданий. */
-.is-tauri .test-head{display:none}
+/* APK, бланк: компактный заголовок и меньше служебного текста вокруг заданий. */
+.is-tauri .test-head{display:block;background:transparent;border-bottom:0}
+.is-tauri .test-head .wrap{padding:14px 16px 10px}
+.is-tauri .test-head__row{margin-top:0}
+.is-tauri .test-head h1{font-size:clamp(19px,5vw,26px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.is-tauri .test-head__sub{margin-top:6px;font-size:8.5px;line-height:1.5;letter-spacing:.07em}
 .is-tauri .testbar__in{padding:9px 16px}
 .is-tauri .testbar__back{display:inline-flex}
 .is-tauri .testbar__label{display:none}
