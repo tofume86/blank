@@ -104,13 +104,9 @@ function isAlive(pid) {
 
 function killTree(pid) {
   if (!pid) return;
-  try {
-    if (process.platform === 'win32') {
-      spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
-    } else {
-      try { process.kill(-pid, 'SIGTERM'); } catch { process.kill(pid, 'SIGTERM'); }
-    }
-  } catch {}
+  // process.kill maps to TerminateProcess on Windows; avoid spawning taskkill
+  // from a detached daemon (it can fail/produce a console window).
+  try { process.kill(pid); } catch {}
 }
 
 async function httpJson(url, opts = {}, timeoutMs = 30000) {
@@ -1626,9 +1622,14 @@ async function runDaemon(configPath) {
     if (state.closing) return;
     state.closing = true;
     try { if (state.server) await new Promise((res) => state.server.close(res)); } catch {}
+    try {
+      if (state.cdp && state.connected && cfg.mode === 'browser') {
+        await state.cdp.send('Browser.close', {}, 1200);
+      }
+    } catch {}
     try { if (state.cdp) state.cdp.close(); } catch {}
+    await sleep(120);
     if (state.chromeProc) {
-      try { killTree(state.chromeProc.pid); } catch {}
       try { state.chromeProc.kill(); } catch {}
     }
     if (state.chromePid) killTree(state.chromePid);
