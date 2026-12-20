@@ -1,0 +1,20 @@
+{
+  "name": "blank-variants",
+  "url": "/test.html?subject={{subject}}&format={{format}}&year={{year}}&variant={{variant}}",
+  "maxCases": 10,
+  "cases": [
+    { "name": "russian-ct-2025-v1", "vars": { "subject": "russian", "format": "ct", "year": "2025", "variant": "1", "title": "Русский язык", "count": "40" } },
+    { "name": "math-ct-2025-v1", "vars": { "subject": "math", "format": "ct", "year": "2025", "variant": "1", "title": "Математика", "count": "30" } },
+    { "name": "physics-ct-2025-v1", "vars": { "subject": "physics", "format": "ct", "year": "2025", "variant": "1", "title": "Физика", "count": "30" } }
+  ],
+  "steps": [
+    { "cmd": "wait", "args": [300] },
+    { "cmd": "expect-text", "args": ["#testTitle", "{{title}}"], "flags": { "contains": true } },
+    { "cmd": "expect-count", "args": ["article.q", "{{count}}"] },
+    { "cmd": "expect-visible", "args": ["text=Впишите краткий ответ"] }
+  ],
+  "invariants": [
+    { "cmd": "expect-visible", "args": ["#progressCount"] },
+    { "cmd": "expect-no-errors" }
+  ]
+}

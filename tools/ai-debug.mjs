@@ -24,6 +24,8 @@ const LOG_FILE = path.join(STATE_DIR, 'daemon.log');
 const SHOTS_DIR = path.join(STATE_DIR, 'screens');
 const AUDITS_DIR = path.join(STATE_DIR, 'audits');
 const REPORTS_DIR = path.join(STATE_DIR, 'reports');
+const BUGS_DIR = path.join(STATE_DIR, 'bugs');
+const VISUAL_DIR = path.join(STATE_DIR, 'visual');
 
 const BOOL_FLAGS = new Set([
   'json', 'full', 'snap', 'touch', 'clear', 'failed', 'headed', 'mobile', 'desktop',
@@ -31,11 +33,22 @@ const BOOL_FLAGS = new Set([
   'all', 'help', 'version', 'quiet', 'append', 'no-sandbox',
   'exact', 'regex', 'annotate', 'strict', 'keep-going', 'both-themes', 'since-mark',
   'in-view', 'links', 'no-links', 'junit', 'dark', 'android', 'announce',
+  'coverage', 'gc', 'sample', 'no-nav',
 ]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+function makeRng(seed) {
+  let a = (Number(seed) >>> 0) || 1;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function parseArgv(argv) {
   const args = [];
@@ -1073,6 +1086,111 @@ function pageOverlayOff() {
   return true;
 }
 
+function pageSignature() {
+  const parts = [location.href, document.title];
+  const body = document.body;
+  if (body) parts.push(String(body.innerText || '').slice(0, 50000));
+  const ctrls = document.querySelectorAll('input,textarea,select');
+  for (const c of ctrls) {
+    const type = c.getAttribute('type') || '';
+    parts.push(c.tagName + ':' + type + ':' + (c.checked ? '1' : '0') + ':' + String(c.value == null ? '' : c.value).slice(0, 100));
+  }
+  try {
+    parts.push(JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+    parts.push(JSON.stringify(Object.keys(sessionStorage).sort().map((k) => [k, sessionStorage.getItem(k)])));
+  } catch (e) {}
+  parts.push(String(document.documentElement.scrollHeight));
+  const s = parts.join('\u0001');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return {
+    hash: h.toString(16), url: location.href, title: document.title,
+    controls: ctrls.length, checked: document.querySelectorAll('input:checked').length,
+    textLen: body ? String(body.innerText || '').length : 0,
+  };
+}
+
+function pageInvariants() {
+  const issues = [];
+  const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const loc = (el) => {
+    if (!el || !el.tagName) return '';
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += '#' + el.id;
+    const cls = (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    if (cls.length) s += '.' + cls.join('.');
+    const txt = norm(el.innerText || el.textContent || '').slice(0, 40);
+    if (txt) s += ' "' + txt + '"';
+    return s;
+  };
+  const shown = (el) => {
+    if (!el || !el.isConnected) return false;
+    if (el.closest('[hidden],[aria-hidden="true"]')) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || parseFloat(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0.5 && r.height > 0.5;
+  };
+  const add = (severity, type, message, el) => issues.push({ severity, type, message, locator: el ? loc(el) : '' });
+
+  // Placeholder / empty / javascript links.
+  for (const a of document.querySelectorAll('a')) {
+    if (!shown(a)) continue;
+    const href = a.getAttribute('href');
+    const h = (href || '').trim();
+    if (href === null || h === '' || h === '#') add('warn', 'dead-link', 'visible link has empty or placeholder href (' + JSON.stringify(href) + ')', a);
+    else if (/^javascript:/i.test(h)) add('warn', 'js-link', 'link uses javascript: URL', a);
+  }
+  // Images without alt attribute.
+  for (const img of document.querySelectorAll('img')) {
+    if (!img.hasAttribute('alt')) add('warn', 'img-no-alt', 'image is missing alt attribute', img);
+  }
+  // Nested interactive elements (invalid/unpredictable click targets).
+  const interactiveSel = 'a[href],button,input:not([type="hidden"]),select,textarea,summary,[role="button"],[role="link"],[onclick]';
+  for (const el of document.querySelectorAll(interactiveSel)) {
+    if (!shown(el)) continue;
+    const anc = el.parentElement && el.parentElement.closest(interactiveSel);
+    if (anc) add('warn', 'nested-interactive', 'interactive element is nested inside another interactive element', el);
+  }
+  // Storage values that look like JSON but fail to parse.
+  for (const [storeName, st] of [['localStorage', localStorage], ['sessionStorage', sessionStorage]]) {
+    try {
+      for (let i = 0; i < st.length; i++) {
+        const k = st.key(i);
+        const v = (st.getItem(k) || '').trim();
+        if ((v.startsWith('{') && v.endsWith('}')) || (v.startsWith('[') && v.endsWith(']'))) {
+          try { JSON.parse(v); } catch (e) { issues.push({ severity: 'warn', type: 'invalid-storage-json', message: storeName + '["' + k + '"] is not valid JSON: ' + e.message, locator: storeName + ' ' + k }); }
+        }
+      }
+    } catch (e) {}
+  }
+  if (!norm(document.title)) add('warn', 'missing-title', 'document has no title', document.documentElement);
+  if (!document.documentElement.getAttribute('lang')) add('warn', 'missing-lang', '<html> has no lang attribute', document.documentElement);
+  return { url: location.href, title: document.title, issues };
+}
+
+async function pageAxeRun(opts) {
+  if (!window.axe) throw new Error('axe-core is not loaded');
+  const context = opts.context || document;
+  const runOpts = { resultTypes: ['violations', 'incomplete'] };
+  if (opts.tags && opts.tags.length) runOpts.runOnly = { type: 'tag', values: opts.tags };
+  const res = await window.axe.run(context, runOpts);
+  return {
+    url: location.href, title: document.title,
+    violations: (res.violations || []).map((v) => ({
+      id: v.id, impact: v.impact || 'minor', help: v.help, description: v.description, helpUrl: v.helpUrl,
+      nodes: v.nodes.length,
+      targets: (v.nodes || []).slice(0, 8).map((n) => ({
+        target: (n.target || []).join(' '), html: String(n.html || '').slice(0, 200),
+        failureSummary: String(n.failureSummary || '').slice(0, 300),
+      })),
+    })),
+    incomplete: (res.incomplete || []).length,
+    passes: (res.passes || []).length,
+    testEngine: res.testEngine,
+  };
+}
+
 function pagePerfData() {
   const nav = performance.getEntriesByType('navigation')[0] || null;
   const paints = performance.getEntriesByType('paint') || [];
@@ -1908,6 +2026,7 @@ async function runDaemon(configPath) {
     'audit', 'explore', 'stop', 'record', 'mark', 'wait-idle', 'targets', 'use', 'run',
     'storage', 'logcat', 'perf', 'profile', 'trace', 'coverage', 'waterfall', 'memory',
     'fps', 'smooth', 'device-perf', 'expect-perf', 'expect-budget',
+    'bugtest', 'props', 'a11y', 'visual',
   ]);
 
   function snapshotOptions(flags, extra = {}) {
@@ -2394,6 +2513,455 @@ async function runDaemon(configPath) {
     }
     rows.sort((a, b) => b.selfMs - a.selfMs);
     return { durationMs: Math.round(totalMicros / 1000 * 10) / 10, samples: samples.length, top: rows.slice(0, topN) };
+  }
+
+  function mergeIntervals(ranges) {
+    if (!ranges || !ranges.length) return [];
+    const a = ranges.map((r) => [r[0], r[1]]).filter((r) => r[1] > r[0]).sort((x, y) => x[0] - y[0]);
+    if (!a.length) return [];
+    const out = [a[0].slice()];
+    for (let i = 1; i < a.length; i++) {
+      const [s, e] = a[i];
+      const last = out[out.length - 1];
+      if (s <= last[1]) { if (e > last[1]) last[1] = e; } else out.push([s, e]);
+    }
+    return out;
+  }
+
+  function bytesOfIntervals(ranges) {
+    let n = 0;
+    for (const r of ranges) n += Math.max(0, r[1] - r[0]);
+    return n;
+  }
+
+  function covUnionFromResult(result) {
+    const map = new Map();
+    for (const s of (result || [])) {
+      if (!s.url || /^devtools:/.test(s.url)) continue;
+      let total = 0;
+      const ranges = [];
+      for (const fn of (s.functions || [])) {
+        for (const r of (fn.ranges || [])) {
+          if (r.endOffset > total) total = r.endOffset;
+          if (r.count > 0 && r.endOffset > r.startOffset) ranges.push([r.startOffset, r.endOffset]);
+        }
+      }
+      if (!total) continue;
+      const prev = map.get(s.url) || { total: 0, ranges: [] };
+      prev.total = Math.max(prev.total, total);
+      prev.ranges = mergeIntervals(prev.ranges.concat(ranges));
+      map.set(s.url, prev);
+    }
+    return map;
+  }
+
+  function mergeCoverageUnion(union, snap) {
+    let gain = 0;
+    for (const [url, cur] of snap) {
+      const prev = union.get(url);
+      const before = prev ? bytesOfIntervals(prev.ranges) : 0;
+      const combined = mergeIntervals((prev ? prev.ranges : []).concat(cur.ranges));
+      gain += Math.max(0, bytesOfIntervals(combined) - before);
+      union.set(url, { total: Math.max(prev ? prev.total : 0, cur.total), ranges: combined });
+    }
+    return gain;
+  }
+
+  function substValue(v, vars) {
+    if (typeof v === 'string') {
+      return v.replace(/\{\{([\w.-]+)\}\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+    }
+    if (Array.isArray(v)) return v.map((x) => substValue(x, vars));
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const [k, val] of Object.entries(v)) o[k] = substValue(val, vars);
+      return o;
+    }
+    return v;
+  }
+
+  function storeBugReport(name, report, textLines) {
+    ensureDir(BUGS_DIR);
+    ensureDir(REPORTS_DIR);
+    const base = String(name).replace(/[^\w.-]+/g, '_') + '-' + stamp();
+    const jsonPath = path.join(BUGS_DIR, base + '.json');
+    const mdPath = path.join(REPORTS_DIR, base + '.md');
+    report.reportPath = path.relative(REPO, jsonPath);
+    report.markdownPath = path.relative(REPO, mdPath);
+    fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2) + '\n');
+    const md = ['# ' + name, '', '```', ...(textLines || []), '```', ''];
+    if (report.bugs && report.bugs.length) {
+      md.push('## Bugs', '');
+      for (const b of report.bugs) {
+        md.push('- **' + (b.severity || 'warn') + '** #' + b.id + ' [' + b.kind + '] step ' + b.step + ': ' + b.message + (b.screenshot ? ' — `' + b.screenshot + '`' : ''));
+      }
+      md.push('');
+    }
+    fs.writeFileSync(mdPath, md.join('\n'));
+    return { reportPath: report.reportPath, markdownPath: report.markdownPath };
+  }
+
+  function parseStepsFlag(str) {
+    if (!str) return [];
+    return String(str).split(';').map((s) => s.trim()).filter(Boolean).map((s) => normalizeStep(s));
+  }
+
+  async function crawlWithInvariants(maxPages, flags) {
+    const startUrl = (await getPageState()).url;
+    let origin;
+    try { origin = new URL(startUrl).origin; } catch { throw new Error('bugtest crawl: current page has no http(s) URL'); }
+    const queue = [startUrl];
+    const visited = new Set();
+    const pages = [];
+    let first = true;
+    while (queue.length && pages.length < maxPages) {
+      const raw = queue.shift();
+      const url = raw.split('#')[0];
+      if (visited.has(url)) continue;
+      visited.add(url);
+      const mark = state.issues.length;
+      try {
+        if (!first) await navigateAndWait(url, 160);
+        else await settle(120);
+        first = false;
+        const info = await callPage(pageState);
+        const links = await callPage(pageLinks);
+        const checks = await callPage(pageAudit, { minTap: Number(flags['tap-min']) || 44, checkLinks: !!flags.links });
+        const inv = await callPage(pageInvariants);
+        await sleep(60);
+        const runtime = state.issues.slice(mark);
+        const issues = checks.issues.concat(inv.issues || []).map((i) => ({ ...i, source: 'page' }));
+        for (const r of runtime) issues.push({ severity: r.level || 'error', type: r.kind || 'runtime', message: r.text, locator: r.url || '', source: 'runtime' });
+        const counts = { error: 0, warn: 0, info: 0 };
+        for (const i of issues) { if (i.severity === 'error') counts.error++; else if (i.severity === 'warn') counts.warn++; else counts.info++; }
+        let shot = '';
+        if (flags.shots) {
+          const s = await takeScreenshotData({});
+          ensureDir(SHOTS_DIR);
+          const f = path.join(SHOTS_DIR, 'crawl-' + String(pages.length + 1).padStart(2, '0') + '-' + stamp() + '.png');
+          fs.writeFileSync(f, Buffer.from(s.base64, 'base64'));
+          shot = path.relative(REPO, f);
+        }
+        pages.push({ url: info.url, title: info.title, counts, issues, screenshot: shot });
+        for (const l of links) {
+          try {
+            const u = new URL(l.href);
+            if (u.origin !== origin) continue;
+            const clean = u.href.split('#')[0];
+            if (!visited.has(clean) && !queue.includes(clean) && queue.length < maxPages * 8) queue.push(clean);
+          } catch {}
+        }
+      } catch (e) {
+        pages.push({ url, title: '', error: e.message, counts: { error: 1, warn: 0, info: 0 }, issues: [{ severity: 'error', type: 'navigation', message: e.message, locator: url, source: 'runtime' }] });
+        first = false;
+      }
+    }
+    try { await navigateAndWait(startUrl, 100); } catch {}
+    return { startUrl, pages };
+  }
+
+  async function runBugCrawl(flags) {
+    await ensureConnected();
+    const maxPages = Number(flags['max-pages'] ?? 12) || 12;
+    const { startUrl, pages } = await crawlWithInvariants(maxPages, flags);
+    const bugs = [];
+    const seen = new Map();
+    for (const p of pages) {
+      for (const i of p.issues) {
+        const key = (i.severity || 'warn') + '|' + (i.type || '') + '|' + (i.message || '') + '|' + (i.source || '');
+        if (seen.has(key)) { const b = seen.get(key); b.count = (b.count || 1) + 1; if (!b.pages.includes(p.url)) b.pages.push(p.url); continue; }
+        const b = {
+          id: bugs.length + 1, kind: i.type || 'issue', severity: i.severity === 'error' ? 'error' : 'warn',
+          message: i.message || '', locator: i.locator || '', source: i.source || 'page', pages: [p.url],
+          screenshot: p.screenshot || undefined,
+        };
+        seen.set(key, b); bugs.push(b);
+      }
+    }
+    const errors = bugs.filter((b) => b.severity === 'error').length;
+    const warnings = bugs.length - errors;
+    const passed = errors === 0 && !(flags.strict && warnings > 0);
+    const report = { kind: 'crawl', name: 'bugtest-crawl', startUrl, pages: pages.length, passed, errors, warnings, bugs, crawled: pages, finishedAt: new Date().toISOString() };
+    const lines = [`Bugtest crawl — ${passed ? 'PASS' : 'FAIL'} (${pages.length} pages, ${errors} errors, ${warnings} warnings)`];
+    for (const p of pages) lines.push((p.counts.error ? '✗ ' : '✓ ') + p.url + (p.title ? ' "' + p.title + '"' : '') + ' — ' + p.counts.error + 'E/' + p.counts.warn + 'W' + (p.screenshot ? ' · ' + p.screenshot : ''));
+    for (const b of bugs.slice(0, 30)) lines.push(`  ${b.severity === 'error' ? '✗' : '!'} [${b.kind}] ${trunc(b.message, 140)}` + (b.locator && !/^https?:/.test(b.locator) ? ' — ' + trunc(b.locator, 80) : ''));
+    if (bugs.length > 30) lines.push(`  … ${bugs.length - 30} more in report`);
+    const saved = storeBugReport('bugtest-crawl', report, lines);
+    report.reportPath = saved.reportPath; report.markdownPath = saved.markdownPath;
+    lines.push('Report: ' + report.reportPath + ' · ' + report.markdownPath);
+    return { text: lines.join('\n'), data: report };
+  }
+
+  async function runBugProps(spec, flags, file) {
+    await ensureConnected();
+    const name = flags.name || spec.name || (file ? path.basename(file, '.json') : 'props');
+    let cases = [];
+    if (Array.isArray(spec.cases)) {
+      for (const c of spec.cases) cases.push({ name: c.name || ('case-' + (cases.length + 1)), vars: c.vars || {} });
+    }
+    if (spec.dimensions && typeof spec.dimensions === 'object') {
+      const keys = Object.keys(spec.dimensions);
+      let combos = [{}];
+      for (const k of keys) {
+        const vals = Array.isArray(spec.dimensions[k]) ? spec.dimensions[k] : [spec.dimensions[k]];
+        const next = [];
+        for (const c of combos) for (const v of vals) next.push({ ...c, [k]: String(v) });
+        combos = next;
+      }
+      for (const vars of combos) cases.push({ name: keys.map((k) => k + '=' + vars[k]).join(','), vars });
+    }
+    if (!cases.length) cases.push({ name: 'case-1', vars: {} });
+    const maxCases = Math.max(1, Number(flags['max-cases']) || Number(spec.maxCases) || 25);
+    if (cases.length > maxCases) {
+      if (flags.sample) {
+        const rng = makeRng(Number(flags.seed) || 1);
+        for (let i = cases.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [cases[i], cases[j]] = [cases[j], cases[i]]; }
+      }
+      cases = cases.slice(0, maxCases);
+    }
+    const stepsRaw = Array.isArray(spec.steps) ? spec.steps : [];
+    const invariantsRaw = Array.isArray(spec.invariants) ? spec.invariants : [];
+    const clean = spec.clean !== false && !flags['no-clean'];
+    const failOnErrors = spec.allowErrors !== true;
+    const startPage = await getPageState();
+    const startBase = startPage.url && startPage.url !== 'about:blank' ? startPage.url : (state.serverUrl || 'http://127.0.0.1/');
+    const prevRunning = state.runningScenario;
+    const prevRecorder = state.recorder;
+    state.runningScenario = true;
+    state.recorder = null;
+    const results = [];
+    try {
+      for (let ci = 0; ci < cases.length; ci++) {
+        const c = cases[ci];
+        const t0 = Date.now();
+        const entry = { index: ci + 1, name: c.name, vars: c.vars, ok: true, ms: 0, failures: [] };
+        state.logs = []; state.issues = []; state.requestLog = []; state.requests.clear(); state.lastMark = 0; state.lastNetActivity = Date.now();
+        try {
+          if (clean) { try { await evaluate('try{localStorage.clear();sessionStorage.clear();}catch(e){}'); } catch {} }
+          if (spec.url) {
+            const urlStr = substValue(String(spec.url), c.vars);
+            const url = new URL(urlStr, startBase).href;
+            await navigateAndWait(url, 120);
+          }
+          const list = stepsRaw.concat(invariantsRaw).map((st) => substValue(st, c.vars));
+          for (let si = 0; si < list.length; si++) {
+            const st = normalizeStep(list[si]);
+            try { await handleCommand(st.cmd, st.args, st.flags || {}); }
+            catch (e) {
+              entry.ok = false;
+              entry.failures.push({ step: si + 1, cmd: st.cmd, args: st.args, error: trunc(e && e.message ? e.message : String(e), 400) });
+              if (!flags['keep-going']) break;
+            }
+          }
+          if (failOnErrors && !entry.failures.some((f) => f.cmd === 'expect-no-errors')) {
+            const errs = state.issues.filter((i) => i.level === 'error');
+            if (errs.length) {
+              entry.ok = false;
+              entry.failures.push({ step: 'runtime', cmd: 'runtime', error: errs.slice(-3).map(issueLine).join(' | ') });
+            }
+          }
+        } catch (e) {
+          entry.ok = false;
+          entry.failures.push({ step: 0, cmd: 'setup', error: trunc(e && e.message ? e.message : String(e), 400) });
+        }
+        entry.ms = Date.now() - t0;
+        if (!entry.ok && !flags['no-shot']) {
+          try {
+            if (state.connected) {
+              const s = await takeScreenshotData({});
+              ensureDir(SHOTS_DIR);
+              const f = path.join(SHOTS_DIR, 'props-' + name.replace(/[^\w.-]+/g, '_') + '-' + String(ci + 1).padStart(2, '0') + '.png');
+              fs.writeFileSync(f, Buffer.from(s.base64, 'base64'));
+              entry.screenshot = path.relative(REPO, f);
+            }
+          } catch {}
+        }
+        results.push(entry);
+      }
+    } finally {
+      state.runningScenario = prevRunning;
+      state.recorder = prevRecorder;
+      try { if (startPage.url && startPage.url !== 'about:blank') await navigateAndWait(startPage.url, 60); } catch {}
+    }
+    const failed = results.filter((r) => !r.ok).length;
+    const passed = failed === 0;
+    const report = { kind: 'props', name, passed, total: results.length, failed, cases: results, file: file ? path.relative(REPO, file) : undefined, finishedAt: new Date().toISOString() };
+    const lines = [`Props: ${name} — ${passed ? 'PASS' : 'FAIL'} (${results.length - failed}/${results.length} cases)`];
+    for (const r of results) {
+      lines.push((r.ok ? '✓ ' : '✗ ') + r.index + '. ' + r.name + (r.ok ? ' (' + r.ms + 'ms)' : ' — ' + (r.failures[0] ? r.failures[0].cmd + ': ' + r.failures[0].error : 'failed') + (r.screenshot ? ' [' + r.screenshot + ']' : '')));
+    }
+    const saved = storeBugReport('props-' + name, report, lines);
+    report.reportPath = saved.reportPath; report.markdownPath = saved.markdownPath;
+    lines.push('Report: ' + report.reportPath);
+    return { text: lines.join('\n'), data: report };
+  }
+
+  async function runBugFuzz(flags) {
+    await ensureConnected();
+    const seed = Number(flags.seed) || Math.floor(Math.random() * 1e9);
+    const rnd = makeRng(seed);
+    const stepsLimit = Math.max(1, Math.min(1000, Number(flags.steps) || 50));
+    const startPage = await getPageState();
+    const startUrl = startPage.url;
+    if (!startUrl || !/^https?:/i.test(startUrl)) throw new Error('bugtest fuzz: current page has no http(s) URL');
+    const startOrigin = new URL(startUrl).origin;
+    const avoidRe = flags.avoid ? new RegExp(String(flags.avoid), 'i') : /(удал|очист|сброс|выйти|logout|delete|remove|clear|reset|оплат|купить|заказ|sign\s*out|unsubscribe)/i;
+    state.logs = []; state.issues = []; state.requestLog = []; state.requests.clear(); state.lastMark = 0; state.lastNetActivity = Date.now();
+    const bugs = [];
+    const bugKeys = new Map();
+    const actions = [];
+    const elementRewards = new Map();
+    const elementTries = new Map();
+    let coverageOn = false;
+    const coverageUnion = new Map();
+    let coveredTotal = 0, coverageGain = 0;
+    const prevRunning = state.runningScenario;
+    const prevRecorder = state.recorder;
+    state.runningScenario = true;
+    state.recorder = null;
+
+    const addBug = async (kind, severity, stepIdx, message, detail, extra = {}) => {
+      const key = kind + '|' + message + '|' + (extra.url || '');
+      if (bugKeys.has(key)) { const b = bugKeys.get(key); b.count = (b.count || 1) + 1; return b; }
+      const b = { id: bugs.length + 1, kind, severity, step: stepIdx, message: trunc(String(message), 500), detail: detail || '', at: new Date().toISOString(), ...extra };
+      if (bugs.length < 8 && state.connected) {
+        try {
+          const s = await takeScreenshotData({});
+          ensureDir(SHOTS_DIR);
+          const f = path.join(SHOTS_DIR, 'bug-fuzz-' + seed + '-' + String(b.id).padStart(2, '0') + '.png');
+          fs.writeFileSync(f, Buffer.from(s.base64, 'base64'));
+          b.screenshot = path.relative(REPO, f);
+        } catch {}
+      }
+      b.reproSteps = actions.concat(extra.actionStep ? [extra.actionStep] : []).map((a) => ({ cmd: a.cmd, args: a.args, ...(a.flags && Object.keys(a.flags).length ? { flags: a.flags } : {}) }));
+      delete b.actionStep;
+      bugKeys.set(key, b);
+      bugs.push(b);
+      return b;
+    };
+
+    try {
+      if (flags.coverage) {
+        await state.cdp.send('Profiler.enable');
+        await state.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+        coverageOn = true;
+      }
+      const textPool = ['test', '123', '', 'привет', 'a b', '-1', '0', '😀', '<b>x</b>'];
+      for (let step = 1; step <= stepsLimit; step++) {
+        if (state.closing) break;
+        let sigBefore;
+        try { sigBefore = await callPage(pageSignature); }
+        catch (e) {
+          await addBug('disconnected', 'error', step, 'page evaluation failed before step: ' + e.message, '');
+          try { await navigateAndWait(startUrl, 150); } catch {}
+          continue;
+        }
+        let snap;
+        try { snap = await snapshot({ limit: 200, maxText: 100 }); }
+        catch (e) {
+          await addBug('disconnected', 'error', step, 'snapshot failed: ' + e.message, '');
+          try { await navigateAndWait(startUrl, 150); } catch {}
+          continue;
+        }
+        const roleSet = new Set(['button', 'link', 'checkbox', 'radio', 'textbox', 'combobox', 'slider', 'switch', 'tab', 'menuitem']);
+        const baseItems = snap.items.filter((it) => it.ref && !it.disabled && !it.pressed && !it.selected && roleSet.has(it.role));
+        const candidates = baseItems.filter((it) => !avoidRe.test(it.name || '') && !(it.role === 'link' && /^(https?:|mailto:|tel:|javascript:)/i.test(it.href || '')));
+        const pool = candidates.length ? candidates : baseItems;
+        let chosen = null, action = null;
+        const r = rnd();
+        if (r < 0.12 || !pool.length) {
+          const pick = rnd();
+          if (pick < 0.3) action = { cmd: 'press', args: [['Tab', 'Escape', 'ArrowDown', 'ArrowUp'][Math.floor(rnd() * 4)]] };
+          else if (pick < 0.55) action = { cmd: 'scroll', args: [String(Math.floor(rnd() * 600) - 250)] };
+          else if (pick < 0.70) action = { cmd: 'wait', args: [String(80 + Math.floor(rnd() * 200))] };
+          else if (pick < 0.85) action = { cmd: 'reload', args: [] };
+          else action = { cmd: 'back', args: [] };
+        } else if (r < 0.24) {
+          const fields = pool.filter((it) => it.role === 'textbox' || it.role === 'combobox' || it.role === 'slider');
+          const f = fields.length ? fields[Math.floor(rnd() * fields.length)] : pool[Math.floor(rnd() * pool.length)];
+          const txt = textPool[Math.floor(rnd() * textPool.length)];
+          if (f.role === 'textbox' && f.tag !== 'select') action = { cmd: 'fill', args: [f.ref, txt], ...(f.value && rnd() < 0.3 ? { flags: { append: true } } : {}) };
+          else action = { cmd: 'click', args: [f.ref] };
+          chosen = f;
+        } else {
+          let total = 0;
+          const weights = pool.map((it) => { const key = it.role + '|' + (it.name || ''); const tries = elementTries.get(key) || 0; const reward = elementRewards.get(key) || 0; const w = (1 + reward * 3) / (1 + tries * 0.35); total += w; return w; });
+          let t = rnd() * total, idx = 0;
+          for (; idx < pool.length; idx++) { t -= weights[idx]; if (t <= 0) break; }
+          if (idx >= pool.length) idx = pool.length - 1;
+          chosen = pool[idx];
+          action = { cmd: 'click', args: [chosen.ref], ...(rnd() < 0.15 ? { flags: { touch: true } } : {}) };
+        }
+        const actionStep = { cmd: action.cmd, args: action.args, ...(action.flags ? { flags: action.flags } : {}) };
+        const issueMark = state.issues.length;
+        let ok = true, errMsg = '';
+        try { await handleCommand(action.cmd, action.args, action.flags || {}); await settle(100); }
+        catch (e) { ok = false; errMsg = e.message; }
+        if (!ok) {
+          const p = await getPageState();
+          await addBug('action-error', 'error', step, action.cmd + ' failed: ' + errMsg, '', { url: p.url || sigBefore.url, actionStep });
+          actions.push(actionStep);
+          continue;
+        }
+        let sigAfter;
+        try { sigAfter = await callPage(pageSignature); }
+        catch (e) {
+          await addBug('disconnected', 'error', step, 'page evaluation failed after step: ' + e.message, '', { url: state.currentUrl || sigBefore.url, actionStep });
+          actions.push(actionStep);
+          try { await navigateAndWait(startUrl, 150); } catch {}
+          continue;
+        }
+        for (const iss of state.issues.slice(issueMark)) {
+          await addBug('runtime-' + (iss.kind || 'error'), iss.level === 'warn' ? 'warn' : 'error', step, (iss.kind || 'issue') + ': ' + iss.text, '', { url: iss.url || sigAfter.url, actionStep });
+        }
+        if (action.cmd === 'click' && chosen) {
+          const key = chosen.role + '|' + (chosen.name || '');
+          const changed = sigBefore.hash !== sigAfter.hash || sigBefore.url !== sigAfter.url;
+          if (!changed) {
+            await addBug('dead-control', 'warn', step, 'click had no observable effect on ' + chosen.role + ' ' + JSON.stringify(trunc(chosen.name || '', 60)), 'DOM/storage/URL signature unchanged', { url: sigAfter.url, actionStep, element: { role: chosen.role, name: chosen.name || '', id: chosen.id || '' } });
+            elementRewards.set(key, (elementRewards.get(key) || 0) - 0.05);
+          } else {
+            elementTries.set(key, (elementTries.get(key) || 0) + 1);
+          }
+        }
+        if (coverageOn) {
+          try {
+            const cr = await state.cdp.send('Profiler.takePreciseCoverage');
+            const gain = mergeCoverageUnion(coverageUnion, covUnionFromResult(cr.result || []));
+            if (gain > 0) {
+              coverageGain += gain; coveredTotal = bytesOfIntervals(Array.from(coverageUnion.values()).flatMap((x) => x.ranges));
+              if (chosen) { const key = chosen.role + '|' + (chosen.name || ''); elementRewards.set(key, (elementRewards.get(key) || 0) + Math.min(1, gain / 2048)); }
+            }
+          } catch {}
+        }
+        actions.push(actionStep);
+        const sameOrigin = sigAfter.url && sigAfter.url.startsWith(startOrigin);
+        if ((step % 15 === 0) || !sameOrigin || !flags['no-nav'] && (step % 25 === 0)) {
+          try { await navigateAndWait(startUrl, 100); } catch {}
+        }
+      }
+    } finally {
+      if (coverageOn) { try { await state.cdp.send('Profiler.stopPreciseCoverage'); } catch {} }
+      state.runningScenario = prevRunning;
+      state.recorder = prevRecorder;
+    }
+    try { await navigateAndWait(startUrl, 60); } catch {}
+    const errors = bugs.filter((b) => b.severity === 'error').length;
+    const warnings = bugs.length - errors;
+    const passed = errors === 0 && !(flags.strict && warnings > 0);
+    const report = {
+      kind: 'fuzz', name: 'bugtest-fuzz-' + seed, seed, steps: actions.length, stepsLimit,
+      passed, errors, warnings, bugs, actions,
+      coverage: coverageOn ? { bytesGained: coverageGain, totalCoveredBytes: coveredTotal } : undefined,
+      startedUrl: startUrl, finishedAt: new Date().toISOString(),
+    };
+    const lines = [`Bugtest fuzz — ${passed ? 'PASS' : 'FAIL'} (seed ${seed}, ${actions.length} steps, ${errors} errors, ${warnings} warnings${coverageOn ? ', coverage +' + coverageGain + 'B' : ''})`];
+    for (const b of bugs.slice(0, 40)) lines.push(`  ${b.severity === 'error' ? '✗' : '!'} #${b.id} [${b.kind}] step ${b.step}: ${b.message}` + (b.screenshot ? ' [' + b.screenshot + ']' : ''));
+    if (bugs.length > 40) lines.push(`  … ${bugs.length - 40} more in report`);
+    const saved = storeBugReport('bugtest-fuzz-' + seed, report, lines);
+    report.reportPath = saved.reportPath; report.markdownPath = saved.markdownPath;
+    lines.push('Report: ' + report.reportPath);
+    return { text: lines.join('\n'), data: report };
   }
 
   function shortUrl(u) {
@@ -3119,6 +3687,206 @@ async function runDaemon(configPath) {
       }
       return { text: lines.join('\n'), data: out };
     },
+    async bugtest(args, flags) {
+      const sub = String(args[0] || '');
+      if (sub === 'crawl') return runBugCrawl(flags);
+      if (sub === 'fuzz') return runBugFuzz(flags);
+      if (sub === 'props') {
+        if (!args[1]) throw new Error('bugtest props: pass property JSON file');
+        const file = path.resolve(REPO, args[1]);
+        let spec;
+        try { spec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error('cannot read props file ' + file + ': ' + e.message); }
+        return runBugProps(spec, flags, file);
+      }
+      if (sub === 'report') {
+        let file = args[1] ? path.resolve(REPO, args[1]) : '';
+        if (!file) {
+          let files = [];
+          try { files = fs.readdirSync(BUGS_DIR).filter((f) => f.endsWith('.json')).map((f) => ({ f, t: fs.statSync(path.join(BUGS_DIR, f)).mtimeMs })).sort((a, b) => b.t - a.t); } catch {}
+          if (!files.length) throw new Error('no bug reports in .aidebug/bugs (run bugtest crawl/fuzz/props or visual check first)');
+          file = path.join(BUGS_DIR, files[0].f);
+        }
+        let rep;
+        try { rep = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error('cannot read report ' + file + ': ' + e.message); }
+        const lines = ['Report: ' + file];
+        if (rep.kind) lines.push('kind: ' + rep.kind + (rep.name ? ' (' + rep.name + ')' : '') + (rep.passed !== undefined ? ' — ' + (rep.passed ? 'PASS' : 'FAIL') : ''));
+        if (rep.bugs) {
+          lines.push('bugs: ' + rep.bugs.length + ' (' + rep.bugs.filter((b) => b.severity === 'error').length + ' errors)');
+          for (const b of rep.bugs.slice(0, 60)) lines.push(`  #${b.id} [${b.severity}] [${b.kind}] ${b.message}` + (b.screenshot ? ' [' + b.screenshot + ']' : ''));
+        }
+        if (rep.cases) {
+          lines.push('cases: ' + rep.cases.length);
+          for (const c of rep.cases) lines.push((c.ok ? '✓ ' : '✗ ') + c.name + (c.ok ? '' : ' — ' + (c.failures[0] ? c.failures[0].cmd + ': ' + c.failures[0].error : '')));
+        }
+        if (rep.results) {
+          lines.push('results: ' + rep.results.length);
+          for (const r of rep.results) lines.push((r.ok ? '✓ ' : '✗ ') + r.key + (r.diffPercent !== undefined ? ' diff=' + r.diffPercent + '%' : '') + (r.error ? ' — ' + r.error : ''));
+        }
+        if (rep.violations) {
+          lines.push('violations: ' + rep.violations.length);
+          for (const v of rep.violations.slice(0, 40)) lines.push(`  [${v.impact}] ${v.id}: ${v.help} (${v.nodes})`);
+        }
+        return { text: lines.join('\n'), data: rep };
+      }
+      throw new Error('bugtest: use crawl | fuzz | props <file> | report [file]');
+    },
+    async props(args, flags) {
+      if (!args.length) throw new Error('props: pass property JSON file');
+      const file = path.resolve(REPO, args[0]);
+      let spec;
+      try { spec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error('cannot read props file ' + file + ': ' + e.message); }
+      return runBugProps(spec, flags, file);
+    },
+    async a11y(args, flags) {
+      await ensureConnected();
+      const axePath = flags.axe ? path.resolve(flags.axe) : path.join(path.dirname(__filename), 'vendor', 'axe.min.js');
+      let src;
+      try { src = fs.readFileSync(axePath, 'utf8'); } catch (e) { throw new Error('axe-core not found at ' + axePath + ' (put axe.min.js in tools/vendor or pass --axe path)'); }
+      const hasAxe = await evaluate('typeof window.axe !== "undefined"');
+      if (!hasAxe) {
+        try { await rawEvaluate(src + '\n;//# sourceURL=axe.min.js', { returnByValue: false }); }
+        catch (e) { throw new Error('axe-core injection failed: ' + e.message); }
+      }
+      const tags = flags.tags ? String(flags.tags).split(',').map((s) => s.trim()).filter(Boolean) : [];
+      const context = args[0] || flags.context || '';
+      const res = await callPage(pageAxeRun, { context: context || null, tags });
+      const violations = res.violations || [];
+      const counts = { critical: 0, serious: 0, moderate: 0, minor: 0 };
+      for (const v of violations) counts[v.impact || 'minor'] = (counts[v.impact || 'minor'] || 0) + 1;
+      const serious = counts.critical + counts.serious;
+      const passed = flags.strict ? violations.length === 0 : serious === 0;
+      ensureDir(AUDITS_DIR);
+      ensureDir(REPORTS_DIR);
+      const base = 'a11y-' + stamp();
+      const file = path.join(AUDITS_DIR, base + '.json');
+      const mdFile = path.join(REPORTS_DIR, base + '.md');
+      const report = {
+        kind: 'a11y', url: res.url, title: res.title, engine: res.testEngine,
+        counts: { violations: violations.length, ...counts, passes: res.passes, incomplete: res.incomplete },
+        violations, passed, reportPath: path.relative(REPO, file), markdownPath: path.relative(REPO, mdFile),
+      };
+      fs.writeFileSync(file, JSON.stringify(report, null, 2));
+      const lines = ['A11y (axe-core ' + ((res.testEngine && res.testEngine.version) || '') + '): ' + res.url,
+        `Violations: ${violations.length} (critical=${counts.critical}, serious=${counts.serious}, moderate=${counts.moderate}, minor=${counts.minor}), passes=${res.passes}, incomplete=${res.incomplete}`];
+      for (const v of violations) {
+        lines.push(`${String(v.impact).toUpperCase().padEnd(8)} ${v.id}: ${v.help} — ${v.nodes} node(s)` + (v.targets && v.targets[0] ? ' (' + v.targets[0].target + ')' : ''));
+      }
+      if (!violations.length) lines.push('No axe violations.');
+      lines.push('Report: ' + report.reportPath);
+      fs.writeFileSync(mdFile, '# ai-debug a11y\n\n```\n' + lines.join('\n') + '\n```\n');
+      return { text: lines.join('\n'), data: report };
+    },
+    async visual(args, flags) {
+      await ensureConnected();
+      const sub = String(args[0] || '');
+      if (!['baseline', 'check'].includes(sub)) throw new Error('visual: use "visual baseline --name NAME --url PATH ..." or "visual check --name NAME"');
+      const name = flags.name || (args[1] ? String(args[1]) : 'default');
+      const safeName = name.replace(/[^\w.-]+/g, '_');
+      const vdir = path.join(VISUAL_DIR, safeName);
+      const manifestPath = path.join(vdir, 'manifest.json');
+      let manifest;
+      if (sub === 'baseline') {
+        const urlArg = flags.url || args[2] || '/index.html';
+        const viewports = String(flags.viewports || '360x800,412x915,768x1024,1280x900').split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
+          const m = s.match(/^(\d+)x(\d+)$/);
+          if (!m) throw new Error('bad viewport ' + s + ' (expected WxH)');
+          return { w: Number(m[1]), h: Number(m[2]) };
+        });
+        const themes = String(flags.themes || '').split(',').map((s) => s.trim()).filter(Boolean);
+        if (!themes.length) themes.push('');
+        const steps = parseStepsFlag(flags.steps);
+        manifest = {
+          name, url: urlArg, viewports, themes, steps, full: !!flags.full,
+          threshold: Number(flags.threshold ?? 0.5), tolerance: Number(flags.tolerance) || 24,
+          baselineAt: new Date().toISOString(), files: {},
+        };
+      } else {
+        if (!fs.existsSync(manifestPath)) throw new Error('visual baseline not found for "' + name + '": ' + manifestPath + ' (run "visual baseline --name ' + name + ' --url ...")');
+        manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      }
+      ensureDir(vdir);
+      const startPage = await getPageState();
+      const startBase = startPage.url && startPage.url !== 'about:blank' ? startPage.url : (state.serverUrl || '');
+      const origScheme = state.scheme;
+      const origViewport = cfg.mode === 'browser' ? { w: cfg.width, h: cfg.height, scale: cfg.scale, mobile: cfg.mobile } : null;
+      const results = [];
+      const diffs = [];
+      const prevRunning = state.runningScenario;
+      state.runningScenario = true;
+      try {
+        for (const vp of manifest.viewports) {
+          try {
+            await state.cdp.send('Emulation.setDeviceMetricsOverride', {
+              width: vp.w, height: vp.h, deviceScaleFactor: origViewport ? origViewport.scale : 1,
+              mobile: origViewport ? !!origViewport.mobile : !!cfg.mobile,
+            });
+          } catch {}
+          for (const th of manifest.themes) {
+            try { await applyScheme(th || 'auto'); } catch {}
+            await sleep(80);
+            const key = vp.w + 'x' + vp.h + (th ? '-' + th : '');
+            try {
+              try { await evaluate('try{localStorage.clear();sessionStorage.clear();}catch(e){}'); } catch {}
+              const url = new URL(manifest.url, startBase || 'http://127.0.0.1/').href;
+              await navigateAndWait(url, 160);
+              for (const st of (manifest.steps || [])) await handleCommand(st.cmd, st.args, st.flags || {});
+              await settle(80);
+              const shot = await takeScreenshotData({ full: !!manifest.full });
+              const buf = Buffer.from(shot.base64, 'base64');
+              if (sub === 'baseline') {
+                const f = path.join(vdir, key + '.png');
+                fs.writeFileSync(f, buf);
+                manifest.files[key] = path.relative(REPO, f);
+                results.push({ key, ok: true, file: manifest.files[key], width: shot.width, height: shot.height });
+              } else {
+                const baseRel = manifest.files[key];
+                if (!baseRel) { results.push({ key, ok: false, error: 'no baseline file for ' + key }); diffs.push({ key, error: 'missing baseline' }); continue; }
+                const basePath = path.resolve(REPO, baseRel);
+                const baseBuf = fs.readFileSync(basePath);
+                const cmp = comparePng(buf, baseBuf, { tolerance: manifest.tolerance || 24 });
+                const limit = Number(flags.threshold ?? manifest.threshold ?? 0.5);
+                const diffPercent = cmp.ratio * 100;
+                const ok = cmp.sameSize && diffPercent <= limit;
+                let diffFile = '';
+                if (!ok && cmp.diffBuf) {
+                  ensureDir(SHOTS_DIR);
+                  diffFile = path.join(SHOTS_DIR, 'visual-diff-' + safeName + '-' + key + '-' + stamp() + '.png');
+                  fs.writeFileSync(diffFile, cmp.diffBuf);
+                  diffFile = path.relative(REPO, diffFile);
+                }
+                const res = { key, ok, diffPercent: Math.round(diffPercent * 1000) / 1000, limit, sameSize: cmp.sameSize, file: baseRel, diffFile: diffFile || undefined };
+                results.push(res);
+                if (!ok) diffs.push({ key, diffPercent: res.diffPercent, diffFile });
+              }
+            } catch (e) {
+              results.push({ key, ok: false, error: e.message });
+              diffs.push({ key, error: e.message });
+            }
+          }
+        }
+        if (sub === 'baseline') fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+      } finally {
+        state.runningScenario = prevRunning;
+        try { await applyScheme(origScheme || 'auto'); } catch {}
+        try {
+          if (origViewport) await state.cdp.send('Emulation.setDeviceMetricsOverride', { width: origViewport.w, height: origViewport.h, deviceScaleFactor: origViewport.scale, mobile: !!origViewport.mobile });
+          else await state.cdp.send('Emulation.clearDeviceMetricsOverride');
+        } catch {}
+      }
+      if (sub === 'baseline') {
+        const lines = ['Visual baseline: ' + name + ' (' + results.length + ' screenshots) -> ' + path.relative(REPO, vdir)];
+        for (const r of results) lines.push('  ' + r.key + ' ' + r.width + 'x' + r.height + ' ' + r.file);
+        return { text: lines.join('\n'), data: { kind: 'visual-baseline', name, baseline: true, results, manifestPath: path.relative(REPO, manifestPath) } };
+      }
+      const failed = diffs.length;
+      const report = { kind: 'visual', name, passed: failed === 0, total: results.length, failed, results, manifestPath: path.relative(REPO, manifestPath), finishedAt: new Date().toISOString() };
+      const lines = ['Visual check: ' + name + ' — ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (' + (results.length - failed) + '/' + results.length + ' match)'];
+      for (const r of results) lines.push('  ' + (r.ok ? '✓' : '✗') + ' ' + r.key + (r.error ? ' — ' + r.error : '') + (r.diffPercent !== undefined ? ' diff=' + r.diffPercent + '% (limit ' + r.limit + '%)' : '') + (r.diffFile ? ' diff: ' + r.diffFile : ''));
+      const saved = storeBugReport('visual-' + name, report, lines);
+      report.reportPath = saved.reportPath; report.markdownPath = saved.markdownPath;
+      lines.push('Report: ' + report.reportPath);
+      return { text: lines.join('\n'), data: report };
+    },
     async goto(args) {
       if (!args.length) throw new Error('goto/navigate: pass URL or path');
       let cur = state.currentUrl;
@@ -3702,6 +4470,296 @@ async function cmdDoctor(args, flags) {
   if (fails) process.exitCode = 1;
 }
 
+function tokenizeStepCli(s) {
+  const out = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let m;
+  while ((m = re.exec(s))) out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
+  return out;
+}
+
+function cmdExportPlaywright(args, flags) {
+  if (!args.length) fatal('export-playwright: pass scenario JSON file');
+  const file = path.resolve(process.cwd(), args[0]);
+  let doc;
+  try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fatal('cannot read scenario: ' + e.message); }
+  const scenario = Array.isArray(doc) ? { name: path.basename(file, '.json'), steps: doc } : doc;
+  const name = String(scenario.name || path.basename(file, '.json'));
+  const out = flags.out
+    ? path.resolve(process.cwd(), String(flags.out))
+    : path.resolve(process.cwd(), '.aidebug', 'playwright-' + name.replace(/[^\w.-]+/g, '_') + '.spec.mjs');
+  const normStep = (st) => {
+    if (typeof st === 'string') { const p = parseArgv(tokenizeStepCli(st)); return { cmd: p.args.shift(), args: p.args, flags: p.flags }; }
+    if (Array.isArray(st)) return { cmd: String(st[0]), args: st.slice(1).map(String), flags: {} };
+    return { cmd: String(st.cmd), args: (st.args || []).map((x) => typeof x === 'string' ? x : JSON.stringify(x)), flags: st.flags || {} };
+  };
+  const stepLines = [];
+  for (let i = 0; i < (scenario.steps || []).length; i++) {
+    const st = normStep(scenario.steps[i]);
+    const a = st.args || [], f = st.flags || {}, c = st.cmd;
+    const q = (v) => JSON.stringify(String(v));
+    let code = '';
+    if (c === 'goto' || c === 'navigate') code = `await page.goto(new URL(${q(a[0])}, BASE_URL).href);`;
+    else if (c === 'reload') code = 'await page.reload();';
+    else if (c === 'back') code = 'await page.goBack();';
+    else if (c === 'click') {
+      code = `await clickLocator(page, ${q(a[0])}).click();`;
+      if (f.touch) code = `await clickLocator(page, ${q(a[0])}).tap();`;
+      if (f.wait) code += ` await page.waitForTimeout(${Number(f.wait) || 0});`;
+    } else if (c === 'fill') code = `await fieldLocator(page, ${q(a[0])}).fill(${q(a[1])});`;
+    else if (c === 'press') code = `await page.keyboard.press(${q(a[0])});`;
+    else if (c === 'focus') code = `await clickLocator(page, ${q(a[0])}).focus();`;
+    else if (c === 'wait') code = `await page.waitForTimeout(${Number(a[0]) || 0});`;
+    else if (c === 'wait-idle') code = "await page.waitForLoadState('networkidle');";
+    else if (c === 'wait-for') code = `await clickLocator(page, ${q(a[0])}).waitFor({ state: 'visible', timeout: ${Number(f.timeout) || 5000} });`;
+    else if (c === 'scroll') {
+      if (a[0] === 'top') code = 'await page.evaluate(() => window.scrollTo(0, 0));';
+      else if (a[0] === 'bottom') code = 'await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));';
+      else if (a[0] === 'to' || a[0] === 'to=') code = `await clickLocator(page, ${q(a[1])}).scrollIntoViewIfNeeded();`;
+      else code = `await page.evaluate(() => window.scrollBy(${Number(a[0]) || 0}, ${Number(a[1]) || 0}));`;
+    } else if (c === 'scrollto') code = `await clickLocator(page, ${q(a[0])}).scrollIntoViewIfNeeded();`;
+    else if (c === 'eval') code = `await page.evaluate(${q(a.join(' '))});`;
+    else if (c === 'storage') {
+      const sub = a[0] || 'dump';
+      const store = f.session ? 'sessionStorage' : 'localStorage';
+      if (sub === 'clear') code = a[1] === 'all' ? 'await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} });' : `await page.evaluate(() => { try { ${store}.clear(); } catch (e) {} });`;
+      else if (sub === 'set') code = `await page.evaluate(([k, v]) => ${store}.setItem(k, v), [${q(a[1])}, ${q(a.slice(2).join(' '))}]);`;
+      else if (sub === 'remove') code = `await page.evaluate((k) => ${store}.removeItem(k), ${q(a[1])});`;
+      else throw new Error('export-playwright: storage ' + sub + ' is not supported; use clear/set/remove');
+    } else if (c === 'expect-visible') code = `await expect(clickLocator(page, ${q(a[0])})).toBeVisible();`;
+    else if (c === 'expect-hidden') code = `await expect(clickLocator(page, ${q(a[0])})).toBeHidden();`;
+    else if (c === 'expect-checked') code = `await expect(checkLocator(page, ${q(a[0])})).toBeChecked();`;
+    else if (c === 'expect-unchecked') code = `await expect(checkLocator(page, ${q(a[0])})).not.toBeChecked();`;
+    else if (c === 'expect-count') code = `await expect(page.locator(${q(a[0])})).toHaveCount(${Number(a[1] !== undefined ? a[1] : f.equals) || 0});`;
+    else if (c === 'expect-no-errors') code = 'expect(errors).toEqual([]);';
+    else if (c === 'expect-url') {
+      let exp = a.length >= 2 ? a[1] : (f.equals || f.contains || f.regex || a[0]);
+      if (f.exact || typeof f.equals === 'string') code = `expect(page.url()).toBe(${q(exp)});`;
+      else if (f.regex || typeof f.regex === 'string') code = `expect(page.url()).toMatch(new RegExp(${q(exp)}));`;
+      else code = `expect(page.url()).toContain(${q(exp)});`;
+    } else if (c === 'expect-text') {
+      let exp = a.length >= 2 ? a[1] : (f.equals || f.contains || f.regex || f.exact);
+      if (f.exact === true || typeof f.equals === 'string') code = `expect(await clickLocator(page, ${q(a[0])}).innerText()).toBe(${q(exp)});`;
+      else if (f.regex === true || typeof f.regex === 'string') code = `expect(await clickLocator(page, ${q(a[0])}).innerText()).toMatch(new RegExp(${q(exp)}));`;
+      else code = `expect(await clickLocator(page, ${q(a[0])}).innerText()).toContain(${q(exp)});`;
+    } else if (c === 'expect-value') {
+      let exp = a.length >= 2 ? a[1] : (f.equals || f.contains || f.regex || f.exact);
+      if (f.contains === true || typeof f.contains === 'string') code = `expect(await fieldLocator(page, ${q(a[0])}).inputValue()).toContain(${q(exp)});`;
+      else if (f.regex === true || typeof f.regex === 'string') code = `expect(await fieldLocator(page, ${q(a[0])}).inputValue()).toMatch(new RegExp(${q(exp)}));`;
+      else code = `await expect(fieldLocator(page, ${q(a[0])})).toHaveValue(${q(exp)});`;
+    } else if (c === 'screenshot') {
+      const pth = a[0] ? a[0] : '.aidebug/screens/pw-' + (i + 1) + '.png';
+      code = `await page.screenshot({ path: ${q(pth)}${f.full ? ', fullPage: true' : ''} });`;
+    } else {
+      throw new Error('export-playwright: unsupported step #' + (i + 1) + ': ' + c);
+    }
+    stepLines.push('  ' + code);
+  }
+  const js = `// Generated by ai-debug export-playwright from tools/ai-scenarios/${path.basename(file)}
+// Run: npx playwright test ${path.basename(out)}  (BASE_URL defaults to http://127.0.0.1:4173)
+import { test, expect } from '@playwright/test';
+
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
+
+function targetParts(target) {
+  const t = String(target || '');
+  if (/^e\\d+$/.test(t)) throw new Error('runtime ref cannot be used in Playwright: ' + t);
+  if (t.startsWith('css=')) return { sel: t.slice(4), text: '' };
+  if (t.startsWith('text=')) return { sel: '', text: t.slice(5) };
+  if (/^(#|\\.|\\[)/.test(t) || t.includes('>')) return { sel: t, text: '' };
+  return { sel: '', text: t };
+}
+function clickLocator(page, target) {
+  const p = targetParts(target);
+  return p.sel ? page.locator(p.sel).first() : page.getByText(p.text, { exact: false }).first();
+}
+function fieldLocator(page, target) {
+  const p = targetParts(target);
+  return p.sel ? page.locator(p.sel).first() : page.getByLabel(p.text, { exact: false }).or(page.getByPlaceholder(p.text, { exact: false })).first();
+}
+function checkLocator(page, target) {
+  const p = targetParts(target);
+  return p.sel ? page.locator(p.sel).first() : page.locator('label', { hasText: p.text }).first().locator('input').first();
+}
+
+test(${JSON.stringify(name)}, async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message || e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+${scenario.url ? '  await page.goto(new URL(' + JSON.stringify(String(scenario.url)) + ', BASE_URL).href);\n' : ''}${stepLines.join('\n')}
+});
+`;
+  ensureDir(path.dirname(out));
+  fs.writeFileSync(out, js);
+  if (flags.json) console.log(JSON.stringify({ path: out, steps: stepLines.length }, null, 2));
+  else console.log('Playwright spec: ' + out + ' (' + stepLines.length + ' steps)');
+}
+
+function cliJsonCall(cmd, args = [], flags = {}) {
+  const argv = [__filename, cmd, ...args.map(String)];
+  for (const [k, v] of Object.entries(flags)) {
+    if (v === undefined || v === false || v === null) continue;
+    argv.push('--' + k);
+    if (v !== true) argv.push(String(v));
+  }
+  argv.push('--json');
+  const r = spawnSync(process.execPath, argv, {
+    encoding: 'utf8', cwd: process.cwd(), windowsHide: true, timeout: 180000, maxBuffer: 20 * 1024 * 1024,
+  });
+  const stdout = (r.stdout || '').trim();
+  let json;
+  try { json = JSON.parse(stdout); } catch {}
+  return { status: r.status == null ? -1 : r.status, stdout, stderr: (r.stderr || '').trim(), json, error: r.error };
+}
+
+async function runMcpServer() {
+  const schema = (properties, required = []) => ({ type: 'object', properties: properties || {}, required });
+  const tools = [
+    { name: 'aidebug_status', description: 'Get ai-debug session status, current page URL/title/viewport and runtime issue counts.', inputSchema: schema({}) },
+    { name: 'aidebug_snapshot', description: 'Get compact UI map with refs (e1, e2...). Supports limit, offset, within ref, role filter, inView, full, maxText, filter.', inputSchema: schema({
+      limit: { type: 'number' }, offset: { type: 'number' }, within: { type: 'string' }, role: { type: 'string' },
+      full: { type: 'boolean' }, maxText: { type: 'number' }, filter: { type: 'string' }, inView: { type: 'boolean' },
+    }) },
+    { name: 'aidebug_find', description: 'Filter snapshot by visible text.', inputSchema: schema({ text: { type: 'string' } }, ['text']) },
+    { name: 'aidebug_click', description: 'Click an element by ref eN, css=selector, text=... or visible text. Optionally return a new snapshot.', inputSchema: schema({
+      target: { type: 'string' }, snap: { type: 'boolean' }, touch: { type: 'boolean' }, nth: { type: 'number' }, wait: { type: 'number' },
+    }, ['target']) },
+    { name: 'aidebug_fill', description: 'Fill an input/textarea by ref or selector.', inputSchema: schema({ target: { type: 'string' }, text: { type: 'string' }, append: { type: 'boolean' } }, ['target', 'text']) },
+    { name: 'aidebug_press', description: 'Press a key (Enter, Tab, Escape, ArrowDown, ... or one character).', inputSchema: schema({ key: { type: 'string' } }, ['key']) },
+    { name: 'aidebug_eval', description: 'Evaluate JavaScript in the page and return the result.', inputSchema: schema({ code: { type: 'string' } }, ['code']) },
+    { name: 'aidebug_navigate', description: 'Navigate to URL or path relative to current page.', inputSchema: schema({ url: { type: 'string' } }, ['url']) },
+    { name: 'aidebug_screenshot', description: 'Capture a screenshot, optionally full page, element by ref, or annotated with refs. Returns file path and image.', inputSchema: schema({
+      path: { type: 'string' }, full: { type: 'boolean' }, ref: { type: 'string' }, annotate: { type: 'boolean' },
+    }) },
+    { name: 'aidebug_audit', description: 'Run page audit: broken images/links, overflow, clipped text, tap targets, labels, contrast, keyboard focus, duplicate ids, runtime errors.', inputSchema: schema({
+      bothThemes: { type: 'boolean' }, noLinks: { type: 'boolean' },
+    }) },
+    { name: 'aidebug_perf', description: 'Collect performance snapshot: FCP/LCP/CLS, long tasks, main-thread/script/layout time, heap, DOM, resources.', inputSchema: schema({}) },
+    { name: 'aidebug_errors', description: 'List runtime console/exception/network errors.', inputSchema: schema({ limit: { type: 'number' }, clear: { type: 'boolean' }, sinceMark: { type: 'boolean' } }) },
+    { name: 'aidebug_storage', description: 'Inspect or modify localStorage/sessionStorage: dump, get, set, remove, clear.', inputSchema: schema({
+      action: { type: 'string' }, key: { type: 'string' }, value: { type: 'string' }, session: { type: 'boolean' },
+    }, ['action']) },
+    { name: 'aidebug_run', description: 'Run a JSON scenario file and return pass/fail report.', inputSchema: schema({
+      file: { type: 'string' }, keepGoing: { type: 'boolean' }, junit: { type: 'boolean' },
+    }, ['file']) },
+    { name: 'aidebug_bugtest', description: 'Run bugtest: crawl, fuzz (seeded), props (property JSON) or report latest.', inputSchema: schema({
+      mode: { type: 'string' }, file: { type: 'string' }, seed: { type: 'number' }, steps: { type: 'number' },
+      coverage: { type: 'boolean' }, maxPages: { type: 'number' }, strict: { type: 'boolean' },
+    }, ['mode']) },
+  ];
+
+  function callTool(name, a) {
+    a = a || {};
+    let r;
+    let args = [];
+    const flags = {};
+    if (name === 'aidebug_status') r = cliJsonCall('status');
+    else if (name === 'aidebug_snapshot') {
+      for (const k of ['limit', 'offset', 'within', 'role', 'maxText', 'filter']) if (a[k] !== undefined) flags[k === 'maxText' ? 'max-text' : k] = a[k];
+      for (const k of ['full', 'inView']) if (a[k]) flags[k === 'inView' ? 'in-view' : k] = true;
+      r = cliJsonCall('snapshot', [], flags);
+    } else if (name === 'aidebug_find') r = cliJsonCall('find', [a.text], {});
+    else if (name === 'aidebug_click') {
+      for (const k of ['snap', 'touch', 'nth', 'wait']) if (a[k] !== undefined) flags[k] = a[k];
+      r = cliJsonCall('click', [a.target], flags);
+    } else if (name === 'aidebug_fill') {
+      if (a.append) flags.append = true;
+      r = cliJsonCall('fill', [a.target, a.text], flags);
+    } else if (name === 'aidebug_press') r = cliJsonCall('press', [a.key], {});
+    else if (name === 'aidebug_eval') r = cliJsonCall('eval', [a.code], {});
+    else if (name === 'aidebug_navigate') r = cliJsonCall('goto', [a.url], {});
+    else if (name === 'aidebug_screenshot') {
+      const args2 = [];
+      if (a.path) args2.push(a.path);
+      for (const k of ['full', 'ref', 'annotate']) if (a[k] !== undefined) flags[k] = a[k];
+      r = cliJsonCall('screenshot', args2, flags);
+      if (r.json && r.json.path) {
+        try {
+          const b64 = fs.readFileSync(r.json.path).toString('base64');
+          return { content: [{ type: 'text', text: JSON.stringify(r.json, null, 2) }, { type: 'image', data: b64, mimeType: 'image/png' }], isError: false };
+        } catch {}
+      }
+    } else if (name === 'aidebug_audit') {
+      if (a.bothThemes) flags['both-themes'] = true;
+      if (a.noLinks) flags['no-links'] = true;
+      r = cliJsonCall('audit', [], flags);
+    } else if (name === 'aidebug_perf') r = cliJsonCall('perf', [], {});
+    else if (name === 'aidebug_errors') {
+      if (a.limit !== undefined) flags.limit = a.limit;
+      if (a.clear) flags.clear = true;
+      if (a.sinceMark) flags['since-mark'] = true;
+      r = cliJsonCall('errors', [], flags);
+    } else if (name === 'aidebug_storage') {
+      if (a.action === 'dump' || a.action === 'clear') {
+        args = [a.action, ...(a.action === 'clear' && a.value === 'all' ? ['all'] : [])];
+      } else {
+        args = [a.action, a.key, ...(a.value !== undefined ? [a.value] : [])];
+      }
+      if (a.session) flags.session = true;
+      r = cliJsonCall('storage', args, flags);
+    } else if (name === 'aidebug_run') {
+      if (a.keepGoing) flags['keep-going'] = true;
+      if (a.junit) flags.junit = true;
+      r = cliJsonCall('run', [a.file], flags);
+    } else if (name === 'aidebug_bugtest') {
+      const sub = String(a.mode || 'report');
+      args = ['bugtest', sub];
+      if (sub === 'props' || sub === 'report') { if (a.file) args.push(a.file); }
+      for (const k of ['seed', 'steps', 'strict', 'coverage']) if (a[k] !== undefined) flags[k] = a[k];
+      if (a.maxPages !== undefined) flags['max-pages'] = a.maxPages;
+      r = cliJsonCall(args[0], args.slice(1), flags);
+    } else {
+      throw new Error('unknown tool: ' + name);
+    }
+    if (!r) throw new Error('tool failed: ' + name);
+    let text = r.json !== undefined ? JSON.stringify(r.json, null, 2) : (r.stdout || r.stderr || ('exit ' + r.status));
+    if (r.status !== 0 && r.stderr) text += '\n' + r.stderr;
+    return { content: [{ type: 'text', text }], isError: r.status !== 0 };
+  }
+
+  let buffer = '';
+  process.stdin.setEncoding('utf8');
+  const send = (obj) => { try { process.stdout.write(JSON.stringify(obj) + '\n'); } catch {} };
+  const handle = async (msg) => {
+    if (!msg || typeof msg !== 'object') return;
+    const hasId = Object.prototype.hasOwnProperty.call(msg, 'id');
+    const reply = (result) => { if (hasId) send({ jsonrpc: '2.0', id: msg.id, result }); };
+    const fail = (code, message) => { if (hasId) send({ jsonrpc: '2.0', id: msg.id, error: { code, message } }); };
+    try {
+      if (msg.method === 'initialize') {
+        reply({
+          protocolVersion: (msg.params && msg.params.protocolVersion) || '2024-11-05',
+          capabilities: { tools: {} },
+          serverInfo: { name: 'ai-debug', version: '1.2.0' },
+        });
+      } else if (msg.method === 'notifications/initialized' || msg.method === 'notifications/cancelled') {
+        // notification: no response
+      } else if (msg.method === 'ping') reply({});
+      else if (msg.method === 'tools/list') reply({ tools });
+      else if (msg.method === 'tools/call') {
+        const p = msg.params || {};
+        const tool = tools.find((t) => t.name === p.name);
+        if (!tool) { fail(-32602, 'unknown tool: ' + p.name); return; }
+        try { reply(await callTool(p.name, p.arguments || {})); }
+        catch (e) { reply({ content: [{ type: 'text', text: String(e && e.message || e) }], isError: true }); }
+      } else fail(-32601, 'method not found: ' + msg.method);
+    } catch (e) { fail(-32603, String(e && e.message || e)); }
+  };
+  process.stdin.on('data', (chunk) => {
+    buffer += chunk;
+    let idx;
+    while ((idx = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, idx).trim();
+      buffer = buffer.slice(idx + 1);
+      if (!line) continue;
+      let msg;
+      try { msg = JSON.parse(line); } catch { send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }); continue; }
+      handle(msg);
+    }
+  });
+  await new Promise((resolve) => process.stdin.on('end', resolve));
+}
+
 function help() {
   console.log(`ai-debug - inspect/control/audit web apps and Android WebView via CDP
 
@@ -3769,6 +4827,25 @@ Automated checks:
                                 broken/lazy images, broken links, overflow, clipped text,
                                 tiny targets, unlabeled/not-focusable controls, contrast, duplicate ids, runtime errors
   explore [--max-pages 12] [--shots] [--links] [--json]   crawl same-origin links, audit each page
+  a11y [selector] [--tags wcag2a,wcag2aa] [--strict]      axe-core WCAG audit (vendored in tools/vendor)
+  visual baseline --name NAME --url PATH [--viewports 360x800,412x915] [--themes light,dark]
+                  [--steps "wait 800; click #themeToggle"] [--full]
+  visual check --name NAME [--threshold 0.5]             compare screenshots with saved baseline (PNG diff)
+
+Bug tester:
+  bugtest crawl [--max-pages 12] [--shots] [--links] [--strict]
+                                crawl pages, run audit + invariants (dead links, nested controls, storage JSON, alt/lang/title)
+  bugtest fuzz [--seed N] [--steps 50] [--coverage] [--strict] [--avoid REGEX]
+                                seeded monkey: clicks/typing/keys; catches runtime errors, dead controls,
+                                broken states; saves repro steps + annotated evidence + coverage gain
+  bugtest props <file.json> [--max-cases N] [--sample --seed N] [--keep-going]
+                                property-based cases (cases/dimensions + templated steps + invariants)
+  props <file.json>             alias for bugtest props
+  bugtest report [file]         show latest (or given) bug report from .aidebug/bugs
+
+Integration:
+  mcp                           stdio MCP server exposing ai-debug tools to AI clients
+  export-playwright <scenario.json> [--out file]   generate @playwright/test spec (optional cross-browser adapter)
 
 Performance / optimization:
   perf [--save baseline.json] [--compare baseline.json [--threshold 25]]
@@ -3802,7 +4879,7 @@ if (process.argv[2] === '__daemon') {
     process.exit(0);
   }
   if (argv[0] === '--version' || argv[0] === '-v') {
-    console.log('ai-debug 1.1.0');
+    console.log('ai-debug 1.2.0');
     process.exit(0);
   }
   const { args, flags } = parseArgv(argv);
@@ -3812,6 +4889,8 @@ if (process.argv[2] === '__daemon') {
     else if (cmd === 'stop') await stopSession();
     else if (cmd === 'android') await cmdAndroid(args, flags);
     else if (cmd === 'doctor') await cmdDoctor(args, flags);
+    else if (cmd === 'export-playwright') cmdExportPlaywright(args, flags);
+    else if (cmd === 'mcp') await runMcpServer();
     else await callDaemon(cmd, args, flags);
   } catch (e) {
     fatal(e && e.message ? e.message : String(e));

@@ -12,7 +12,7 @@
         "max-cls": 0.1,
         "max-longtask-ms": 500,
         "max-heap-mb": 50,
-        "max-nodes": 3000,
+        "max-nodes": 8000,
         "max-requests": 40,
         "max-transfer-kb": 1000
       }

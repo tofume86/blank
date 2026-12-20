@@ -516,6 +516,39 @@ workflow «Patch Android WebView debug»). Если WebView-отладка не�
 `text`, `fill`, `press`, `back`, `home`, `screenshot`, `logcat`, `status`.
 Для полного CDP-режима пересоберите APK через Actions → «Build Android APK».
 
+### Тестер багов, доступность и интеграции
+
+```sh
+node tools/ai-debug.mjs bugtest crawl --max-pages 12 --shots  # обход + audit + инварианты
+node tools/ai-debug.mjs bugtest fuzz --seed 42 --steps 50 --coverage
+                                                              # seed-фаззинг, отчёт с repro-шагами и скриншотами
+node tools/ai-debug.mjs bugtest props tools/ai-scenarios/blank-props.json
+                                                              # property-based: cases/dimensions + {{vars}} + инварианты
+node tools/ai-debug.mjs bugtest report                       # последний отчёт из .aidebug/bugs
+node tools/ai-debug.mjs a11y                                  # axe-core (WCAG), офлайн из tools/vendor/axe.min.js
+node tools/ai-debug.mjs a11y "#testRoot" --tags wcag2a,wcag2aa
+node tools/ai-debug.mjs visual baseline --name home --url /index.html --steps "wait 800" \
+  --viewports 360x800,412x915,768x1024,1280x900
+node tools/ai-debug.mjs visual check --name home --threshold 0.5
+                                                              # PNG-дифф с baseline, отчёт и diff-картинки
+node tools/ai-debug.mjs mcp                                   # stdio MCP-сервер для ИИ-клиентов
+node tools/ai-debug.mjs export-playwright tools/ai-scenarios/blank-test-flow.json --out flow.spec.mjs
+```
+
+- `bugtest fuzz` детерминирован по `--seed`, сохраняет шаги для повторного
+  запуска через `run`, пишет отчёты в `.aidebug/bugs/` и `.aidebug/reports/`.
+- `bugtest crawl` и `fuzz` возвращают код 1 при ошибках (и предупреждениях с
+  `--strict`); `bugtest props` — код 1 при упавшем кейсе.
+- `a11y` использует axe-core 4.10.2 (MPL-2.0, `tools/vendor/`), падает при
+  critical/serious нарушениях (или любых с `--strict`).
+- `visual` сбрасывает localStorage/sessionStorage перед каждым снимком, поэтому
+  эталоны воспроизводимы; `--steps` задаёт действия перед скриншотом.
+- `mcp` отдаёт инструменты `aidebug_status/snapshot/find/click/fill/press/eval/
+  navigate/screenshot/audit/perf/errors/storage/run/bugtest` по MCP (stdio).
+- `export-playwright` генерирует `@playwright/test` spec из сценария (без
+  рантайм-ref `eN`); Playwright ставится отдельно, только если нужен.
+- Обзор внешних AI-QA платформ и вариантов — `docs/ai-qa-options.md`.
+
 ### Проверка оптимизации
 
 Команды работают для любого сайта/WebView (CDP), а `device-perf` — для
