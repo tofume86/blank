@@ -34,7 +34,7 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for file in assets/js/*.js assets/data/*.js tools/ai-debug.mjs; do
+          for file in assets/js/*.js assets/data/*.js tools/ai-debug.mjs tools/ai-debug/*.mjs tools/ai-debug/tests/*.mjs; do
             node --check "$file"
           done
 

@@ -1,0 +1,8 @@
+# Known/accepted findings for ai-debug audit, a11y and bugtest.
+# One regex per line (/pattern/flags) or plain text; lines starting with # are ignored.
+# Default file is picked up automatically; pass --allowlist FILE to add another one.
+
+# Design backlog 1.1: compact tap targets are intentional for now (do not resize
+# until a separate design decision). Everything else, including resetBtn contrast,
+# stays visible as a finding.
+/tiny-tap-target.*(a\.brand|button#themeToggle|button\.chip|label\.opt|testbar__back|sheet__close|button\.srow|button\.bchip|openSheet|q__clear)/

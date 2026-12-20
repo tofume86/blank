@@ -1,11 +1,13 @@
 # Blank — недочёты и бэклог для дизайн-ИИ
 
-Дата: 2026-12-20. Источник: аудит через `tools/ai-debug.mjs`
+Дата: 2026-12-20. Источник: аудит через `tools/ai-debug/index.mjs`
 (`audit`, `a11y`, `visual`, `tab-order`, `perf`, `check_content` — вручную),
 плюс разбор продукта и кода. Это список **что улучшить**, не готовый промпт.
 
 > ⛔ **Статус:** пункт **1.1** и раздел **2** — **НЕ ДЕЛАТЬ ПОКА**
 > (зафиксированы на будущее, без отдельной команды не трогать).
+> Пункты про таймер и экспорт/импорт в разделе 3 — **обсудить позже**;
+> это не задача на сейчас и не повод возвращать их в бланк.
 
 ---
 
@@ -110,11 +112,13 @@
 
 - [ ] **Работа над ошибками**: история попыток, список ошибок по заданиям,
   статистика по темам/типам заданий за несколько попыток;
-- [ ] **Экспорт/импорт** черновиков и результатов (localStorage теряется при
-  очистке браузера/смене устройства);
+- [ ] **Экспорт/импорт (обсудить позже).** Кнопки «Сохранить/Загрузить копию»
+  убраны из бланка осознанно. Если возвращать — только вне бланка (настройки,
+  результат, страница предмета) и после отдельного решения; в бланк не добавлять;
 - [ ] **Закладки/заметки** к заданиям, поиск по заданиям/текстам;
-- [ ] **Режим пробного экзамена** с таймером и ограничением времени
-  (проверить, что уже есть в `test.js`, и развить до понятного сценария);
+- [ ] **Режим пробного экзамена (обсудить позже).** Таймер из бланка удалён
+  осознанно, в `test.js` его сейчас нет. Если возвращать — как отдельный
+  режим/опция после отдельного решения, а не в обычный бланк;
 - [ ] **Обновление PWA/APK**: показывать «доступна новая версия», не держать
   старый кэш бесконечно; в APK — понятный changelog/проверка обновлений;
 - [ ] **Прогресс по предметам**: сколько вариантов пройдено, лучший/средний
@@ -163,19 +167,19 @@
 ## 6. Как проверять после правок (инструменты уже есть)
 
 ```sh
-node tools/ai-debug.mjs start --app
-node tools/ai-debug.mjs run tools/ai-scenarios/blank-smoke.json
-node tools/ai-debug.mjs run tools/ai-scenarios/blank-test-flow.json
-node tools/ai-debug.mjs run tools/ai-scenarios/blank-themes.json
-node tools/ai-debug.mjs run tools/ai-scenarios/blank-404.json
-node tools/ai-debug.mjs bugtest props tools/ai-scenarios/blank-props.json
-node tools/ai-debug.mjs audit --both-themes
-node tools/ai-debug.mjs a11y
-node tools/ai-debug.mjs tab-order 20 --shots
-node tools/ai-debug.mjs visual baseline --name <экран> --url /... --viewports 360x800,412x915,768x1024,1280x900
-node tools/ai-debug.mjs visual check --name <экран>
-node tools/ai-debug.mjs perf
-node tools/ai-debug.mjs stop
+node tools/ai-debug/index.mjs start --app
+node tools/ai-debug/index.mjs run tools/ai-scenarios/blank-smoke.json
+node tools/ai-debug/index.mjs run tools/ai-scenarios/blank-test-flow.json
+node tools/ai-debug/index.mjs run tools/ai-scenarios/blank-themes.json
+node tools/ai-debug/index.mjs run tools/ai-scenarios/blank-404.json
+node tools/ai-debug/index.mjs bugtest props tools/ai-scenarios/blank-props.json
+node tools/ai-debug/index.mjs audit --both-themes
+node tools/ai-debug/index.mjs a11y
+node tools/ai-debug/index.mjs tab-order 20 --shots
+node tools/ai-debug/index.mjs visual baseline --name <экран> --url /... --viewports 360x800,412x915,768x1024,1280x900
+node tools/ai-debug/index.mjs visual check --name <экран>
+node tools/ai-debug/index.mjs perf
+node tools/ai-debug/index.mjs stop
 ```
 
 Для мобильного вида: `start --app` (412×915, `body.is-app`).
