@@ -548,6 +548,7 @@ node tools/ai-debug.mjs export-playwright tools/ai-scenarios/blank-test-flow.jso
 - `export-playwright` генерирует `@playwright/test` spec из сценария (без
   рантайм-ref `eN`); Playwright ставится отдельно, только если нужен.
 - Обзор внешних AI-QA платформ и вариантов — `docs/ai-qa-options.md`.
+- Список найденных недочётов и бэклог для дизайн-ИИ — `docs/design-review-backlog.md`.
 
 ### Диагностика, доступность, сеть и состояние
 
