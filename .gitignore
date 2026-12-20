@@ -5,6 +5,9 @@ src-tauri/gen/
 # Builds
 dist/
 
+# ai-debug session, screenshots and audit reports
+.aidebug/
+
 # Downloaded source PDFs
 ct/source-pdfs/
 media/

@@ -30,6 +30,8 @@
 | `media/` | Локальные картинки и формулы, скачанные по `content/media-map.json`. |
 | `assets/fonts/` | Локальные woff2 (только cyrillic + latin), `fonts.css` и тексты лицензий OFL. |
 | `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
+| `tools/ai-debug.mjs` | AI-отладка: CDP-управление веб-приложением и Android WebView (снимки UI, клики, ввод, скриншоты, ошибки, аудит, обход страниц). |
+| `tools/patch_android_webview_debug.py` | Патч `MainActivity.kt` для APK: включает WebView remote debugging по файлу-маркеру `webview_debug`. |
 | `tools/fetch_fonts.py` | Обновление `assets/fonts`: Unbounded, Golos Text, JetBrains Mono. |
 | `tools/build_subjects.py` | Проверка `content/subjects.json` и сборка `assets/data/subjects.js`. |
 | `tools/build_scoring.py` | Сборка `assets/data/scoring.js` из `ct/core/scoring.json`. |
@@ -433,6 +435,62 @@ adaptive-иконки Android, а также PNG и ICO для Windows. У adapt
 поэтому `android.yml` после инициализации запускает
 `python tools/patch_android_icons.py`: скрипт копирует `src-tauri/icons/android`
 в `gen/android/app/src/main/res` и добавляет `roundIcon` в манифест.
+
+## AI-отладка (ai-debug)
+
+`tools/ai-debug.mjs` — инструмент без npm-зависимостей (нужен Node 22+ и
+Chrome/Edge для локального запуска; для телефона — `adb`) для управления
+приложением и поиска багов. Работает через Chrome DevTools Protocol: строит
+компактную карту интерфейса со ссылками `e1`, `e2`, …, кликает по ним, вводит
+текст, делает скриншоты, собирает ошибки консоли/сети и прогоняет проверки.
+Служебные файлы (сессия, скриншоты, отчёты) лежат в `.aidebug/` (в git не
+попадает).
+
+Локально (репозиторий раздаётся встроенным сервером, Chrome запускается
+headless в мобильном размере 412×915; `--app` включает режим установленной
+PWA `body.is-app`, `--tauri` — режим APK `body.is-tauri`):
+
+```sh
+node tools/ai-debug.mjs start --app
+node tools/ai-debug.mjs snapshot                  # карта экрана: [e1] link "Русский" …
+node tools/ai-debug.mjs click e8 --snap           # клик по ссылке и новый снимок
+node tools/ai-debug.mjs find "Ответ на задание В1"
+node tools/ai-debug.mjs fill e1 "привет"          # ввод текста (--append — дописать)
+node tools/ai-debug.mjs press Enter
+node tools/ai-debug.mjs screenshot .aidebug/shot.png
+node tools/ai-debug.mjs audit                     # битые картинки, переполнение, обрезка текста, мелкие/немые кнопки, ошибки
+node tools/ai-debug.mjs explore --max-pages 12 --shots
+node tools/ai-debug.mjs errors --clear            # ошибки консоли/исключения/сеть
+node tools/ai-debug.mjs network --failed
+node tools/ai-debug.mjs stop
+```
+
+Другие команды: `tap x y`, `scroll`, `scrollto eN`, `wait ms`,
+`wait-for <ref|text>`, `goto URL`, `back`, `reload`, `eval <js>`, `logs`,
+`status`. Почти у всех есть `--json`. Ссылки `eN` действительны до следующего
+`snapshot`/`find` или перехода на другую страницу. Для десктопного вида:
+`start --desktop`, для видимого окна: `--headed`, для своего адреса:
+`--url http://…`.
+
+Android (реальный телефон, USB-отладка включена, установлен APK из свежей
+сборки workflow):
+
+```sh
+node tools/ai-debug.mjs android --serial 2A131FDH200HHT
+node tools/ai-debug.mjs snapshot
+node tools/ai-debug.mjs click e5 --snap
+node tools/ai-debug.mjs audit
+node tools/ai-debug.mjs stop                      # убивает adb forward
+```
+
+`android` создаёт маркер `/sdcard/Android/data/by.blank/files/webview_debug`,
+перезапускает приложение, находит сокет `webview_devtools_remote_<pid>`,
+делает `adb forward` и подключается к WebView по CDP. Вызов
+`WebView.setWebContentsDebuggingEnabled(true)` в `MainActivity` появляется
+только при наличии этого маркера (см. `tools/patch_android_webview_debug.py`
+и шаг workflow «Patch Android WebView debug»), поэтому обычный APK не открыт
+для отладки. Если `android` не находит WebView-цель — установленный APK собран
+до этого патча: пересоберите его через Actions → «Build Android APK».
 
 ## Что не включено
 
