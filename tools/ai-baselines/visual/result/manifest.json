@@ -1,0 +1,66 @@
+{
+  "name": "result",
+  "url": "/test.html?subject=russian&format=ct&year=2025&variant=1",
+  "viewports": [
+    {
+      "w": 360,
+      "h": 800
+    },
+    {
+      "w": 412,
+      "h": 915
+    },
+    {
+      "w": 768,
+      "h": 1024
+    },
+    {
+      "w": 1280,
+      "h": 900
+    }
+  ],
+  "themes": [
+    ""
+  ],
+  "steps": [
+    {
+      "cmd": "eval",
+      "args": [
+        "document.getElementById('submitBtnBottom').click()"
+      ],
+      "flags": {}
+    },
+    {
+      "cmd": "wait",
+      "args": [
+        "500"
+      ],
+      "flags": {}
+    },
+    {
+      "cmd": "eval",
+      "args": [
+        "document.getElementById('modalConfirm').click()"
+      ],
+      "flags": {}
+    },
+    {
+      "cmd": "wait",
+      "args": [
+        "1000"
+      ],
+      "flags": {}
+    }
+  ],
+  "mask": [],
+  "full": false,
+  "threshold": 0.5,
+  "tolerance": 24,
+  "baselineAt": "2026-12-20T15:21:28.793Z",
+  "files": {
+    "360x800": "tools\\ai-baselines\\visual\\result\\360x800.png",
+    "412x915": "tools\\ai-baselines\\visual\\result\\412x915.png",
+    "768x1024": "tools\\ai-baselines\\visual\\result\\768x1024.png",
+    "1280x900": "tools\\ai-baselines\\visual\\result\\1280x900.png"
+  }
+}

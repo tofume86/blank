@@ -32,6 +32,10 @@
 | `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
 | `tools/ai-debug/` | AI-отладка: CDP-управление веб-приложением и Android WebView (снимки UI, клики, ввод, сценарии, скриншоты, ошибки, аудит, обход страниц). |
 | `tools/patch_android_webview_debug.py` | Патч `MainActivity.kt` для APK: включает WebView remote debugging по файлу-маркеру `webview_debug`. |
+| `tools/patch_android_deeplinks.py` | Патч Android-проекта для deep links `by.blank://` (intent-filter + мост в `MainActivity.kt`). |
+| `tools/patch_android_build.py` | Патч сгенерированного `BuildTask.kt` для локальной сборки без `package.json`. |
+| `tools/build_apk_local.py` | Повторяемая локальная сборка APK: сайт, init, патчи, подпись, сборка и копирование APK. |
+| `assets/js/deeplink.js` | Обработка входящих `by.blank://...` в APK. |
 | `tools/fetch_fonts.py` | Обновление `assets/fonts`: Unbounded, Golos Text, JetBrains Mono. |
 | `tools/build_subjects.py` | Проверка `content/subjects.json` и сборка `assets/data/subjects.js`. |
 | `tools/build_scoring.py` | Сборка `assets/data/scoring.js` из `ct/core/scoring.json`. |
@@ -352,36 +356,56 @@ cd src-tauri && cargo tauri build
 
 ### Android
 
-Нужны JDK 17, Android SDK (platform 36, build-tools 36) и NDK 27.0.12077973:
+Нужны JDK 21, Android SDK (platform 37, build-tools 37), NDK 27+ (проверено на
+28.2.13676358), глобальный Tauri CLI (`npm install -g @tauri-apps/cli@^2`),
+Rust с целью `aarch64-linux-android`:
 
 ```sh
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 export ANDROID_HOME=$HOME/Android/Sdk
-export NDK_HOME=$HOME/Android/Sdk/ndk/27.0.12077973
-
-cd src-tauri
-cargo tauri android init --ci
-cargo tauri android build --apk --target aarch64
+export NDK_HOME=$HOME/Android/Sdk/ndk/28.2.13676358
+python3 tools/fetch_media.py
+python3 tools/build_apk_local.py
 ```
 
-В сгенерированном `src-tauri/gen/android/app/build.gradle.kts` стоят
-`compileSdk = 36` и `targetSdk = 36`: шаблон просит 37, но такой платформы ещё
-нет в `sdkmanager`.
+`tools/build_apk_local.py` — повторяемая локальная сборка: собирает `dist/site`,
+при необходимости делает `tauri android init`, применяет патчи
+(`patch_android_icons.py`, `patch_android_insets.py`,
+`patch_android_webview_debug.py`, `patch_android_deeplinks.py`,
+`patch_android_build.py`), настраивает подпись и кладёт готовый APK в
+`dist/android/blank-<версия>.apk` (arm64, подписан).
 
-Сборка выдаёт неподписанный
-`gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk`.
-Подпись debug-ключом (годится для личной установки, не для Google Play):
+**Подпись.** Локальный keystore создаётся один раз в
+`src-tauri/gen/android/upload-keystore.jks` (`gen/` в `.gitignore`) и
+переиспользуется при следующих сборках — `adb install -r` обновляет приложение
+поверх без удаления. Не удаляйте `gen/android`, если хотите сохранить подпись
+(или сделайте резервную копию keystore). CI-релиз подписывается отдельным
+ключом из секретов `ANDROID_KEY_*`: перед установкой релизного APK поверх
+локального приложение нужно один раз удалить (данные очистятся).
+
+**Windows.** Если имя пользователя кириллицей, Gradle ломает путь к cargo
+(`u0412...`), а `rustup` может жаловаться на отсутствующий manifest. Помогают
+ASCII-пути для тулчейнов и реестра:
+`RUSTUP_HOME=D:\Temp\opencode\rustup`, `CARGO_HOME=D:\Temp\opencode\cargo`
+(реестр можно один раз скопировать из `%USERPROFILE%\.cargo\registry`), свежий
+тулчейн: `rustup toolchain install stable --profile minimal --target
+aarch64-linux-android`. Скрипт `patch_android_build.py` также заменяет
+сгенерированный вызов `npm run -- tauri ...` на `tauri` (в проекте нет
+`package.json`).
+
+**Deep links.** `by.blank://` открывает приложение (intent-filter `VIEW` в
+`AndroidManifest.xml`, мост `BlankDeepLinks` в `MainActivity.kt` и
+`assets/js/deeplink.js`):
 
 ```sh
-BT=$ANDROID_HOME/build-tools/36.0.0
-$BT/zipalign -f 4 app-universal-release-unsigned.apk /tmp/blank.apk
-$BT/apksigner sign --ks ~/.android/debug.keystore \
-  --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out dist/android/blank-0.1.2-arm64.apk /tmp/blank.apk
+adb shell am start -a android.intent.action.VIEW \
+  -d "by.blank://test?subject=russian&format=ct&year=2025&variant=1" by.blank
+adb shell am start -a android.intent.action.VIEW -d "by.blank://subject?subject=math" by.blank
 ```
 
-Готовый APK: `dist/android/blank-0.1.2-arm64.apk` (~25 МБ, только arm64).
-Установка: `adb install -r dist/android/blank-0.1.2-arm64.apk` или открыть файл
+Поддерживаются `home`, `catalog`, `subject?subject=...`, `test?subject=...&format=ct&year=...&variant=...`.
+
+Установка: `adb install -r dist/android/blank-<версия>.apk` или открыть файл
 на телефоне. Внешние ссылки на Android тоже открываются системным браузером.
 
 ### APK из CI

@@ -76,8 +76,8 @@
         <div class="fieldset">
           <div class="fieldset__label"><b>01</b><span>Формат экзамена</span><i></i></div>
           <div class="seg" id="formatBtns" role="group" aria-label="Формат экзамена">
-            <button type="button" data-format="ct" aria-pressed="true">ЦТ</button>
-            <button type="button" data-format="ce" aria-pressed="false">ЦЭ</button>
+            <button type="button" data-format="ct" aria-pressed="true" disabled>ЦТ</button>
+            <button type="button" data-format="ce" aria-pressed="false" disabled>ЦЭ</button>
           </div>
         </div>
 
@@ -93,7 +93,7 @@
         </div>
 
         <div class="picker__start">
-          <a class="btn btn--solid btn--block" id="startBtn" href="test.html">Открыть бланк <span class="ar" aria-hidden="true">→</span></a>
+          <a class="btn btn--solid btn--block is-loading" id="startBtn" href="#" aria-disabled="true" aria-busy="true">Загрузка…</a>
           <p class="picker__hint" id="startHint">Черновик ответов сохраняется в браузере автоматически</p>
           <p class="picker__offline">Доступно офлайн после первого открытия</p>
         </div>
@@ -132,6 +132,8 @@
       <span class="note__ico">!</span>
       <p><strong>Как заполнять.</strong> В части А отметьте все номера верных ответов — их может быть несколько. В части В впишите краткий ответ в поле. Черновик сохраняется автоматически, поэтому бланк можно закрыть и вернуться позже. Схема начисления и таблица перевода зависят от года экзамена.</p>
     </div>
+
+    <section class="history" id="history" hidden aria-labelledby="historyTitle"></section>
   </div>
 </main>
 
@@ -191,14 +193,124 @@
   }
   if (subject.status !== 'ready') {
     showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
-      'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
+      'Предмет уже есть в каталоге, но варианты и ответы появятся позже.');
     return;
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function formatDate(ts) {
+    var d = new Date(ts);
+    if (!isFinite(d.getTime())) return '';
+    return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
+
+  function renderHistory() {
+    var box = document.getElementById('history');
+    if (!box) return;
+    var list = B.historyFor(subject.id);
+    if (!list.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    var prog = B.progressFor(subject.id);
+    var stats = B.historyStats ? B.historyStats(subject.id) : null;
+
+    function partCell(label, part) {
+      var value = part && part.total
+        ? part.correct + ' / ' + part.total
+        : '—';
+      return '<div class="history__stat"><span class="mono">Часть ' + label + '</span>' +
+        '<div><b>' + esc(value) + '</b>' + (part && part.total ? '<em>верно</em>' : '') + '</div></div>';
+    }
+
+    var statsHtml = '';
+    if (stats) {
+      var topHtml = stats.topErrors.length
+        ? stats.topErrors.map(function (err) {
+            return '<span class="history__chip" title="Ваш: ' + esc(err.given || '—') +
+              ' · Ответ: ' + esc(err.key || '—') + '">' + esc(err.label) +
+              (err.count > 1 ? ' ×' + esc(err.count) : '') + '</span>';
+          }).join('')
+        : '<span class="history__errors--ok">Ошибок нет</span>';
+      var avg = B.formatNumber ? B.formatNumber(stats.avgTest) : String(stats.avgTest);
+      statsHtml =
+        '<div class="history__stats">' +
+          '<div class="history__stat"><span class="mono">Средний балл</span>' +
+            '<div><b>' + esc(avg || '0') + '</b><em>/100</em></div></div>' +
+          partCell('А', stats.parts.A) +
+          partCell('В', stats.parts.B) +
+          '<div class="history__stat history__stat--wide"><span class="mono">Чаще всего ошибки</span>' +
+            '<div class="history__top">' + topHtml + '</div></div>' +
+        '</div>';
+    }
+
+    var rows = list.slice(0, 5).map(function (item) {
+      var fmt = B.getFormat(item.format);
+      var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
+        '&format=' + encodeURIComponent(item.format) +
+        '&year=' + encodeURIComponent(item.year) +
+        '&variant=' + encodeURIComponent(item.variant);
+      var errors = Array.isArray(item.errors) ? item.errors : [];
+      var shownErrors = errors.slice(0, 8);
+      var errHtml = errors.length
+        ? '<div class="history__errors"><span class="mono">Повторить:</span>' +
+            shownErrors.map(function (e) {
+              return '<span class="history__chip" title="Ваш: ' + esc(e.given || '—') +
+                ' · Ответ: ' + esc(e.key || '—') + '">' + esc(e.label) + '</span>';
+            }).join('') +
+            (errors.length > shownErrors.length
+              ? '<span class="history__chip history__more">+' + (errors.length - shownErrors.length) + '</span>'
+              : '') +
+          '</div>'
+        : '<div class="history__errors history__errors--ok">Ошибок нет</div>';
+      return '<article class="history__row">' +
+        '<div class="history__main">' +
+          '<div class="history__meta mono">' + esc(formatDate(item.date)) + ' · ' +
+            esc(fmt ? fmt.label : String(item.format).toUpperCase()) + ' ' +
+            esc(item.year) + ' · Вариант ' + esc(item.variant) + '</div>' +
+          '<div class="history__title">' + esc(item.correct || 0) + ' / ' +
+            esc(item.total || 0) + ' верно' +
+            (item.unanswered ? ' · ' + esc(item.unanswered) + ' без ответа' : '') + '</div>' +
+          errHtml +
+        '</div>' +
+        '<div class="history__side">' +
+          '<div class="history__score"><b>' + (item.approximate ? '≈ ' : '') +
+            esc(item.test) + '</b><em>/100</em></div>' +
+          '<a class="link-underline history__again" href="' + href + '">Повторить</a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    box.innerHTML =
+      '<div class="history__head">' +
+        '<div>' +
+          '<div class="sec-num mono"><span>Прогресс</span><i></i><span>Попыток: ' +
+            esc(prog.attempts) + ' · Вариантов: ' + esc(prog.variants) + '</span></div>' +
+          '<h2 id="historyTitle">Последние попытки</h2>' +
+        '</div>' +
+        '<div class="history__best"><span class="mono">Лучший балл</span><b>' +
+          (prog.best.approximate ? '≈ ' : '') + esc(prog.best.test) + '</b><em>/100</em></div>' +
+      '</div>' +
+      statsHtml +
+      '<div class="history__list">' + rows + '</div>';
+    box.hidden = false;
   }
 
   function start() {
     if (!B.hasContent(subject.id)) {
       showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
-        'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
+        'Предмет уже есть в каталоге, но варианты и ответы появятся позже.');
       return;
     }
 
@@ -273,7 +385,7 @@
       btn.textContent = year;
       btn.title = prof
         ? (prof.approximate ? 'Балл ориентировочный: ±5–10' : prof.label)
-        : 'Ключи без перевода балла';
+        : 'Ответы без перевода балла';
       btn.setAttribute('aria-pressed', String(year === state.year));
       btn.addEventListener('click', function () {
         state.year = year;
@@ -305,8 +417,8 @@
       toggle.className = 'chip chip--toggle';
       toggle.setAttribute('aria-expanded', String(archiveOpen));
       toggle.title = archiveOpen
-        ? 'Скрыть годы, где есть только ключи'
-        : 'Показать годы, где есть только ключи';
+        ? 'Скрыть годы, где есть только ответы'
+        : 'Показать годы, где есть только ответы';
       toggle.textContent = archiveOpen
         ? 'Скрыть архив'
         : 'Архив · ' + archive[archive.length - 1] + '–' + archive[0];
@@ -374,6 +486,9 @@
         '&variant=' + encodeURIComponent(state.variant);
 
       els.start.href = href;
+      els.start.classList.remove('is-loading');
+      els.start.removeAttribute('aria-disabled');
+      els.start.removeAttribute('aria-busy');
       els.start.innerHTML =
         (filled ? 'Продолжить бланк' : 'Открыть бланк') +
         ' · ' + format.label + ' ' + state.year +
@@ -417,6 +532,7 @@
     }
 
     Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
+      b.disabled = false;
       b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
     });
 
@@ -440,6 +556,7 @@
     renderYears();
     renderVariants();
     update();
+    renderHistory();
   }
 
   B.loadSubject(subject.id, function (error) {
@@ -458,6 +575,7 @@
 })();
 </script>
 <script src="assets/js/boot.js"></script>
+<script src="assets/js/deeplink.js"></script>
 <script src="assets/js/pwa.js"></script>
 </body>
 </html>

@@ -43,6 +43,9 @@
         selectedCount++;
       }
     }
+    /* Пустой выбор — это «без ответа», даже если у задания допускается
+       частичный балл за одну ошибку/пропуск. */
+    if (selectedCount === 0) return 0;
     var hits = 0;
     var errors = 0;
     for (var key in selectedSet) {
@@ -80,7 +83,7 @@
   }
 
   function getProfile(scoring, subject, year) {
-    var bySubject = scoring && scoring[subject];
+    var bySubject = scoring && (scoring.profiles || scoring)[subject];
     return (bySubject && bySubject[year]) || null;
   }
 

@@ -88,9 +88,9 @@
 
   <div class="wrap test-layout" id="testLayout">
     <div class="test-main">
-      <div id="questions"></div>
+      <div id="questions"><div class="loading-state" id="questionsLoading">Загрузка заданий…</div></div>
       <div class="aside-actions" style="margin-top:26px">
-        <button class="btn btn--solid btn--block" id="submitBtnBottom" type="button">Завершить бланк <span class="ar" aria-hidden="true">→</span></button>
+        <button class="btn btn--solid btn--block" id="submitBtnBottom" type="button" disabled>Завершить бланк <span class="ar" aria-hidden="true">→</span></button>
       </div>
     </div>
 
@@ -119,8 +119,8 @@
       </div>
 
       <div class="aside-actions">
-        <button class="btn btn--solid btn--block" id="submitBtn" type="button">Завершить бланк</button>
-        <button class="btn btn--block btn--danger" id="resetBtn" type="button">Очистить бланк</button>
+        <button class="btn btn--solid btn--block" id="submitBtn" type="button" disabled>Завершить бланк</button>
+        <button class="btn btn--block btn--danger" id="resetBtn" type="button" disabled>Очистить бланк</button>
       </div>
     </aside>
   </div>
@@ -128,10 +128,10 @@
   <section class="result-view" id="resultView" hidden></section>
 </main>
 
-<div class="test-mobilebar" id="mobileBar">
+<aside class="test-mobilebar" id="mobileBar" aria-label="Быстрый доступ к бланку">
   <div class="test-mobilebar__info"><b id="mobileProgress">0 / 0</b><span>заполнено</span></div>
-  <button class="btn" id="openSheet" type="button">Открыть бланк</button>
-</div>
+  <button class="btn" id="openSheet" type="button" aria-expanded="false" aria-controls="sheetAside">Открыть бланк</button>
+</aside>
 
 <div class="scrim" id="scrim"></div>
 
@@ -191,11 +191,14 @@
     if (bar) bar.style.display = 'none';
     var root = document.getElementById('testRoot');
     if (root) {
-      root.innerHTML = '<div class="wrap"><div class="empty-state">' +
+      root.innerHTML = '<div class="empty-state-screen"><div class="empty-state">' +
         '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">' + code + '</div>' +
         '<h1>' + title + '</h1>' +
         '<p>' + text + '</p>' +
-        '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+        '<div class="empty-state__actions">' +
+          '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+          '<a class="link-underline" href="index.html">На главную</a>' +
+        '</div>' +
         '</div></div>';
     }
   }
@@ -208,7 +211,7 @@
   }
   if (subject.status !== 'ready') {
     showEmpty('Предмет · в подготовке', 'Варианты ещё не добавлены',
-      'Предмет уже есть в каталоге, но варианты и ключи появятся позже.');
+      'Предмет уже есть в каталоге, но варианты и ответы появятся позже.');
     return;
   }
 
@@ -232,6 +235,7 @@
 })();
 </script>
 <script src="assets/js/boot.js"></script>
+<script src="assets/js/deeplink.js"></script>
 <script src="assets/js/pwa.js"></script>
 </body>
 </html>

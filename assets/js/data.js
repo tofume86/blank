@@ -64,10 +64,10 @@
 
   var DEFAULT_VARIANTS = [1, 2, 3, 4];
   var KEY_STATUS_LABEL = {
-    ready: 'Ключи проверены',
-    draft: 'Черновые ключи',
-    incomplete: 'Ключи неполные',
-    missing: 'Нет ключей'
+    ready: 'Ответы проверены',
+    draft: 'Черновые ответы',
+    incomplete: 'Ответы неполные',
+    missing: 'Нет ответов'
   };
 
   function getSubject(id) {
@@ -554,6 +554,125 @@
     });
   }
 
+  /* История попыток: последние результаты по предметам. Хранится отдельно
+     от черновиков и нужна для прогресса и работы над ошибками. */
+  var HISTORY_KEY = PREFIX + 'history';
+  var HISTORY_LIMIT = 60;
+
+  function normalizeAttempt(item) {
+    if (!item || typeof item !== 'object') return null;
+    if (typeof item.subject !== 'string' || !item.subject) return null;
+    if (item.format !== 'ct' && item.format !== 'ce') return null;
+    if (typeof item.year !== 'number' || !isFinite(item.year)) return null;
+    if (typeof item.variant !== 'number' || !isFinite(item.variant)) return null;
+    if (typeof item.test !== 'number' || !isFinite(item.test)) return null;
+    return item;
+  }
+
+  function readHistory() {
+    var list = readJSON(HISTORY_KEY, []);
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = normalizeAttempt(list[i]);
+      if (item) out.push(item);
+    }
+    return out;
+  }
+
+  function recordAttempt(attempt) {
+    var entry = normalizeAttempt(attempt);
+    if (!entry) return null;
+    var copy = {};
+    for (var key in entry) {
+      if (Object.prototype.hasOwnProperty.call(entry, key)) copy[key] = entry[key];
+    }
+    copy.date = Number(copy.date) || Date.now();
+    var list = readHistory();
+    list.unshift(copy);
+    if (list.length > HISTORY_LIMIT) list = list.slice(0, HISTORY_LIMIT);
+    writeJSON(HISTORY_KEY, list);
+    return copy;
+  }
+
+  function historyFor(subjectId) {
+    return readHistory().filter(function (item) { return item.subject === subjectId; });
+  }
+
+  function progressFor(subjectId) {
+    var list = historyFor(subjectId);
+    if (!list.length) return null;
+    var best = list[0];
+    var seen = {};
+    list.forEach(function (item) {
+      if (item.test > best.test) best = item;
+      seen[item.format + ':' + item.year + ':' + item.variant] = true;
+    });
+    return {
+      attempts: list.length,
+      variants: Object.keys(seen).length,
+      best: best,
+      last: list[0]
+    };
+  }
+
+  /* Статистика за несколько попыток: средний балл, части А/В и задания,
+     в которых ошибки встречаются чаще всего. */
+  function historyStats(subjectId) {
+    var list = historyFor(subjectId);
+    if (!list.length) return null;
+    var out = {
+      attempts: list.length,
+      bestTest: null,
+      avgTest: 0,
+      lastTest: list[0].test,
+      parts: {
+        A: { total: 0, correct: 0, partial: 0, wrong: 0, unanswered: 0 },
+        B: { total: 0, correct: 0, partial: 0, wrong: 0, unanswered: 0 }
+      },
+      topErrors: []
+    };
+    var sum = 0;
+    var scored = 0;
+    var counts = {};
+    var fields = ['total', 'correct', 'partial', 'wrong', 'unanswered'];
+
+    list.forEach(function (item) {
+      if (typeof item.test === 'number' && isFinite(item.test)) {
+        sum += item.test;
+        scored++;
+        if (out.bestTest === null || item.test > out.bestTest) out.bestTest = item.test;
+      }
+      ['A', 'B'].forEach(function (part) {
+        var src = item.parts && item.parts[part];
+        if (!src || typeof src !== 'object') return;
+        fields.forEach(function (field) {
+          if (typeof src[field] === 'number' && isFinite(src[field])) {
+            out.parts[part][field] += src[field];
+          }
+        });
+      });
+      (Array.isArray(item.errors) ? item.errors : []).forEach(function (err) {
+        if (!err || typeof err.label !== 'string' || !err.label) return;
+        var rec = counts[err.label] || {
+          label: err.label, count: 0, given: '', key: ''
+        };
+        rec.count++;
+        rec.given = err.given || '';
+        rec.key = err.key || '';
+        counts[err.label] = rec;
+      });
+    });
+
+    out.avgTest = scored ? Math.round(sum / scored * 10) / 10 : 0;
+    out.topErrors = Object.keys(counts).map(function (label) {
+      return counts[label];
+    }).sort(function (a, b) {
+      return b.count - a.count || a.label.localeCompare(b.label, 'ru');
+    }).slice(0, 10);
+    return out;
+  }
+
   /* Одноразовая уборка: раньше таймер хранился по варианту. Ключи больше
      не нужны — удаляем, чтобы не занимали место. */
   function cleanupTimerKeys() {
@@ -713,6 +832,12 @@
     clearAnswers: clearAnswers,
     readLast: readLast,
     writeLast: writeLast,
+    readHistory: readHistory,
+    recordAttempt: recordAttempt,
+    historyFor: historyFor,
+    progressFor: progressFor,
+    historyStats: historyStats,
+    historyKey: function () { return HISTORY_KEY; },
     cleanupTimerKeys: cleanupTimerKeys,
     answersKey: answersKey,
     calculateScore: calculateScore

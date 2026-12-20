@@ -42,11 +42,14 @@ window.BLANK_TEST_START = function () {
   if (!valid) {
     if (mobileBar) mobileBar.style.display = 'none';
     root.innerHTML =
-      '<div class="wrap"><div class="empty-state">' +
+      '<div class="empty-state-screen"><div class="empty-state">' +
       '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">Ошибка 404 · Вариант не найден</div>' +
       '<h1>Не удалось открыть бланк</h1>' +
       '<p>Проверьте предмет, формат, год и номер варианта — возможно, ссылка устарела.</p>' +
-      '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+      '<div class="empty-state__actions">' +
+        '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
+        '<a class="link-underline" href="index.html">На главную</a>' +
+      '</div>' +
       '</div></div>';
     return;
   }
@@ -135,14 +138,41 @@ window.BLANK_TEST_START = function () {
   /* Кнопка режима чтения — только в APK (в браузере её нет в разметке). */
   var focusToggle = document.getElementById('focusToggle');
 
+  /* Фон системной полосы навигации под нижней чёрной плашкой бланка.
+     В APK нативный слой красит полосу под панель навигации в цвет плашки,
+     чтобы она не оставалась бумажной. */
+  function syncBottomScrim() {
+    try {
+      if (!window.BlankSystemBars || typeof window.BlankSystemBars.bottomScrim !== 'function') return;
+      var bar = document.querySelector('.test-mobilebar');
+      var visible = !!bar && !document.body.classList.contains('is-result') &&
+        window.getComputedStyle(bar).display !== 'none';
+      if (!visible) {
+        window.BlankSystemBars.bottomScrim(false, '');
+        return;
+      }
+      var rgb = String(window.getComputedStyle(bar).backgroundColor).match(/\d+/g);
+      var color = '#12120E';
+      if (rgb && rgb.length >= 3) {
+        color = '#' + [0, 1, 2].map(function (i) {
+          var part = Number(rgb[i]).toString(16);
+          return part.length < 2 ? '0' + part : part;
+        }).join('');
+      }
+      window.BlankSystemBars.bottomScrim(true, color);
+    } catch (error) { /* моста нет — не страшно */ }
+  }
+
   /* В APK режим чтения прячет и системные панели Android: через мост
      BlankSystemBars. Свайп от края возвращает их на время. */
   function applySystemBars(focused) {
     try {
-      if (!window.BlankSystemBars) return;
-      if (focused) window.BlankSystemBars.hide();
-      else window.BlankSystemBars.show();
+      if (window.BlankSystemBars) {
+        if (focused) window.BlankSystemBars.hide();
+        else window.BlankSystemBars.show();
+      }
     } catch (error) { /* моста нет — не страшно */ }
+    syncBottomScrim();
   }
   applySystemBars(document.body.classList.contains('is-focus'));
 
@@ -153,6 +183,7 @@ window.BLANK_TEST_START = function () {
       applySystemBars(focused);
     });
   }
+  window.addEventListener('resize', syncBottomScrim);
 
   function isFilled(q) {
     if (q.part === 'A') return (answers.a[q.id] || []).length > 0;
@@ -526,7 +557,7 @@ window.BLANK_TEST_START = function () {
 
   /* ---------- навигация по бланку ---------- */
   function jumpTo(id) {
-    closeSheet();
+    closeSheet(false);
     var el = document.getElementById('q-' + id);
     if (!el) return;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -540,26 +571,61 @@ window.BLANK_TEST_START = function () {
   });
 
   /* ---------- мобильный бланк ---------- */
-  function openSheet() {
+  var sheetReturnFocus = null;
+
+  function focusableIn(root) {
+    var list = root.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    return Array.prototype.filter.call(list, function (el) {
+      return el.getClientRects().length > 0;
+    });
+  }
+
+  function focusQuietly(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try { el.focus({ preventScroll: true }); } catch (error) { el.focus(); }
+  }
+
+  function openSheet(opener) {
+    sheetReturnFocus = opener || (document.activeElement && document.activeElement !== document.body
+      ? document.activeElement : document.getElementById('openSheet'));
     sheetAside.classList.add('is-open');
     scrim.classList.add('is-on');
     document.body.style.overflow = 'hidden';
+    var sheetOpener = document.getElementById('openSheet');
+    if (sheetOpener) sheetOpener.setAttribute('aria-expanded', 'true');
+    var closeBtn = document.getElementById('closeSheet');
+    if (closeBtn) focusQuietly(closeBtn);
   }
-  function closeSheet() {
+  function closeSheet(restoreFocus) {
+    var wasOpen = sheetAside.classList.contains('is-open');
     sheetAside.classList.remove('is-open');
     scrim.classList.remove('is-on');
+    var sheetOpener = document.getElementById('openSheet');
+    if (sheetOpener) sheetOpener.setAttribute('aria-expanded', 'false');
     if (!modal.classList.contains('is-open')) document.body.style.overflow = '';
+    if (wasOpen && restoreFocus !== false) {
+      var target = sheetReturnFocus && document.contains(sheetReturnFocus) && sheetReturnFocus.getClientRects().length
+        ? sheetReturnFocus : document.getElementById('openSheet');
+      if (target && target.getClientRects().length) focusQuietly(target);
+    }
+    sheetReturnFocus = null;
   }
 
-  document.getElementById('openSheet').addEventListener('click', openSheet);
-  document.getElementById('closeSheet').addEventListener('click', closeSheet);
-  scrim.addEventListener('click', closeSheet);
+  document.getElementById('openSheet').addEventListener('click', function () { openSheet(this); });
+  document.getElementById('closeSheet').addEventListener('click', function () { closeSheet(); });
+  scrim.addEventListener('click', function () { closeSheet(); });
 
   /* ---------- модальное окно ---------- */
   var modalAction = null;
+  var modalReturnFocus = null;
 
   function openModal(opts) {
-    closeSheet();
+    closeSheet(false);
+    modalReturnFocus = opts.returnFocus || (document.activeElement && document.activeElement !== document.body
+      ? document.activeElement : null);
     modalTitle.textContent = opts.title;
     modalText.textContent = opts.text;
     modalConfirm.textContent = opts.confirm || 'Завершить';
@@ -567,38 +633,58 @@ window.BLANK_TEST_START = function () {
     modalAction = opts.onConfirm || null;
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+    focusQuietly(modalCancel);
   }
 
-  function closeModal() {
+  function closeModal(restoreFocus) {
+    var wasOpen = modal.classList.contains('is-open');
     modal.classList.remove('is-open');
     document.body.style.overflow = '';
     modalAction = null;
+    if (wasOpen && restoreFocus !== false && modalReturnFocus &&
+        document.contains(modalReturnFocus) && modalReturnFocus.getClientRects().length) {
+      focusQuietly(modalReturnFocus);
+    }
+    modalReturnFocus = null;
   }
 
   modalConfirm.addEventListener('click', function () {
     var action = modalAction;
-    closeModal();
+    closeModal(false);
     if (action) action();
   });
-  modalCancel.addEventListener('click', closeModal);
-  document.getElementById('modalX').addEventListener('click', closeModal);
+  modalCancel.addEventListener('click', function () { closeModal(); });
+  document.getElementById('modalX').addEventListener('click', function () { closeModal(); });
   modal.addEventListener('click', function (e) {
     if (e.target === modal) closeModal();
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (modal.classList.contains('is-open')) closeModal();
-      else if (sheetAside.classList.contains('is-open')) closeSheet();
+      if (modal.classList.contains('is-open')) { closeModal(); return; }
+      if (sheetAside.classList.contains('is-open')) { closeSheet(); return; }
     }
+    if (e.key !== 'Tab') return;
+    var root = modal.classList.contains('is-open') ? modal
+      : (sheetAside.classList.contains('is-open') ? sheetAside : null);
+    if (!root) return;
+    var items = focusableIn(root);
+    if (!items.length) { e.preventDefault(); return; }
+    var first = items[0];
+    var last = items[items.length - 1];
+    var active = document.activeElement;
+    if (!root.contains(active)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   });
 
   /* ---------- завершение ---------- */
-  function openSubmit() {
+  function openSubmit(opener) {
     var c = counts();
     var unfilled = total - (c.aFilled + c.bFilled);
     openModal({
       title: 'Завершить бланк?',
+      returnFocus: opener || null,
       text: unfilled
         ? 'Осталось заполнить: ' + unfilled + '. Незаполненные задания будут считаться пропущенными.'
         : 'Все поля заполнены. Бланк можно завершить и посмотреть итог.',
@@ -608,8 +694,8 @@ window.BLANK_TEST_START = function () {
     });
   }
 
-  document.getElementById('submitBtn').addEventListener('click', openSubmit);
-  document.getElementById('submitBtnBottom').addEventListener('click', openSubmit);
+  document.getElementById('submitBtn').addEventListener('click', function () { openSubmit(this); });
+  document.getElementById('submitBtnBottom').addEventListener('click', function () { openSubmit(this); });
 
   /* ---------- вывод результата ---------- */
   function esc(value) {
@@ -625,7 +711,7 @@ window.BLANK_TEST_START = function () {
 
     var rows = score.rows.map(function (row) {
       var flag = row.uncertain
-        ? '<i class="res-tr__flag" title="Ключ требует проверки">?</i>'
+        ? '<i class="res-tr__flag" title="Ответ требует проверки">?</i>'
         : '';
       var given = row.given ? esc(row.given) : '—';
       var points = score.approximate
@@ -639,18 +725,87 @@ window.BLANK_TEST_START = function () {
       '</div>';
     }).join('');
 
-    return '<div class="res-breakdown">' +
-      '<div class="sec-num mono"><span>Разбор</span><i></i><span>' +
-        'верно ' + score.correct + ' · частично ' + score.partial +
-        ' · ошибки ' + score.wrong + ' · без ответа ' + score.unknown +
-      '</span></div>' +
+    return '<details class="res-details">' +
+      '<summary><span>Разбор всех заданий</span><span class="res-details__meta">' + score.rows.length + ' шт.</span></summary>' +
       '<div class="res-table">' +
         '<div class="res-tr res-tr--head">' +
-          '<span>№</span><span>Ваш ответ</span><span>Ключ</span><span>Балл</span>' +
+          '<span>№</span><span>Ваш ответ</span><span>Ответ</span><span>Балл</span>' +
         '</div>' +
         rows +
       '</div>' +
-    '</div>';
+    '</details>';
+  }
+
+  /* Балл → что неверно → сколько потеряно → что повторить. */
+  function focusSection(score) {
+    if (!score.available || !score.rows || !score.rows.length) return '';
+    var rows = score.rows || [];
+    var bad = rows.filter(function (r) {
+      return !!r.given && (r.status === 'wrong' || r.status === 'partial');
+    });
+    var missed = rows.filter(function (r) { return !r.given && !!r.correct; });
+    var noKey = rows.filter(function (r) { return !r.correct; });
+    var uncertain = rows.filter(function (r) { return r.uncertain; });
+    var lost = Math.max(0, (Number(score.maxPrimary) || 0) - (Number(score.primary) || 0));
+    var lostText = lost > 0
+      ? 'Потеряно ' + B.formatNumber(lost) + ' из ' + score.maxPrimaryLabel + ' первичных'
+      : 'Первичных потерь нет';
+
+    function mistakes(list) {
+      if (!list.length) return '<p class="res-focus__empty">Ошибок нет — все ответы верные.</p>';
+      var shown = list.slice(0, 6);
+      var html = '<div class="res-mistakes">' + shown.map(function (row) {
+        var lostRow = Math.max(0, (Number(row.max) || 0) - (Number(row.points) || 0));
+        return '<div class="res-mistake">' +
+          '<span class="res-mistake__no">' + esc(row.label) + '</span>' +
+          '<span class="res-mistake__given">Ваш: ' + (row.given ? esc(row.given) : '—') + '</span>' +
+          '<span class="res-mistake__key">Ответ: ' + (row.correct ? esc(row.correct) : '—') + '</span>' +
+          '<span class="res-mistake__pts">' + (lostRow > 0 ? '−' + B.formatNumber(lostRow) : '0') + '</span>' +
+        '</div>';
+      }).join('') + '</div>';
+      if (list.length > shown.length) {
+        html += '<p class="res-focus__hint">Ещё ' + (list.length - shown.length) + ' — в полном разборе ниже.</p>';
+      }
+      return html;
+    }
+
+    function missedList(list) {
+      if (!list.length) return '<p class="res-focus__empty">Все задания с ответом.</p>';
+      var shown = list.slice(0, 12);
+      var chips = shown.map(function (row) {
+        return '<span class="res-chip">' + esc(row.label) + '</span>';
+      }).join('');
+      var more = list.length > shown.length
+        ? '<span class="res-chip res-chip--more">+' + (list.length - shown.length) + '</span>'
+        : '';
+      return '<div class="res-chips">' + chips + more + '</div>' +
+        '<p class="res-focus__hint">Их тоже стоит пройти заново — они входят в потерю баллов.</p>';
+    }
+
+    return '<section class="res-focus" aria-labelledby="resFocusTitle">' +
+      '<div class="res-focus__head">' +
+        '<h3 id="resFocusTitle">Что повторить</h3>' +
+        '<span class="res-focus__loss">' + lostText + '</span>' +
+      '</div>' +
+      '<div class="res-focus__grid">' +
+        '<div class="res-focus__card">' +
+          '<div class="res-focus__title mono"><span>Ошибки и частичные</span><b>' + bad.length + '</b></div>' +
+          mistakes(bad) +
+        '</div>' +
+        '<div class="res-focus__card">' +
+          '<div class="res-focus__title mono"><span>Без ответа</span><b>' + missed.length + '</b></div>' +
+          missedList(missed) +
+        '</div>' +
+      '</div>' +
+      (uncertain.length
+        ? '<p class="res-focus__hint">Неточные ответы: ' + uncertain.length +
+          ' — ответы по таким заданиям могут быть неточными.</p>'
+        : '') +
+      (noKey.length
+        ? '<p class="res-focus__hint">Нет ответа в источнике: ' + noKey.length +
+          ' — такие задания не входят в расчёт балла.</p>'
+        : '') +
+    '</section>';
   }
 
   function sources(score) {
@@ -670,19 +825,19 @@ window.BLANK_TEST_START = function () {
     if (!score.available) {
       var text;
       if (score.reason === 'incomplete') {
-        text = '<strong>Ключи восстановлены не полностью.</strong> Не хватает ответов на ' +
+        text = '<strong>Ответы восстановлены не полностью.</strong> Не хватает ответов на ' +
           score.missing + ' ' + B.plural(score.missing, 'задание', 'задания', 'заданий') +
           '. По правилам проекта балл не масштабируется по известной части — ' +
           'поэтому расчёт недоступен. Ответы сохранены.';
       } else if (score.reason === 'keys') {
-        text = '<strong>Ключи ответов не подключены.</strong> Для этого варианта ещё нет проверенных ' +
+        text = '<strong>Ответы не подключены.</strong> Для этого варианта ещё нет проверенных ' +
           'официальных ответов, поэтому балл не считается. Ответы сохранены — бланк можно открыть снова.';
       } else if (score.reason === 'format') {
         text = '<strong>Такого экзамена в этом году не было.</strong> Проверьте формат: ЦЭ проводится с 2023 года.';
       } else if (score.reason === 'error') {
         text = '<strong>Не удалось рассчитать балл.</strong> Обновите страницу и попробуйте снова. Ответы сохранены.';
       } else if (score.reason === 'profile') {
-        text = '<strong>Перевод баллов для этого года не заведён.</strong> Ключи ответов есть — ' +
+        text = '<strong>Перевод баллов для этого года не заведён.</strong> Ответы есть — ' +
           'можно сверить ответы по разбору, но тестовый балл не считается.';
       } else {
         text = '<strong>Нет профиля расчёта.</strong> Для выбранного года не найдена схема начисления и таблица перевода.';
@@ -694,15 +849,7 @@ window.BLANK_TEST_START = function () {
       return '<div class="note note--plain"><span class="note__ico">≈</span><p><strong>Ориентировочный балл.</strong> ' +
         'Для ЦТ до 2019 года официальной таблицы перевода нет: используется усреднённая модель по весам заданий. ' +
         'Погрешность — ±5–10 баллов.' +
-        (score.status === 'draft' ? ' Ключи ответов черновые и ещё не сверены полностью.' : '') +
         '</p></div>';
-    }
-
-    if (score.status === 'draft') {
-      return '<div class="note note--plain"><span class="note__ico">!</span><p><strong>Черновые ключи.</strong> ' +
-        'Ответы восстановлены из сканов и ещё не сверены полностью' +
-        (score.uncertain ? ' (под вопросом ' + score.uncertain + ')' : '') +
-        '. Балл может быть неточным.</p></div>';
     }
 
     return '<div class="note note--plain"><span class="note__ico">i</span><p><strong>Балл рассчитан по официальной схеме ' +
@@ -744,7 +891,7 @@ window.BLANK_TEST_START = function () {
       : 'Бланк заполнен';
 
     var stamp = ok
-      ? (score.approximate ? 'Ориентировочно' : (score.status === 'ready' ? 'Проверено' : 'Черновые ключи'))
+      ? (score.approximate ? 'Ориентировочно' : (score.status === 'ready' ? 'Проверено' : ''))
       : 'Бланк сдан';
 
     var primaryCaption = ok
@@ -758,12 +905,63 @@ window.BLANK_TEST_START = function () {
       ? 'перевод по таблице ' + params.year + ' года'
       : 'перевод баллов не заведён';
 
+    var resultRows = ok ? (score.rows || []) : [];
+    var wrongAnswered = resultRows.filter(function (r) {
+      return !!r.given && r.status === 'wrong';
+    }).length;
+    var unanswered = resultRows.filter(function (r) {
+      return !r.given && !!r.correct;
+    }).length;
+
+    /* Сводка по частям А/В для статистики за несколько попыток. */
+    var partStats = {};
+    ['A', 'B'].forEach(function (part) {
+      var partRows = resultRows.filter(function (r) {
+        return r.part === part && !!r.correct;
+      });
+      partStats[part] = {
+        total: partRows.length,
+        correct: partRows.filter(function (r) { return r.status === 'correct'; }).length,
+        partial: partRows.filter(function (r) { return r.status === 'partial'; }).length,
+        wrong: partRows.filter(function (r) {
+          return !!r.given && r.status === 'wrong';
+        }).length,
+        unanswered: partRows.filter(function (r) {
+          return !r.given && !!r.correct;
+        }).length
+      };
+    });
+
+    if (ok && B.recordAttempt) {
+      B.recordAttempt({
+        subject: subject.id,
+        format: params.format,
+        year: params.year,
+        variant: params.variant,
+        test: score.test,
+        primary: score.primary,
+        maxPrimary: score.maxPrimary,
+        correct: score.correct,
+        partial: score.partial,
+        wrong: wrongAnswered,
+        unanswered: unanswered,
+        total: total,
+        approximate: !!score.approximate,
+        parts: partStats,
+        errors: resultRows.filter(function (r) {
+          return !!r.correct && (r.status === 'wrong' || r.status === 'partial');
+        }).map(function (r) {
+          return { label: r.label, given: r.given, key: r.correct };
+        })
+      });
+    }
+
     var stats = ok
       ? '<div class="result__stats result__stats--4">' +
           '<div class="result__stat"><span class="lbl">Верно</span><span class="val">' + score.correct + ' / ' + total + '</span></div>' +
           '<div class="result__stat"><span class="lbl">Частично</span><span class="val">' + score.partial + '</span></div>' +
-          '<div class="result__stat"><span class="lbl">Ошибки</span><span class="val">' + score.wrong + '</span></div>' +
-          '<div class="result__stat"><span class="lbl">Без ответа</span><span class="val">' + score.unknown + '</span></div>' +
+          '<div class="result__stat"><span class="lbl">Ошибки</span><span class="val">' + wrongAnswered + '</span></div>' +
+          '<div class="result__stat"><span class="lbl">Без ответа</span><span class="val">' + unanswered + '</span></div>' +
         '</div>'
       : '<div class="result__stats">' +
           '<div class="result__stat"><span class="lbl">Заполнено</span><span class="val">' + filled + ' / ' + total + '</span></div>' +
@@ -780,23 +978,24 @@ window.BLANK_TEST_START = function () {
               '<h2 class="display">' + heading + '</h2>' +
               '<p>' + subject.name + ' · ' + B.taskCount(total) + '. Ответы сохранены в браузере.</p>' +
             '</div>' +
-            '<div class="result__stamp">' + stamp + '</div>' +
+            (stamp ? '<div class="result__stamp">' + stamp + '</div>' : '') +
           '</div>' +
           '<div class="result__scores">' +
-            '<div class="result__score">' +
-              '<div class="result__label">Первичный балл</div>' +
-              '<div class="result__value">' + primaryHtml + '</div>' +
-              '<small>' + primaryCaption + '</small>' +
-            '</div>' +
-            '<div class="result__score">' +
+            '<div class="result__score result__score--main">' +
               '<div class="result__label">Тестовый балл</div>' +
               '<div class="result__value">' + testHtml + '</div>' +
               '<small>' + testCaption + '</small>' +
+            '</div>' +
+            '<div class="result__score result__score--secondary">' +
+              '<div class="result__label">Первичный балл</div>' +
+              '<div class="result__value">' + primaryHtml + '</div>' +
+              '<small>' + primaryCaption + '</small>' +
             '</div>' +
           '</div>' +
           stats +
           '<div class="result__body">' +
             resultNote(score) +
+            focusSection(score) +
             (ok ? breakdown(score) : '') +
             (ok ? sources(score) : '') +
             '<div class="result__actions">' +
@@ -815,6 +1014,7 @@ window.BLANK_TEST_START = function () {
     document.body.classList.add('is-result');
     testLayout.hidden = true;
     resultView.hidden = false;
+    syncBottomScrim();
     window.scrollTo(0, 0);
 
     var back = document.getElementById('backToTest');
@@ -825,6 +1025,7 @@ window.BLANK_TEST_START = function () {
         resultView.hidden = true;
         submitted = false;
         window.BLANK_TEST_ACTIVE = true;
+        syncBottomScrim();
         window.scrollTo(0, 0);
       });
     }
@@ -834,6 +1035,7 @@ window.BLANK_TEST_START = function () {
   document.getElementById('resetBtn').addEventListener('click', function () {
     openModal({
       title: 'Очистить бланк?',
+      returnFocus: this,
       text: 'Все отметки и введённые ответы будут удалены. Это действие нельзя отменить.',
       confirm: 'Очистить',
       cancel: 'Оставить',
@@ -873,8 +1075,30 @@ window.BLANK_TEST_START = function () {
     }, 2200);
   }
 
+  /* В режиме чтения в APK шапка бланка скрыта визуально, но её h1 должен
+     оставаться доступным для скринридеров: прячем через .sr-only. */
+  function syncFocusHead() {
+    var head = document.querySelector('.test-head');
+    if (!head) return;
+    var hidden = document.body.classList.contains('is-tauri') &&
+      document.body.classList.contains('is-focus');
+    head.classList.toggle('sr-only', hidden);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(syncFocusHead).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  }
+  syncFocusHead();
+
   /* ---------- запуск ---------- */
   renderQuestions();
   renderSheet();
   updateProgress();
+  ['submitBtn', 'submitBtnBottom', 'resetBtn'].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.disabled = false;
+  });
+  syncFocusHead();
 };

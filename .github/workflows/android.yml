@@ -86,6 +86,12 @@ jobs:
       - name: Patch Android WebView debug
         run: python tools/patch_android_webview_debug.py
 
+      - name: Patch Android deep links
+        run: python tools/patch_android_deeplinks.py
+
+      - name: Patch Android Gradle build task
+        run: python tools/patch_android_build.py
+
       - name: Configure APK signing
         env:
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}

@@ -1,0 +1,230 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..', '..');
+const require = createRequire(import.meta.url);
+const Engine = require(path.join(root, 'assets', 'js', 'engine.js'));
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    get length() { return map.size; },
+    key(i) { return Array.from(map.keys())[i] ?? null; },
+    getItem(k) { return map.has(k) ? map.get(k) : null; },
+    setItem(k, v) { map.set(String(k), String(v)); },
+    removeItem(k) { map.delete(String(k)); },
+    clear() { map.clear(); },
+  };
+}
+
+function loadData(overrides = {}) {
+  const storage = memoryStorage();
+  const window = {
+    localStorage: storage,
+    location: { search: '' },
+    CTEngine: Engine,
+    BLANK_SCORING: {
+      meta: { years: [2025] },
+      profiles: {
+        russian: {
+          2025: {
+            label: 'тест 2025',
+            exam: 'ЦЭ и ЦТ',
+            structure: { partA: 1, partB: 1, options: 5 },
+            maxPrimary: 10,
+            partA: { max: 2, partial: false },
+            partB: { exact: [1], partial: [] },
+            table: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+          },
+        },
+      },
+      ...(overrides.scoring || {}),
+    },
+    BLANK_KEYS: overrides.keys || {
+      russian: {
+        ct: {
+          2025: {
+            1: {
+              status: 'ready',
+              tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: 'слово', u: false },
+              ],
+            },
+            2: {
+              status: 'incomplete',
+              missing: 2,
+              uncertain: 0,
+              tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: '', u: true },
+              ],
+            },
+          },
+        },
+      },
+    },
+    BLANK_SUBJECTS: overrides.subjects || {
+      subjects: [
+        { id: 'russian', code: 'РУС', index: '01', name: 'Русский язык', short: 'Русский', status: 'ready', parts: { a: 1, b: 1 }, options: 5 },
+      ],
+    },
+  };
+  const ctx = { window, console, URLSearchParams };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', 'js', 'data.js'), 'utf8'), ctx, { filename: 'data.js' });
+  return { B: window.BLANK, window, storage };
+}
+
+test('data: ответы сохраняются, читаются и очищаются', () => {
+  const { B } = loadData();
+  const params = { subject: 'russian', format: 'ct', year: 2025, variant: 1 };
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readAnswers(params))), { a: {}, b: {} });
+  B.writeAnswers(params, { a: { a1: [1] }, b: { b1: 'ответ' } });
+  const restored = B.readAnswers(params);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored)), { a: { a1: [1] }, b: { b1: 'ответ' } });
+  B.clearAnswers(params);
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readAnswers(params))), { a: {}, b: {} });
+});
+
+test('data: битые данные в localStorage не ломают чтение', () => {
+  const { B, storage } = loadData();
+  storage.setItem('blank:v1:answers:russian:ct:2025:1', '{not json');
+  const params = { subject: 'russian', format: 'ct', year: 2025, variant: 1 };
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readAnswers(params))), { a: {}, b: {} });
+  storage.setItem('blank:v1:answers:russian:ct:2025:1', JSON.stringify({ a: 'bad', b: null }));
+  const fixed = B.readAnswers(params);
+  assert.deepEqual(JSON.parse(JSON.stringify(fixed)), { a: {}, b: {} });
+});
+
+test('data: last и history, прогресс по предмету', () => {
+  const { B } = loadData();
+  assert.equal(B.readLast('russian'), null);
+  B.writeLast('russian', { format: 'ct', year: 2025, variant: 2 });
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readLast('russian'))), { format: 'ct', year: 2025, variant: 2 });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readHistory())), []);
+  assert.equal(B.recordAttempt({ subject: 'russian', format: 'ct', year: 2025, variant: 1, test: 'bad' }), null);
+  B.recordAttempt({ subject: 'russian', format: 'ct', year: 2025, variant: 1, test: 40, primary: 4 });
+  B.recordAttempt({ subject: 'russian', format: 'ct', year: 2025, variant: 2, test: 70, primary: 7 });
+  B.recordAttempt({ subject: 'russian', format: 'ct', year: 2025, variant: 1, test: 55, primary: 5 });
+
+  const list = B.historyFor('russian');
+  assert.equal(list.length, 3);
+  assert.equal(list[0].test, 55);
+  assert.ok(list[0].date > 0);
+  const prog = B.progressFor('russian');
+  assert.equal(prog.attempts, 3);
+  assert.equal(prog.variants, 2);
+  assert.equal(prog.best.test, 70);
+  assert.equal(prog.last.test, 55);
+  assert.equal(B.progressFor('math'), null);
+});
+
+test('data: история ограничена и переживает битые записи', () => {
+  const { B, storage } = loadData();
+  const list = [];
+  for (let i = 0; i < 80; i++) {
+    list.push({ subject: 'russian', format: 'ct', year: 2025, variant: 1, test: i, date: i + 1 });
+  }
+  storage.setItem('blank:v1:history', JSON.stringify([{ bad: true }, ...list]));
+  B.recordAttempt({ subject: 'russian', format: 'ct', year: 2025, variant: 1, test: 99 });
+  const history = B.readHistory();
+  assert.equal(history.length, 60);
+  assert.equal(history[0].test, 99);
+});
+
+test('data: historyStats — средний балл, части А/В и частые ошибки', () => {
+  const { B } = loadData();
+  assert.equal(B.historyStats('russian'), null);
+  B.recordAttempt({
+    subject: 'russian', format: 'ct', year: 2025, variant: 1,
+    test: 40, correct: 2, total: 4, errors: [{ label: 'А2', given: '1', key: '3' }],
+    parts: {
+      A: { total: 2, correct: 1, partial: 0, wrong: 1, unanswered: 0 },
+      B: { total: 2, correct: 1, partial: 0, wrong: 0, unanswered: 1 },
+    },
+  });
+  B.recordAttempt({
+    subject: 'russian', format: 'ct', year: 2025, variant: 1,
+    test: 60, correct: 3, total: 4,
+    errors: [
+      { label: 'А2', given: '2', key: '3' },
+      { label: 'В1', given: '', key: 'слово' },
+    ],
+    parts: {
+      A: { total: 2, correct: 2, partial: 0, wrong: 0, unanswered: 0 },
+      B: { total: 2, correct: 1, partial: 0, wrong: 1, unanswered: 0 },
+    },
+  });
+  const stats = B.historyStats('russian');
+  assert.equal(stats.attempts, 2);
+  assert.equal(stats.bestTest, 60);
+  assert.equal(stats.lastTest, 60);
+  assert.equal(stats.avgTest, 50);
+  assert.equal(stats.parts.A.total, 4);
+  assert.equal(stats.parts.A.correct, 3);
+  assert.equal(stats.parts.A.wrong, 1);
+  assert.equal(stats.parts.B.unanswered, 1);
+  assert.equal(stats.topErrors[0].label, 'А2');
+  assert.equal(stats.topErrors[0].count, 2);
+  assert.equal(stats.topErrors[1].label, 'В1');
+});
+
+test('data: cleanupTimerKeys удаляет только старые ключи таймера', () => {
+  const { B, storage } = loadData();
+  storage.setItem('blank:v1:timer:russian:ct:2025:1', '100');
+  storage.setItem('blank:v1:answers:russian:ct:2025:1', '{}');
+  assert.equal(B.cleanupTimerKeys(), 1);
+  assert.equal(storage.getItem('blank:v1:timer:russian:ct:2025:1'), null);
+  assert.ok(storage.getItem('blank:v1:answers:russian:ct:2025:1'));
+});
+
+test('data.calculateScore: готовые ключи считают балл и строки разбора', () => {
+  const { B } = loadData();
+  const score = B.calculateScore({
+    subject: 'russian',
+    format: 'ct',
+    year: 2025,
+    variant: 1,
+    answers: { a: { a1: [1] }, b: { b1: 'слово' } },
+  });
+  assert.equal(score.available, true);
+  assert.equal(score.primary, 4);
+  assert.equal(score.test, 100);
+  assert.equal(score.correct, 2);
+  assert.equal(score.rows.length, 2);
+  assert.equal(score.rows[0].label, 'А1');
+  assert.equal(score.rows[1].label, 'В1');
+  assert.equal(score.rows[1].status, 'correct');
+});
+
+test('data.calculateScore: неполные и отсутствующие ключи не считают балл', () => {
+  const { B } = loadData();
+  const incomplete = B.calculateScore({
+    subject: 'russian', format: 'ct', year: 2025, variant: 2,
+    answers: { a: { a1: [1] }, b: { b1: '' } },
+  });
+  assert.equal(incomplete.available, false);
+  assert.equal(incomplete.reason, 'incomplete');
+  assert.equal(incomplete.missing, 2);
+
+  const noKeys = B.calculateScore({
+    subject: 'russian', format: 'ct', year: 2025, variant: 9,
+    answers: { a: {}, b: {} },
+  });
+  assert.equal(noKeys.available, false);
+  assert.equal(noKeys.reason, 'keys');
+
+  const noProfile = B.calculateScore({
+    subject: 'russian', format: 'ct', year: 2017, variant: 1,
+    answers: { a: {}, b: {} },
+  });
+  assert.equal(noProfile.available, false);
+  assert.equal(noProfile.reason, 'profile');
+});

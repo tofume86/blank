@@ -349,6 +349,25 @@ async function runDaemon(configPath) {
     } catch {}
   }
 
+  /* На Android страница сама пишет черновик при pagehide/автосохранении.
+     Поэтому сначала уходим на нейтральную страницу (index.html), затем
+     восстанавливаем снимок и возвращаемся — иначе старое состояние
+     страницы перезапишет восстановленные ключи. */
+  async function restoreStorageSafely(snapshot, returnUrl) {
+    if (!snapshot) return false;
+    const base = returnUrl || state.currentUrl || state.serverUrl || 'http://127.0.0.1/';
+    let neutral = '';
+    try { neutral = new URL('index.html', base).href; } catch {}
+    if (neutral) {
+      try { await navigateAndWait(neutral, 150); } catch {}
+    }
+    await restoreStorageSnapshot(snapshot);
+    if (returnUrl) {
+      try { await navigateAndWait(returnUrl, 100); } catch {}
+    }
+    return true;
+  }
+
   async function waitReady(timeoutMs = 10000) {
     const deadline = Date.now() + timeoutMs;
     let last = '';
@@ -491,7 +510,11 @@ async function runDaemon(configPath) {
   }
 
   async function takeScreenshotData(opts) {
-    let params = { format: 'png', fromSurface: true };
+    const isDevice = cfg.mode !== 'browser';
+    /* WebView на Android не отвечает на Page.captureScreenshot с
+       fromSurface:true (таймаут). С fromSurface:false снимок приходит быстро
+       и содержит только область WebView без системных панелей. */
+    let params = { format: 'png', fromSurface: !isDevice };
     if (opts.full) {
       const metrics = await state.cdp.send('Page.getLayoutMetrics');
       const cs = metrics.cssContentSize || metrics.contentSize || {};
@@ -516,14 +539,32 @@ async function runDaemon(configPath) {
       await sleep(40);
     }
     try {
-      res = await state.cdp.send('Page.captureScreenshot', params, 30000);
+      res = await state.cdp.send('Page.captureScreenshot', params, isDevice ? 12000 : 30000);
+    } catch (error) {
+      if (isDevice && !opts.ref && !opts.annotate) {
+        try {
+          const r = adbExec(['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 20000 });
+          const fallback = r && Buffer.isBuffer(r.stdout) ? r.stdout : null;
+          if (fallback && fallback.length >= 24 && fallback.readUInt32BE(0) === 0x89504e47) {
+            res = { data: fallback.toString('base64') };
+          } else {
+            throw error;
+          }
+        } catch (adbError) {
+          throw error;
+        }
+      } else {
+        throw error;
+      }
     } finally {
       if (opts.annotate) { try { await callPage(pageOverlayOff); } catch {} }
     }
+    if (!res || typeof res.data !== 'string' || !res.data) throw new Error('empty screenshot');
     const buf = Buffer.from(res.data, 'base64');
+    if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) throw new Error('broken PNG screenshot');
     // PNG IHDR width/height (bytes 16..23)
-    let width = 0, height = 0;
-    if (buf.length >= 24) { width = buf.readUInt32BE(16); height = buf.readUInt32BE(20); }
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
     return { base64: res.data, width, height, bytes: buf.length };
   }
 
@@ -1686,7 +1727,10 @@ async function runDaemon(configPath) {
         if (action.cmd === 'click' && chosen) {
           const key = chosen.role + '|' + (chosen.name || '');
           const changed = sigBefore.hash !== sigAfter.hash || sigBefore.url !== sigAfter.url;
-          if (!changed && chosen.role !== 'link') {
+          /* Клик по текстовому полю — это фокус, а не изменение текста;
+             это не dead-control. */
+          const focusOnly = chosen.role === 'textbox';
+          if (!changed && chosen.role !== 'link' && !focusOnly) {
             await addBug('dead-control', 'warn', step, 'click had no observable effect on ' + chosen.role + ' ' + JSON.stringify(trunc(chosen.name || '', 60)), 'DOM/storage/URL signature unchanged', { url: sigAfter.url, actionStep, element: { role: chosen.role, name: chosen.name || '', id: chosen.id || '' } });
             elementRewards.set(key, (elementRewards.get(key) || 0) - 0.05);
           } else {
@@ -1719,11 +1763,12 @@ async function runDaemon(configPath) {
       state.runningScenario = prevRunning;
       state.recorder = prevRecorder;
       if (savedStorage) {
-        try { await navigateAndWait(startUrl, 80); } catch {}
-        await restoreStorageSnapshot(savedStorage);
+        await restoreStorageSafely(savedStorage, startUrl);
       }
     }
-    try { await navigateAndWait(startUrl, 60); } catch {}
+    if (!savedStorage) {
+      try { await navigateAndWait(startUrl, 60); } catch {}
+    }
     const active = bugs.filter((b) => !b.known);
     const errors = active.filter((b) => b.severity === 'error').length;
     const warnings = active.length - errors;
@@ -3280,7 +3325,18 @@ async function runDaemon(configPath) {
             }
           }
         }
-        if (sub === 'baseline') fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+        if (sub === 'baseline') {
+          const failedResults = results.filter((r) => !r.ok || !r.width || !r.height || !r.file);
+          if (failedResults.length) {
+            for (const r of results) {
+              if (!r.file) continue;
+              try { fs.unlinkSync(path.resolve(REPO, r.file)); } catch {}
+            }
+            throw new Error('visual baseline "' + name + '" failed: ' +
+              failedResults.map((r) => r.key + ': ' + (r.error || 'empty screenshot')).join('; '));
+          }
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+        }
       } finally {
         state.runningScenario = prevRunning;
         try { await applyScheme(origScheme || 'auto'); } catch {}
@@ -3289,8 +3345,7 @@ async function runDaemon(configPath) {
           else await state.cdp.send('Emulation.clearDeviceMetricsOverride');
         } catch {}
         if (savedStorage) {
-          try { await navigateAndWait(startBase || startPage.url || 'about:blank', 80); } catch {}
-          await restoreStorageSnapshot(savedStorage);
+          await restoreStorageSafely(savedStorage, startBase || startPage.url || '');
         }
       }
       if (sub === 'baseline') {

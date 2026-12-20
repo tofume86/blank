@@ -10,6 +10,7 @@
 
   var home = document.getElementById('appHome');
   if (!home) return;
+  var APP_VERSION = '0.2.0'; /* держать в паре с src-tauri/tauri.conf.json */
   home.innerHTML =
     '<div class="app-home__in">' +
       '<div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>' +
@@ -25,12 +26,35 @@
         '<span class="app-tip__ico" aria-hidden="true">i</span>' +
         '<p>Можно закрыть приложение и вернуться к черновику — ответы останутся на месте. В бланке интерфейс прячется, чтобы не мешать заданиям.</p>' +
       '</div>' +
+      '<details class="app-about">' +
+        '<summary><span class="mono">Версия ' + APP_VERSION + '</span><span class="app-about__more">Что нового</span></summary>' +
+        '<ul>' +
+          '<li>Результат стал понятнее: крупный тестовый балл, потери и блок «Что повторить».</li>' +
+          '<li>История попыток и лучший балл по каждому предмету.</li>' +
+          '<li>Тёмная тема «ночная бумага» и переключатель в шапке.</li>' +
+          '<li>Уведомление «Доступна новая версия» в PWA.</li>' +
+        '</ul>' +
+      '</details>' +
     '</div>';
   home.hidden = false;
 
   var subjects = (window.BLANK_SUBJECTS && window.BLANK_SUBJECTS.subjects) || [];
   var ICONS = window.BLANK_ICONS || {};
   var PREFIX = 'blank:v1:';
+
+  function progressFor(subjectId) {
+    var list = readJSON(PREFIX + 'history', []);
+    if (!Array.isArray(list)) return null;
+    var count = 0;
+    var best = null;
+    list.forEach(function (item) {
+      if (!item || item.subject !== subjectId) return;
+      if (typeof item.test !== 'number' || !isFinite(item.test)) return;
+      count++;
+      if (best === null || item.test > best) best = item.test;
+    });
+    return count ? { attempts: count, best: best } : null;
+  }
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -134,8 +158,10 @@
     if (ready) readyCount++;
     var parts = subject.parts || {};
     var total = (parts.a || 0) + (parts.b || 0);
+    var progress = ready ? progressFor(subject.id) : null;
     var meta = ready
-      ? total + ' ' + plural(total, 'задание', 'задания', 'заданий')
+      ? total + ' ' + plural(total, 'задание', 'задания', 'заданий') +
+        (progress ? ' · лучший ' + progress.best : '')
       : 'Скоро';
     var inner =
       '<span class="app-subject__top">' +

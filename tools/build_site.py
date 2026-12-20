@@ -11,6 +11,7 @@ DIST = os.path.join(ROOT, "dist", "site")
 PAGES = ["index.html", "catalog.html", "subject.html", "test.html"]
 URL_RE = re.compile(r'https?://[^\s"\'<>\\]+')
 PWA_RE = re.compile(r'<script[^>]+assets/js/pwa\.js[^>]*></script>\s*', re.I)
+MANIFEST_RE = re.compile(r'[ \t]*<link[^>]+rel="manifest"[^>]*>\s*', re.I)
 
 
 def load_map():
@@ -43,6 +44,7 @@ def rewrite_pages():
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         text = PWA_RE.sub("", text)
+        text = MANIFEST_RE.sub("", text)
         if "assets/js/app.js" not in text:
             text = text.replace("</body>", '  <script src="assets/js/app.js"></script>\n</body>')
         with open(path, "w", encoding="utf-8") as fh:

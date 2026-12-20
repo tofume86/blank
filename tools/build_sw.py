@@ -37,6 +37,7 @@ SHELL = [
     "assets/js/engine.js",
     "assets/js/test.js",
     "assets/js/pwa.js",
+    "assets/js/deeplink.js",
     "assets/js/boot.js",
     "assets/js/theme.js",
     "assets/data/subjects.js",

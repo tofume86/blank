@@ -11,20 +11,47 @@
   if (!isTauri && isSecure && 'serviceWorker' in navigator) {
     var hadController = !!navigator.serviceWorker.controller;
     var reloading = false;
+    var updateBanner = null;
+
+    function hideUpdateBanner() {
+      if (!updateBanner) return;
+      updateBanner.remove();
+      updateBanner = null;
+    }
+
+    /* Новая версия уже управляет страницей, но открытая вкладка ещё на
+       старых файлах. Не перезагружаем её молча — предлагаем обновиться. */
+    function showUpdateBanner() {
+      if (updateBanner || !document.body) return;
+      updateBanner = document.createElement('div');
+      updateBanner.className = 'install-hint install-hint--update';
+      updateBanner.setAttribute('role', 'status');
+      updateBanner.innerHTML =
+        '<span class="install-hint__text">' +
+          '<b>Доступна новая версия</b>' +
+          '<span>Нажмите «Обновить», чтобы загрузить изменения</span>' +
+        '</span>' +
+        '<button type="button" class="install-hint__go">Обновить</button>' +
+        '<button type="button" class="install-hint__close" aria-label="Позже">×</button>';
+      updateBanner.querySelector('.install-hint__go').addEventListener('click', function () {
+        reloading = true;
+        location.reload();
+      });
+      updateBanner.querySelector('.install-hint__close').addEventListener('click', hideUpdateBanner);
+      document.body.appendChild(updateBanner);
+    }
 
     /* Новая версия воркера забирает управление сразу (skipWaiting + claim),
-       но открытая страница продолжает работать на старых файлах. После
-       смены воркера перезагружаем один раз, чтобы вёрстка и данные совпали. */
+       после чего показываем плашку об обновлении. На бланке она не мешает
+       решать: ответы сохраняются, обновление — по кнопке. */
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController || reloading) return;
-      /* Посреди решения не перезагружаем: ответы и таймер сохранены, но
-         прыжок страницы мешает. Новая версия применится при следующем заходе. */
-      if (window.BLANK_TEST_ACTIVE) return;
-      reloading = true;
-      location.reload();
+      showUpdateBanner();
     });
 
-    navigator.serviceWorker.register('sw.js').catch(function () {
+    navigator.serviceWorker.register('sw.js').then(function (registration) {
+      if (registration.waiting && hadController) showUpdateBanner();
+    }).catch(function () {
       /* без service worker сайт работает как раньше */
     });
 
@@ -33,7 +60,11 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       navigator.serviceWorker.getRegistration().then(function (registration) {
-        if (registration) registration.update().catch(function () {});
+        if (registration) {
+          registration.update().then(function () {
+            if (registration.waiting && hadController) showUpdateBanner();
+          }).catch(function () {});
+        }
       }).catch(function () {});
     });
 

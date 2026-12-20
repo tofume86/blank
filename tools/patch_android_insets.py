@@ -24,11 +24,15 @@ TEMPLATE = '''package {package}
    выставляет нативный слой. Плюс мост для режима чтения: веб-слой
    просит скрыть или вернуть системные панели.
    Правка генерируется tools/patch_android_insets.py. */
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.View
-import android.webkit.JavascriptInterface
+import android.view.Gravity
+import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.FrameLayout
+import android.webkit.JavascriptInterface
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,6 +40,9 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {{
     private var bars: WindowInsetsControllerCompat? = null
+    private var navScrim: View? = null
+    private var scrimOn: Boolean = false
+    private var darkTheme: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {{
         super.onCreate(savedInstanceState)
@@ -49,6 +56,23 @@ class MainActivity : TauriActivity() {{
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         bars = controller
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        /* Цветная подложка под системной панелью навигации: веб-слой может
+           попросить окрасить её под чёрную нижнюю плашку бланка. */
+        val decor = window.decorView as ViewGroup
+        val scrim = View(this)
+        scrim.setBackgroundColor(0xFF12120E.toInt())
+        scrim.visibility = View.GONE
+        decor.addView(
+            scrim,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM
+            )
+        )
+        navScrim = scrim
 
         val root: View = findViewById(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) {{ view, insets ->
@@ -56,6 +80,15 @@ class MainActivity : TauriActivity() {{
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.setPadding(i.left, i.top, i.right, i.bottom)
+            val bar = navScrim
+            if (bar != null) {{
+                val lp = bar.layoutParams
+                if (lp.height != i.bottom) {{
+                    lp.height = i.bottom
+                    bar.layoutParams = lp
+                }}
+                bar.visibility = if (scrimOn && i.bottom > 0) View.VISIBLE else View.GONE
+            }}
             insets
         }}
         ViewCompat.requestApplyInsets(root)
@@ -82,10 +115,33 @@ class MainActivity : TauriActivity() {{
         @JavascriptInterface
         fun theme(dark: Boolean) {{
             runOnUiThread {{
+                darkTheme = dark
                 val color = if (dark) 0xFF15140F else 0xFFEFEBE0
                 window.setBackgroundDrawable(ColorDrawable(color.toInt()))
                 bars?.isAppearanceLightStatusBars = !dark
-                bars?.isAppearanceLightNavigationBars = !dark
+                bars?.isAppearanceLightNavigationBars = !dark && !scrimOn
+            }}
+        }}
+
+        /* Окрасить полосу под системной навигацией (например, под чёрную
+           нижнюю плашку бланка); enabled=false возвращает фон темы. */
+        @JavascriptInterface
+        fun bottomScrim(enabled: Boolean, color: String) {{
+            runOnUiThread {{
+                scrimOn = enabled
+                val view = navScrim ?: return@runOnUiThread
+                if (enabled) {{
+                    try {{
+                        view.setBackgroundColor(Color.parseColor(color))
+                    }} catch (e: Exception) {{
+                        view.setBackgroundColor(0xFF12120E.toInt())
+                    }}
+                    if (view.layoutParams.height > 0) view.visibility = View.VISIBLE
+                    bars?.isAppearanceLightNavigationBars = false
+                }} else {{
+                    view.visibility = View.GONE
+                    bars?.isAppearanceLightNavigationBars = !darkTheme
+                }}
             }}
         }}
     }}

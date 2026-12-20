@@ -787,6 +787,9 @@ function pageFocusedInfo() {
     return { tag: 'body', id: '', role: '', type: '', name: '', visible: true, outline: '', boxShadow: '', rect: { x: 0, y: 0, w: 0, h: 0 } };
   }
   const cs = getComputedStyle(el);
+  /* Hidden checkbox/radio inside a label is styled through the label. */
+  const indicator = (el.matches && el.matches('input[type="checkbox"],input[type="radio"]') && el.closest('label')) || el;
+  const ics = indicator === el ? cs : getComputedStyle(indicator);
   const r = el.getBoundingClientRect();
   let name = el.getAttribute('aria-label') || '';
   if (!name && el.labels && el.labels.length) name = Array.from(el.labels).map((l) => l.innerText || '').join(' ');
@@ -795,8 +798,8 @@ function pageFocusedInfo() {
     tag: el.tagName.toLowerCase(), id: el.id || '', role: el.getAttribute('role') || '', type: el.getAttribute('type') || '',
     name: String(name).replace(/\s+/g, ' ').trim().slice(0, 100),
     visible: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden],[aria-hidden="true"]'),
-    outline: cs.outlineStyle === 'none' ? 'none' : (cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor),
-    boxShadow: cs.boxShadow,
+    outline: ics.outlineStyle === 'none' ? 'none' : (ics.outlineStyle + ' ' + ics.outlineWidth + ' ' + ics.outlineColor),
+    boxShadow: ics.boxShadow,
     rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
   };
 }
@@ -1052,6 +1055,7 @@ async function pageAudit(opts) {
   for (const el of document.body.querySelectorAll('*')) {
     const tag = el.tagName.toLowerCase();
     if (['script', 'style', 'noscript', 'template', 'input', 'textarea', 'select', 'option', 'svg', 'canvas', 'img'].includes(tag)) continue;
+    if (el.classList.contains('sr-only')) continue;
     if (!shown(el)) continue;
     let flaggedAncestor = false;
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {

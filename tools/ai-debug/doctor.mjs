@@ -30,7 +30,7 @@ async function cmdDoctor(args, flags) {
       const pkg = flags.pkg || 'by.blank';
       const run = (a) => adbRun(adb, serial, a);
       const pp = run(['shell', 'pm', 'path', pkg]).stdout.trim();
-      add(pp ? 'OK' : 'FAIL', 'package', pp ? pkg + ' installed on ' + serial : pkg + ' not installed on ' + serial);
+      add(pp ? 'OK' : (androidRequired ? 'FAIL' : 'WARN'), 'package', pp ? pkg + ' installed on ' + serial : pkg + ' not installed on ' + serial);
       const marker = `/sdcard/Android/data/${pkg}/files/webview_debug`;
       const hasMarker = run(['shell', `[ -f '${marker}' ] && echo 1 || echo 0`]).stdout.trim() === '1';
       add(hasMarker ? 'OK' : 'WARN', 'debug marker', hasMarker ? marker : marker + ' missing (created by "android")');

@@ -132,6 +132,13 @@ node tools/ai-debug/index.mjs export-playwright tools/ai-scenarios/blank-test-fl
   critical/serious нарушениях (или любых с `--strict`).
 - `visual` сбрасывает localStorage/sessionStorage перед каждым снимком, поэтому
   эталоны воспроизводимы; `--steps` задаёт действия перед скриншотом.
+- На реальном Android WebView `Page.captureScreenshot` с `fromSurface:true`
+  зависает, поэтому на устройстве используется `fromSurface:false` (и
+  запасной `adb screencap`); пустой снимок теперь валит `visual baseline`, а не
+  пишет manifest с `undefined`. Перед восстановлением localStorage/sessionStorage
+  fuzz/visual уходят на нейтральную `index.html`, чтобы автосохранение
+  страницы не перезаписало восстановленный черновик. Клик по `textbox` в fuzz
+  не считается `dead-control` (это фокус, а не изменение текста).
 - `mcp` отдаёт инструменты `aidebug_status/snapshot/find/click/fill/press/eval/
   navigate/screenshot/audit/perf/errors/storage/run/bugtest` по MCP (stdio).
 - `export-playwright` генерирует `@playwright/test` spec из сценария (без

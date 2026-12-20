@@ -54,6 +54,26 @@ def from_secrets():
     return alias, password
 
 
+def existing():
+    """Локальный keystore из прошлой сборки: переиспользуем ту же подпись,
+    чтобы `adb install -r` обновлял приложение без удаления."""
+    if not (KEYSTORE.exists() and PROPS.exists()):
+        return None
+    data = {}
+    try:
+        for line in PROPS.read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                data[key.strip()] = value.strip()
+    except OSError:
+        return None
+    alias = data.get("keyAlias")
+    password = data.get("password")
+    if alias and password:
+        return alias, password
+    return None
+
+
 def generate():
     alias = "upload"
     password = "".join(
@@ -109,18 +129,26 @@ def main():
 
     credentials = from_secrets()
     if credentials is None:
-        warn(
-            "Секреты ANDROID_KEY_* не заданы: создан временный keystore. "
-            "APK установится, но обновить приложение поверх старой версии не получится "
-            "без удаления (подпись меняется при каждой сборке)."
-        )
-        credentials = generate()
+        credentials = existing()
+        if credentials is None:
+            warn(
+                "Секреты ANDROID_KEY_* не заданы: создан локальный keystore. "
+                "Он сохраняется в gen/android и переиспользуется при следующих "
+                "локальных сборках; для релизного APK из CI нужна отдельная "
+                "подпись (перед установкой релиза локальное приложение придётся "
+                "удалить)."
+            )
+            credentials = generate()
+        else:
+            print("Используется существующий локальный keystore: %s" % KEYSTORE)
     alias, password = credentials
 
     PROPS.write_text(
         f"password={password}\n"
         f"keyAlias={alias}\n"
-        f"storeFile={KEYSTORE}\n",
+        # В Java Properties обратный слэш — escape-символ: путь Windows
+        # вида D:\...\upload-keystore.jks даёт Malformed \uxxxx encoding.
+        f"storeFile={KEYSTORE.as_posix()}\n",
         encoding="utf-8",
     )
     patch_gradle()
