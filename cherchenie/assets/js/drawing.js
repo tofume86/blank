@@ -1,0 +1,2767 @@
+/* ============================================================
+   blank — «Черчение»: шуточный факультатив-кульман
+   ------------------------------------------------------------
+   Внутри четыре предмета творческого испытания БНТУ:
+   Рисунок, Композиция, Черчение и Живопись. У каждого —
+   свои материалы, задания и набор инструментов. Пока
+   проверяется только «Черчение» (три проекции по аксонометрии);
+   остальные предметы работают как чистый лист с нужными
+   инструментами — задания и оценка появятся позже.
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  var W = 1260;
+  var H = 891;
+  var MM = 3; /* 1 мм = 3 px: лист 420×297 мм */
+  var GRID = 15; /* 5 мм */
+  var FRAME = 15; /* рамка 5 мм */
+  var TOL = 14; /* допуск сравнения штрихов, px */
+
+  /* ============================================================
+     БИЛЕТЫ «ЧЕРЧЕНИЯ»
+     ============================================================ */
+
+  function S(x1, y1, x2, y2) {
+    return [x1, y1, x2, y2];
+  }
+
+  var TICKETS = [
+    {
+      id: 'step',
+      num: 1,
+      name: 'Ступенчатая опора',
+      dims: '90 × 60 × 50 мм',
+      w: 90, d: 60, h: 50,
+      boxes: [
+        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 20 },
+        { x: 0, y: 0, z: 20, w: 30, d: 60, h: 30 }
+      ],
+      views: {
+        front: [
+          S(0, 0, 30, 0), S(30, 0, 30, 30), S(30, 30, 90, 30),
+          S(90, 30, 90, 50), S(90, 50, 0, 50), S(0, 50, 0, 0)
+        ],
+        top: [
+          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
+          S(0, 60, 0, 0), S(30, 0, 30, 60)
+        ],
+        side: [
+          S(0, 0, 60, 0), S(60, 0, 60, 50), S(60, 50, 0, 50),
+          S(0, 50, 0, 0), S(0, 30, 60, 30)
+        ]
+      }
+    },
+    {
+      id: 'boss',
+      num: 2,
+      name: 'Опора с бобышкой',
+      dims: '90 × 60 × 45 мм',
+      w: 90, d: 60, h: 45,
+      boxes: [
+        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 20 },
+        { x: 30, y: 15, z: 20, w: 30, d: 30, h: 25 }
+      ],
+      views: {
+        front: [
+          S(0, 20, 90, 20), S(90, 20, 90, 45), S(90, 45, 0, 45),
+          S(0, 45, 0, 20), S(30, 0, 60, 0), S(60, 0, 60, 20),
+          S(30, 0, 30, 20)
+        ],
+        top: [
+          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
+          S(0, 60, 0, 0),
+          S(30, 15, 60, 15), S(60, 15, 60, 45),
+          S(60, 45, 30, 45), S(30, 45, 30, 15)
+        ],
+        side: [
+          S(0, 25, 60, 25), S(60, 25, 60, 45), S(60, 45, 0, 45),
+          S(0, 45, 0, 25), S(15, 0, 45, 0), S(45, 0, 45, 25),
+          S(15, 0, 15, 25)
+        ]
+      }
+    },
+    {
+      id: 'pstand',
+      num: 3,
+      name: 'П-образная стойка',
+      dims: '90 × 60 × 50 мм',
+      w: 90, d: 60, h: 50,
+      boxes: [
+        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 15 },
+        { x: 0, y: 0, z: 15, w: 20, d: 60, h: 35 },
+        { x: 70, y: 0, z: 15, w: 20, d: 60, h: 35 }
+      ],
+      views: {
+        front: [
+          S(0, 0, 20, 0), S(20, 0, 20, 35), S(20, 35, 70, 35),
+          S(70, 35, 70, 0), S(70, 0, 90, 0), S(90, 0, 90, 50),
+          S(90, 50, 0, 50), S(0, 50, 0, 0)
+        ],
+        top: [
+          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
+          S(0, 60, 0, 0), S(20, 0, 20, 60), S(70, 0, 70, 60)
+        ],
+        side: [
+          S(0, 0, 60, 0), S(60, 0, 60, 50), S(60, 50, 0, 50),
+          S(0, 50, 0, 0)
+        ]
+      }
+    }
+  ];
+
+  var VIEW_MAP = {
+    front: {
+      x: 210, y: 170,
+      label: 'ВИД СПЕРЕДИ',
+      short: 'Спереди',
+      zone: { x: 100, y: 100, w: 430, h: 250 }
+    },
+    top: {
+      x: 210, y: 420,
+      label: 'ВИД СВЕРХУ',
+      short: 'Сверху',
+      zone: { x: 100, y: 380, w: 430, h: 260 }
+    },
+    side: {
+      x: 555, y: 170,
+      label: 'ВИД СБОКУ',
+      short: 'Сбоку',
+      zone: { x: 545, y: 100, w: 285, h: 250 }
+    }
+  };
+  var VIEW_IDS = ['front', 'top', 'side'];
+
+  function mappedSegments(ticket, viewId) {
+    var origin = VIEW_MAP[viewId];
+    return ticket.views[viewId].map(function (s) {
+      return {
+        x1: origin.x + s[0] * MM,
+        y1: origin.y + s[1] * MM,
+        x2: origin.x + s[2] * MM,
+        y2: origin.y + s[3] * MM
+      };
+    });
+  }
+
+  /* ============================================================
+     ПРЕДМЕТЫ ТВОРЧЕСКОГО ИСПЫТАНИЯ
+     ============================================================ */
+
+  var MODES = [
+    {
+      id: 'risunok',
+      name: 'Рисунок',
+      code: 'РИС',
+      material: 'бумага, карандаш',
+      tools: ['pencil', 'eraser'],
+      defaultTool: 'pencil',
+      tasks: [
+        {
+          id: 'risunok-venus',
+          num: 1,
+          name: 'Рисунок гипсовой головы «Венера»',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: '1. Закомпоновать рисунок гипсовой головы на формате А2. ' +
+            '2. Выполнить линейно-конструктивное построение античной гипсовой головы с учётом линейной перспективы. ' +
+            '3. Используя тональные градации, передать освещение, объём, материальность модели.'
+        },
+        {
+          id: 'risunok-avgust',
+          num: 2,
+          name: 'Рисунок гипсовой головы «Октавиан Август»',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: '1. Закомпоновать рисунок гипсовой головы на формате А2. ' +
+            '2. Выполнить линейно-конструктивное построение античной гипсовой головы с учётом линейной перспективы. ' +
+            '3. Используя тональные градации, передать освещение, объём, материальность модели.'
+        }
+      ]
+    },
+    {
+      id: 'kompoziciya',
+      name: 'Композиция',
+      code: 'КОМ',
+      material: 'бумага, карандаш',
+      tools: ['pencil', 'eraser'],
+      defaultTool: 'pencil',
+      tasks: [
+        {
+          id: 'komp-h',
+          num: 1,
+          name: 'Объёмно-пространственная композиция из геометрических тел',
+          meta: 'А3 · 4 часа · горизонталь',
+          sheetW: 1260, sheetH: 891,
+          task: 'Построить объёмно-пространственную композицию из геометрических тел. ' +
+            'Шесть обязательных: куб, четырёхугольная призма, пирамида, цилиндр, конус, шар. ' +
+            'Минимальное количество тел в композиции — 7, максимальное — 12. ' +
+            'Дополнительными могут быть любые геометрические тела. ' +
+            'Расположение композиции на формате — горизонтальное. Линия горизонта должна быть параллельна формату листа.',
+          required: 'Учитывать перспективу, делать врезки геометрических тел с изображением линий пересечения, ' +
+            'линии построения и невидимых рёбер сохранять, для выявления объёмности применять штриховку. ' +
+            'Допускается произвольно размещать фигуры композиции в пространстве.'
+        },
+        {
+          id: 'komp-v',
+          num: 2,
+          name: 'Объёмно-пространственная композиция из геометрических тел',
+          meta: 'А3 · 4 часа · вертикаль',
+          sheetW: 891, sheetH: 1260,
+          task: 'Построить объёмно-пространственную композицию из геометрических тел. ' +
+            'Шесть обязательных: куб, четырёхугольная призма, пирамида, цилиндр, конус, шар. ' +
+            'Минимальное количество тел в композиции — 7, максимальное — 12. ' +
+            'Дополнительными могут быть любые геометрические тела. ' +
+            'Расположение композиции на формате — вертикальное. Линия горизонта должна быть параллельна формату листа.',
+          required: 'Учитывать перспективу, делать врезки геометрических тел с изображением линий пересечения, ' +
+            'линии построения и невидимых рёбер сохранять, для выявления объёмности применять штриховку. ' +
+            'Допускается произвольно размещать фигуры композиции в пространстве.'
+        }
+      ]
+    },
+    {
+      id: 'cherchenie',
+      name: 'Черчение',
+      code: 'ЧЕР',
+      material: 'бумага, карандаш, чертёжные инструменты',
+      tools: ['pencil', 'eraser', 'line'],
+      defaultTool: 'pencil',
+      tasks: TICKETS
+    },
+    {
+      id: 'zhivopis',
+      name: 'Живопись',
+      code: 'ЖИВ',
+      material: 'бумага, акварельные краски',
+      tools: ['brush'],
+      defaultTool: 'brush',
+      tasks: [
+        {
+          id: 'zhiv-yabloko',
+          num: 1,
+          name: 'Натюрморт с яблоком (муляж)',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: 'Написать натюрморт из 5-ти предметов, расположенных на фоне 2-х драпировок: ' +
+            'керамический кувшин; стеклянная бутылка; металлическая кружка; фарфоровая тарелка; яблоко (муляж).',
+          required: 'Закомпоновать натюрморт на формате листа и выполнить объёмно-пространственный ' +
+            'линейный рисунок натюрморта, точно передав характер и пропорции предметов; прописать цветом ' +
+            'фон и предметы натюрморта, гармонично сочетая линейную, тональную и цветовую перспективу; ' +
+            'создать завершённый целостный и эмоциональный цвето-тональный образ натюрморта; добиться ' +
+            'материальности предметов и воздушности среды.'
+        },
+        {
+          id: 'zhiv-grusha',
+          num: 2,
+          name: 'Натюрморт с грушей (муляж)',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: 'Написать натюрморт из 5-ти предметов, расположенных на фоне 2-х драпировок: ' +
+            'керамический кувшин; стеклянная бутылка; металлическая кружка; фарфоровая тарелка; груша (муляж).',
+          required: 'Закомпоновать натюрморт на формате листа и выполнить объёмно-пространственный ' +
+            'линейный рисунок натюрморта, точно передав характер и пропорции предметов; прописать цветом ' +
+            'фон и предметы натюрморта, гармонично сочетая линейную, тональную и цветовую перспективу; ' +
+            'создать завершённый целостный и эмоциональный цвето-тональный образ натюрморта; добиться ' +
+            'материальности предметов и воздушности среды.'
+        }
+      ]
+    }
+  ];
+
+  function taskText(task) {
+    if (task.text) return task.text;
+    return 'По аксонометрии постройте три проекции: вид спереди, сверху и сбоку. ' +
+      'Масштаб 1:1, рамка 5 мм.';
+  }
+
+  function taskMeta(mode, task) {
+    var base = task.meta || ('Билет ' + task.num + (task.dims ? ' · ' + task.dims : ''));
+    return mode.name + ' · ' + base + ' · ' + mode.material;
+  }
+
+  function hasReference(task) {
+    return !!(task && task.views && task.boxes);
+  }
+
+  /* ============================================================
+     АКСОНОМЕТРИЯ «ЧЕРЧЕНИЯ»
+     ============================================================ */
+
+  var COS30 = 0.8660254;
+  var SIN30 = 0.5;
+
+  function isoBuild(ticket, area) {
+    function raw(x, y, z) {
+      return { x: (x - y) * COS30, y: (x + y) * SIN30 - z };
+    }
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    ticket.boxes.forEach(function (box) {
+      var xs = [box.x, box.x + box.w];
+      var ys = [box.y, box.y + box.d];
+      var zs = [box.z, box.z + box.h];
+      for (var i = 0; i < 2; i++) {
+        for (var j = 0; j < 2; j++) {
+          for (var k = 0; k < 2; k++) {
+            var p = raw(xs[i], ys[j], zs[k]);
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+        }
+      }
+    });
+    var bw = Math.max(1, maxX - minX);
+    var bh = Math.max(1, maxY - minY);
+    var scale = Math.min(area.w / bw, area.h / bh);
+    var ox = area.x + (area.w - bw * scale) / 2 - minX * scale;
+    var oy = area.y + (area.h - bh * scale) / 2 - minY * scale;
+    return {
+      scale: scale,
+      project: function (x, y, z) {
+        var p = raw(x, y, z);
+        return { x: ox + p.x * scale, y: oy + p.y * scale };
+      }
+    };
+  }
+
+  function isoFaces(ticket) {
+    var faces = [];
+    ticket.boxes.forEach(function (box) {
+      var x0 = box.x, x1 = box.x + box.w;
+      var y0 = box.y, y1 = box.y + box.d;
+      var z0 = box.z, z1 = box.z + box.h;
+      faces.push({ pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], fill: '#F3F0E5' });
+      faces.push({ pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: '#E7E3D4' });
+      faces.push({ pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], fill: '#FFFFFF' });
+    });
+    return faces;
+  }
+
+  function isoSvg(ticket) {
+    var geo = isoBuild(ticket, { x: 16, y: 10, w: 108, h: 62 });
+    var faces = isoFaces(ticket);
+    var parts = [
+      '<svg viewBox="0 0 140 92" fill="none" stroke="currentColor" stroke-width="1.35" ' +
+      'stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'
+    ];
+    faces.forEach(function (face) {
+      var pts = face.pts.map(function (p) {
+        var q = geo.project(p[0], p[1], p[2]);
+        return q.x.toFixed(1) + ',' + q.y.toFixed(1);
+      }).join(' ');
+      parts.push('<polygon points="' + pts + '" fill="' + face.fill + '"/>');
+    });
+
+    var pW = geo.project(ticket.w / 2, 0, 0);
+    var pD = geo.project(0, ticket.d / 2, 0);
+    var pH = geo.project(0, 0, ticket.h / 2);
+    parts.push(
+      '<text x="' + (pW.x + 4).toFixed(1) + '" y="' + (pW.y + 15).toFixed(1) + '" ' +
+        'fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" ' +
+        'font-size="8" text-anchor="middle">' + ticket.w + '</text>',
+      '<text x="' + (pD.x - 12).toFixed(1) + '" y="' + (pD.y + 11).toFixed(1) + '" ' +
+        'fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" ' +
+        'font-size="8" text-anchor="middle">' + ticket.d + '</text>',
+      '<text x="' + (pH.x - 12).toFixed(1) + '" y="' + (pH.y + 3).toFixed(1) + '" ' +
+        'fill="currentColor" stroke="none" font-family="JetBrains Mono, monospace" ' +
+        'font-size="8" text-anchor="middle">' + ticket.h + '</text>',
+      '</svg>'
+    );
+    return parts.join('');
+  }
+
+  function drawIsoOnPaper(g, ticket, area) {
+    var geo = isoBuild(ticket, area);
+    var faces = isoFaces(ticket);
+    faces.forEach(function (face) {
+      g.beginPath();
+      face.pts.forEach(function (p, i) {
+        var q = geo.project(p[0], p[1], p[2]);
+        if (i === 0) g.moveTo(q.x, q.y);
+        else g.lineTo(q.x, q.y);
+      });
+      g.closePath();
+      g.fillStyle = face.fill;
+      g.fill();
+      g.strokeStyle = '#12120E';
+      g.lineWidth = 1.7;
+      g.lineJoin = 'round';
+      g.stroke();
+    });
+
+    g.font = '600 12px "JetBrains Mono", monospace';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+
+    function label(x, y, text) {
+      var width = g.measureText(text).width;
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(x - width / 2 - 4, y - 9, width + 8, 18);
+      g.fillStyle = '#43433B';
+      g.fillText(text, x, y);
+    }
+
+    var pW = geo.project(ticket.w / 2, 0, 0);
+    var pD = geo.project(0, ticket.d / 2, 0);
+    var pH = geo.project(0, 0, ticket.h / 2);
+    label(pW.x + 6, pW.y + 17, String(ticket.w));
+    label(pD.x - 17, pD.y + 13, String(ticket.d));
+    label(pH.x - 18, pH.y, String(ticket.h));
+  }
+
+  /* ============================================================
+     DOM И СОСТОЯНИЕ
+     ============================================================ */
+
+  var board = document.getElementById('board');
+  var preview = document.getElementById('preview');
+  var paper = document.getElementById('paper');
+  var overlay = document.getElementById('overlay');
+  var wrap = document.getElementById('wrap');
+  var ring = document.getElementById('ring');
+  var stage = document.querySelector('.stage');
+
+  var ctx = board.getContext('2d', { willReadFrequently: true });
+  var pctx = preview.getContext('2d');
+  var paperCtx = paper.getContext('2d');
+  var overlayCtx = overlay.getContext('2d');
+
+  var view = { w: W, h: H };
+  var currentMode = 2;
+  var currentTask = 0;
+  var snapshots = {};
+  var answerShown = false;
+
+  function applySheetSize() {
+    var task = activeTask();
+    var nw = task.sheetW || 1260;
+    var nh = task.sheetH || 891;
+    if (nw === W && nh === H && board.width === nw && board.height === nh) return;
+    W = nw;
+    H = nh;
+    view.w = W;
+    view.h = H;
+    [paper, board, preview, overlay].forEach(function (canvas) {
+      canvas.width = W;
+      canvas.height = H;
+    });
+    [ctx, pctx, paperCtx, overlayCtx].forEach(function (context) {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+    });
+    if (waterCanvas) {
+      waterCanvas.width = W;
+      waterCanvas.height = H;
+      waterCtx = waterCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    waterBounds = null;
+  }
+  var statusNode = document.getElementById('status');
+  var announceTimer = null;
+  var ready = false;
+
+  function announce(text) {
+    if (!ready || !statusNode) return;
+    if (announceTimer) window.clearTimeout(announceTimer);
+    statusNode.textContent = '';
+    announceTimer = window.setTimeout(function () {
+      statusNode.textContent = text;
+      announceTimer = null;
+    }, 40);
+  }
+
+  function activeMode() {
+    return MODES[currentMode];
+  }
+
+  function activeTask() {
+    return activeMode().tasks[currentTask] || activeMode().tasks[0];
+  }
+
+  function snapshotKey() {
+    return activeMode().id + ':' + activeTask().id;
+  }
+
+  /* ============================================================
+     ПОДЛОЖКА: бумага, сетка, рамка, штамп
+     ============================================================ */
+
+  function drawTitleBlock(g, ticket) {
+    var x = 690, y = 711, w = 555, h = 165;
+    var split = 300;
+
+    g.save();
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = '#12120E';
+    g.lineWidth = 2;
+    g.strokeRect(x, y, w, h);
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x + split, y);
+    g.lineTo(x + split, y + h);
+    g.moveTo(x, y + h / 3);
+    g.lineTo(x + w, y + h / 3);
+    g.moveTo(x, y + (h * 2) / 3);
+    g.lineTo(x + w, y + (h * 2) / 3);
+    g.stroke();
+
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#6B6B5F';
+    g.font = '500 10px "JetBrains Mono", monospace';
+    g.fillText('РАЗРАБ.', x + 12, y + h / 6 - 10);
+    g.fillText('ПРОВ.', x + 12, y + h / 2 - 10);
+    g.fillText('ЛИСТ', x + 12, y + (h * 5) / 6 - 10);
+
+    g.fillStyle = '#12120E';
+    g.font = '600 14px "Golos Text", sans-serif';
+    g.fillText('абитуриент', x + 12, y + h / 6 + 12);
+    g.fillText('совесть', x + 12, y + h / 2 + 12);
+    g.fillText('1 из 1 · ЧЕРЧЕНИЕ', x + 12, y + (h * 5) / 6 + 12);
+
+    g.textAlign = 'center';
+    g.fillStyle = '#6B6B5F';
+    g.font = '500 9.5px "JetBrains Mono", monospace';
+    g.fillText('БИЛЕТ № ' + ticket.num + ' · МАСШТАБ 1:1', x + split + (w - split) / 2, y + 30);
+    g.fillStyle = '#12120E';
+    g.font = '700 17px "Golos Text", sans-serif';
+    g.fillText(ticket.name, x + split + (w - split) / 2, y + h / 2);
+    g.fillStyle = '#43433B';
+    g.font = '500 12px "JetBrains Mono", monospace';
+    g.fillText(ticket.dims, x + split + (w - split) / 2, y + h - 28);
+    g.restore();
+  }
+
+  function drawGenericTitleBlock(g, mode, task) {
+    var x = 690, y = 711, w = 555, h = 165;
+    var split = 300;
+
+    g.save();
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = '#12120E';
+    g.lineWidth = 2;
+    g.strokeRect(x, y, w, h);
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x + split, y);
+    g.lineTo(x + split, y + h);
+    g.moveTo(x, y + h / 3);
+    g.lineTo(x + w, y + h / 3);
+    g.moveTo(x, y + (h * 2) / 3);
+    g.lineTo(x + w, y + (h * 2) / 3);
+    g.stroke();
+
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#6B6B5F';
+    g.font = '500 10px "JetBrains Mono", monospace';
+    g.fillText('РАЗРАБ.', x + 12, y + h / 6 - 10);
+    g.fillText('ПРОВ.', x + 12, y + h / 2 - 10);
+    g.fillText('МАТЕРИАЛ', x + 12, y + (h * 5) / 6 - 10);
+
+    g.fillStyle = '#12120E';
+    g.font = '600 14px "Golos Text", sans-serif';
+    g.fillText('абитуриент', x + 12, y + h / 6 + 12);
+    g.fillText('совесть', x + 12, y + h / 2 + 12);
+    g.font = '500 11px "JetBrains Mono", monospace';
+    g.fillText(mode.material, x + 12, y + (h * 5) / 6 + 12);
+
+    g.textAlign = 'center';
+    g.fillStyle = '#6B6B5F';
+    g.font = '500 9.5px "JetBrains Mono", monospace';
+    g.fillText(mode.name.toUpperCase() + ' · ЛИСТ 1', x + split + (w - split) / 2, y + 30);
+    g.fillStyle = '#12120E';
+    g.font = '700 17px "Golos Text", sans-serif';
+    g.fillText(task.name, x + split + (w - split) / 2, y + h / 2);
+    g.fillStyle = '#43433B';
+    g.font = '500 10px "JetBrains Mono", monospace';
+    g.fillText(task.meta || mode.name, x + split + (w - split) / 2, y + h - 28);
+    g.restore();
+  }
+
+  var paperTile = null;
+
+  function makePaperTile() {
+    var size = 160;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var g = canvas.getContext('2d');
+    for (var i = 0; i < 1500; i++) {
+      var a = 0.012 + Math.random() * 0.038;
+      g.fillStyle = 'rgba(120,104,78,' + a.toFixed(3) + ')';
+      g.fillRect(Math.random() * size, Math.random() * size,
+        1 + Math.random() * 1.4, 1 + Math.random() * 1.4);
+    }
+    /* Едва заметные волокна бумаги. */
+    g.lineWidth = 0.7;
+    for (var f = 0; f < 30; f++) {
+      var x = Math.random() * size, y = Math.random() * size;
+      var len = 6 + Math.random() * 18;
+      g.strokeStyle = 'rgba(120,104,78,' + (0.018 + Math.random() * 0.025).toFixed(3) + ')';
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + len, y + (Math.random() - 0.5) * 3);
+      g.stroke();
+    }
+    return canvas;
+  }
+
+  function drawPaper() {
+    var g = paperCtx;
+    var mode = activeMode();
+    var task = activeTask();
+    var scored = hasReference(task);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(0, 0, W, H);
+
+    /* Чистый белый лист, как на экзамене. Для живописи — лёгкая фактура бумаги. */
+    if (mode.id === 'zhivopis') {
+      if (!paperTile) paperTile = makePaperTile();
+      var paperPat = g.createPattern(paperTile, 'repeat');
+      if (paperPat) {
+        g.save();
+        g.fillStyle = paperPat;
+        g.fillRect(0, 0, W, H);
+        g.restore();
+      }
+    }
+
+    if (scored) {
+      /* Бледные поля-подсказки для тренировки; рамку 5 мм абитуриент чертит сам. */
+      VIEW_IDS.forEach(function (id) {
+        var z = VIEW_MAP[id].zone;
+        g.save();
+        g.strokeStyle = 'rgba(18,18,14,.16)';
+        g.lineWidth = 1;
+        g.setLineDash([4, 7]);
+        g.strokeRect(z.x + 0.5, z.y + 0.5, z.w, z.h);
+        g.setLineDash([]);
+        g.fillStyle = 'rgba(18,18,14,.38)';
+        g.font = '600 11px "JetBrains Mono", monospace';
+        g.textAlign = 'left';
+        g.textBaseline = 'top';
+        g.fillText(VIEW_MAP[id].label, z.x + 10, z.y + 9);
+        g.restore();
+      });
+    }
+  }
+
+  function drawAnswer(show) {
+    var g = overlayCtx;
+    var task = activeTask();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    answerShown = !!(show && hasReference(task));
+    var btn = document.getElementById('answerBtn');
+    if (btn) btn.setAttribute('aria-pressed', String(answerShown));
+    if (!answerShown) return;
+
+    var groups = VIEW_IDS.map(function (id) {
+      return mappedSegments(task, id);
+    });
+
+    [true, false].forEach(function (halo) {
+      g.save();
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.lineWidth = halo ? 9 : 3;
+      g.strokeStyle = halo ? 'rgba(255,255,255,.78)' : '#2B5D8A';
+      g.globalAlpha = halo ? 1 : 0.86;
+      groups.forEach(function (segs) {
+        segs.forEach(function (s) {
+          g.beginPath();
+          g.moveTo(s.x1, s.y1);
+          g.lineTo(s.x2, s.y2);
+          g.stroke();
+        });
+      });
+      g.restore();
+    });
+  }
+
+  /* ============================================================
+     ОЦЕНКА «ЧЕРЧЕНИЯ»: сравнение штрихов с эталоном
+     ============================================================ */
+
+  function distToSegment(px, py, s) {
+    var dx = s.x2 - s.x1;
+    var dy = s.y2 - s.y1;
+    var len2 = dx * dx + dy * dy;
+    var t = len2 ? ((px - s.x1) * dx + (py - s.y1) * dy) / len2 : 0;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    var qx = s.x1 + t * dx;
+    var qy = s.y1 + t * dy;
+    return Math.hypot(px - qx, py - qy);
+  }
+
+  function scoreBoard() {
+    var ticket = activeTask();
+    if (!hasReference(ticket)) return null;
+    var data = ctx.getImageData(0, 0, W, H).data;
+    var STEP = 2;
+    var gw = Math.ceil(W / STEP);
+    var gh = Math.ceil(H / STEP);
+    var ink = new Uint8Array(gw * gh);
+    var inkCells = [];
+    var x, y;
+
+    for (y = 0; y < H; y += STEP) {
+      var gy = Math.floor(y / STEP);
+      for (x = 0; x < W; x += STEP) {
+        if (data[(y * W + x) * 4 + 3] > 38) {
+          var gx = Math.floor(x / STEP);
+          ink[gy * gw + gx] = 1;
+          inkCells.push({ x: x, y: y });
+        }
+      }
+    }
+
+    var totalInk = inkCells.length;
+    var cellsAround = Math.ceil(TOL / STEP);
+    var r2 = cellsAround * cellsAround;
+
+    function hasInkNear(px, py) {
+      var cx = Math.floor(px / STEP);
+      var cy = Math.floor(py / STEP);
+      for (var dy = -cellsAround; dy <= cellsAround; dy++) {
+        var ny = cy + dy;
+        if (ny < 0 || ny >= gh) continue;
+        for (var dx = -cellsAround; dx <= cellsAround; dx++) {
+          if (dx * dx + dy * dy > r2) continue;
+          var nx = cx + dx;
+          if (nx < 0 || nx >= gw) continue;
+          if (ink[ny * gw + nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    var views = VIEW_IDS.map(function (id) {
+      var segments = mappedSegments(ticket, id);
+      var samples = 0;
+      var covered = 0;
+      segments.forEach(function (s) {
+        var len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+        var n = Math.max(2, Math.ceil(len / 4));
+        for (var k = 0; k < n; k++) {
+          var t = n === 1 ? 0 : k / (n - 1);
+          var px = s.x1 + (s.x2 - s.x1) * t;
+          var py = s.y1 + (s.y2 - s.y1) * t;
+          samples++;
+          if (hasInkNear(px, py)) covered++;
+        }
+      });
+      return {
+        id: id,
+        name: VIEW_MAP[id].short,
+        segments: segments,
+        zone: VIEW_MAP[id].zone,
+        recall: samples ? covered / samples : 0,
+        zoneInk: 0,
+        nearInk: 0
+      };
+    });
+
+    function viewAt(px, py) {
+      for (var k = 0; k < views.length; k++) {
+        var z = views[k].zone;
+        if (px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) return views[k];
+      }
+      return null;
+    }
+
+    var extraInk = 0;
+    inkCells.forEach(function (cell) {
+      var v = viewAt(cell.x, cell.y);
+      if (!v) {
+        extraInk++;
+        return;
+      }
+      v.zoneInk++;
+      var best = Infinity;
+      for (var k = 0; k < v.segments.length; k++) {
+        var d = distToSegment(cell.x, cell.y, v.segments[k]);
+        if (d < best) best = d;
+      }
+      if (best <= TOL) v.nearInk++;
+    });
+
+    var totalPenalty = 0;
+    var fsum = 0;
+    var filled = 0;
+    var viewResults = views.map(function (v) {
+      var precision = v.zoneInk ? v.nearInk / v.zoneInk : 0;
+      var f1 = (v.recall > 0 && precision > 0)
+        ? (2 * v.recall * precision) / (v.recall + precision)
+        : 0;
+      var empty = v.recall < 0.08 || v.zoneInk === 0;
+      var penalty;
+      if (empty || f1 < 0.3) penalty = 3;
+      else if (f1 < 0.55) penalty = 2;
+      else if (f1 < 0.75) penalty = 1;
+      else penalty = 0;
+      if (!empty) filled++;
+      totalPenalty += penalty;
+      fsum += f1;
+      return {
+        id: v.id,
+        name: v.name,
+        recall: v.recall,
+        precision: precision,
+        f1: f1,
+        empty: empty,
+        penalty: penalty
+      };
+    });
+
+    var extraPenalty = 0;
+    if (totalInk > 0 && extraInk > Math.max(120, totalInk * 0.12)) extraPenalty = 1;
+    var allPenalty = totalPenalty + extraPenalty;
+    var score = Math.max(1, Math.min(10, 10 - allPenalty));
+    var avgMatch = Math.round((fsum / views.length) * 100);
+
+    if (totalInk === 0 || filled === 0) score = 1;
+
+    return {
+      score: score,
+      empty: totalInk === 0,
+      filled: filled,
+      total: views.length,
+      avgMatch: avgMatch,
+      views: viewResults,
+      extraInk: extraInk,
+      extraPenalty: extraPenalty,
+      totalPenalty: totalPenalty,
+      allPenalty: allPenalty,
+      inkCells: totalInk
+    };
+  }
+
+  var VERDICTS = {
+    10: 'Идеально по ГОСТу. Комиссия на всякий случай проверила дважды.',
+    9: 'Почти эталон. Одна линия явно знает, где ей место.',
+    8: 'Уверенный чертёж. Невидимые рёбра не обиделись.',
+    7: 'Читается. Осевые линии слегка мечтают.',
+    6: 'Форма угадывается, проекции — уже нет.',
+    5: 'Три вида есть, но один из них — вид на ошибку.',
+    4: 'Рамка 5 мм соблюдена. На этом достижения заканчиваются.',
+    3: 'Что-то начерчено. Комиссия просит не показывать это преподавателю.',
+    2: 'Два балла. Проекции пока существуют только в воображении.',
+    1: 'Один балл. Виды угадываются, но комиссия не уверена.'
+  };
+
+  function verdictText(res) {
+    if (res.empty) return '1 балл. Работа не начата — по критериям БНТУ это законно.';
+    if (res.filled === 0) return '1 балл. Чертёж на полях не считается: ни один вид не опознан.';
+    var text = VERDICTS[res.score] || 'Чертёж принят с замечаниями.';
+    var missing = res.views.filter(function (v) { return v.empty; }).map(function (v) {
+      return 'вид ' + v.name.toLowerCase();
+    });
+    if (missing.length) text += ' Не хватает: ' + missing.join(', ') + '.';
+    if (res.extraPenalty) text += ' Лишние линии на полях — минус балл.';
+    return text;
+  }
+
+  var BEST_KEY = 'blank:v1:drawing:best';
+  var MODE_KEY = 'blank:v1:drawing:mode';
+
+  function saveBest(taskId, score) {
+    try {
+      var raw = window.localStorage.getItem(BEST_KEY);
+      var data = raw ? JSON.parse(raw) : {};
+      if (!data || typeof data !== 'object') data = {};
+      if (!data[taskId] || score > data[taskId]) {
+        data[taskId] = score;
+        window.localStorage.setItem(BEST_KEY, JSON.stringify(data));
+      }
+    } catch (error) { /* приватный режим — не страшно */ }
+  }
+
+  var verdict = document.getElementById('verdict');
+  var verdictScore = document.getElementById('verdictScore');
+  var verdictEyebrow = document.getElementById('verdictEyebrow');
+  var verdictTextNode = document.getElementById('verdictText');
+  var verdictBreak = document.getElementById('verdictBreak');
+  var verdictViews = document.getElementById('verdictViews');
+
+  /* ============================================================
+     СТАТИСТИКА ШТРИХОВ И ОЦЕНКА ОСТАЛЬНЫХ ПРЕДМЕТОВ
+     ============================================================ */
+
+  var taskStats = {};
+  var currentStrokeLength = 0;
+
+  function emptyStats() {
+    return {
+      strokes: 0,
+      pencilStrokes: 0, lineStrokes: 0, eraserStrokes: 0, brushStrokes: 0,
+      pencilLength: 0, lineLength: 0, eraserLength: 0, brushLength: 0,
+      colors: {}, waterModes: {}, grades: {}
+    };
+  }
+
+  function currentStats() {
+    var key = snapshotKey();
+    if (!taskStats[key]) taskStats[key] = emptyStats();
+    return taskStats[key];
+  }
+
+  function recordStroke(tool, length) {
+    var s = currentStats();
+    var len = isFinite(length) ? Math.max(0, length) : 0;
+    s.strokes++;
+    if (tool === 'pencil') {
+      s.pencilStrokes++;
+      s.pencilLength += len;
+      s.grades[state.pencilGrade] = true;
+    } else if (tool === 'line') {
+      s.lineStrokes++;
+      s.lineLength += len;
+      s.grades[state.pencilGrade] = true;
+    } else if (tool === 'eraser') {
+      s.eraserStrokes++;
+      s.eraserLength += len;
+    } else if (tool === 'brush') {
+      s.brushStrokes++;
+      s.brushLength += len;
+      s.colors[state.color] = true;
+      s.waterModes[state.water] = true;
+    }
+  }
+
+  function polylineLength(points) {
+    var total = 0;
+    for (var i = 1; i < points.length; i++) {
+      total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    }
+    return total;
+  }
+
+  function analyzeCanvas() {
+    var data = ctx.getImageData(0, 0, W, H).data;
+    var STEP = 2;
+    var ink = 0, semi = 0, coreInk = 0, maxAlpha = 0;
+    var histAll = new Array(16).fill(0);
+    var histCore = new Array(16).fill(0);
+    var sumX = 0, sumY = 0;
+    var minX = W, minY = H, maxX = 0, maxY = 0;
+    var quadrants = [0, 0, 0, 0];
+    var x, y;
+    for (y = 0; y < H; y += STEP) {
+      for (x = 0; x < W; x += STEP) {
+        var a0 = data[(y * W + x) * 4 + 3] / 255;
+        if (a0 > maxAlpha) maxAlpha = a0;
+      }
+    }
+    var coreCut = Math.max(0.35, maxAlpha * 0.86);
+    for (y = 0; y < H; y += STEP) {
+      for (x = 0; x < W; x += STEP) {
+        var idx = (y * W + x) * 4;
+        var a = data[idx + 3] / 255;
+        if (a <= 0.035) continue;
+        ink++;
+        var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        var lum = (0.299 * r + 0.587 * g + 0.114 * b) * a + 255 * (1 - a);
+        var bin = Math.max(0, Math.min(15, Math.floor(lum / 16)));
+        histAll[bin]++;
+        if (a >= coreCut) {
+          coreInk++;
+          histCore[bin]++;
+        }
+        if (a >= 0.06 && a <= 0.8) semi++;
+        sumX += x;
+        sumY += y;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        var qi = (x >= W / 2 ? 1 : 0) + (y >= H / 2 ? 2 : 0);
+        quadrants[qi]++;
+      }
+    }
+    if (!ink) {
+      return {
+        ink: 0, coreInk: 0, coverage: 0, semiShare: 0, centerOffset: 1, maxDim: 0,
+        quadrants: [0, 0, 0, 0], histAll: histAll, histCore: histCore,
+        centerX: 0, centerY: 0
+      };
+    }
+    var cx = sumX / ink, cy = sumY / ink;
+    return {
+      ink: ink,
+      coreInk: coreInk,
+      coverage: ink * STEP * STEP / (W * H),
+      semiShare: semi / ink,
+      centerOffset: Math.hypot((cx - W / 2) / (W / 2), (cy - H / 2) / (H / 2)),
+      maxDim: Math.max((maxX - minX) / W, (maxY - minY) / H),
+      quadrants: quadrants.map(function (v) { return v / ink; }),
+      histAll: histAll,
+      histCore: histCore,
+      centerX: cx,
+      centerY: cy
+    };
+  }
+
+  function histShare(hist, total, lo, hi) {
+    if (!total) return 0;
+    var sum = 0;
+    for (var bin = 0; bin < 16; bin++) {
+      var mid = bin * 16 + 8;
+      if (mid >= lo && mid < hi) sum += hist[bin];
+    }
+    return sum / total;
+  }
+
+  function paintTonesHist(m) {
+    return {
+      dark: histShare(m.histAll, m.ink, 0, 120),
+      mid: histShare(m.histAll, m.ink, 120, 192),
+      light: histShare(m.histAll, m.ink, 192, 256)
+    };
+  }
+
+  function toneCount(t) {
+    var n = 0;
+    if (t.dark >= 0.08) n++;
+    if (t.mid >= 0.08) n++;
+    if (t.light >= 0.08) n++;
+    return n;
+  }
+
+  /* Тональные группы выбранных карандашей: 2М/М, ТМ/Т, 2Т. */
+  function gradeTones(s) {
+    var g = (s && s.grades) || {};
+    var deep = !!(g['2M'] || g['M']);
+    var medium = !!(g['TM'] || g['T']);
+    var light = !!g['2T'];
+    return {
+      deep: deep,
+      medium: medium,
+      light: light,
+      count: (deep ? 1 : 0) + (medium ? 1 : 0) + (light ? 1 : 0)
+    };
+  }
+
+  var FIGURE_VERDICTS = {
+    10: 'Отличный академический рисунок: компоновка, светотень и штрих на месте.',
+    9: 'Сильная работа. Голова построена, тона разобраны, есть мелкие недочёты.',
+    8: 'Хороший рисунок: форма читается, светотень есть, детали можно усилить.',
+    7: 'Основа есть. Композиция и штрих неплохие, но объём проработан слабее.',
+    6: 'Рисунок начат уверенно, однако тона и детализации пока мало.',
+    5: 'Что-то уже видно, но до законченного рисунка работы ещё много.',
+    4: 'Есть отдельные линии и пятна, цельного образа пока нет.',
+    3: 'Пара штрихов на листе — комиссия ждёт продолжения.',
+    2: 'Совсем мало штриха. Работа только начинается.',
+    1: 'Один балл. Работа почти не начата — или на листе только точка.'
+  };
+
+  var COMPOSITION_VERDICTS = {
+    10: 'Отличная композиция: баланс, объём, врезки и штриховка на должном уровне.',
+    9: 'Сильная композиция. Немного не хватает чистовой проработки.',
+    8: 'Хорошая композиция: целое читается, тона и штриховка есть.',
+    7: 'Композиция сложилась, но объём и графика ещё сыроваты.',
+    6: 'Есть замысел и построение, но объём и штриховка проработаны слабо.',
+    5: 'Что-то строится, но композиция пока разваливается.',
+    4: 'Отдельные тела есть, но цельной композиции не получилось.',
+    3: 'Только начатые построения — комиссия ждёт продолжения.',
+    2: 'Совсем мало работы: пара линий и никакой композиции.',
+    1: 'Один балл. Работа почти не начата.'
+  };
+
+  var PAINTING_VERDICTS = {
+    10: 'Отличная акварель: богатый колорит, лессировки, объём и завершённый натюрморт.',
+    9: 'Сильная работа. Цвет и техника хороши, есть небольшие недочёты.',
+    8: 'Хорошая акварель: несколько цветов, слои и тональная проработка.',
+    7: 'Натюрморт читается, но колорит и лессировки можно усилить.',
+    6: 'Есть цвет и форма, но акварельная техника пока простая.',
+    5: 'Что-то уже написано, но работа сырая и не закончена.',
+    4: 'Отдельные мазки и пятна, цельного натюрморта пока нет.',
+    3: 'Пара мазков — комиссия ждёт продолжения.',
+    2: 'Совсем мало живописи: работа только начинается.',
+    1: 'Один балл. Работа почти не начата.'
+  };
+
+  function emptyResult(breakdownLabels, chipNames) {
+    return {
+      score: 1,
+      empty: true,
+      breakdown: breakdownLabels.map(function (item) {
+        return { label: item.label, value: '0 / ' + item.max };
+      }),
+      chips: chipNames.map(function (name) {
+        return { name: name, value: '—', empty: true };
+      }),
+      verdict: '1 балл. Работа не начата — по критериям БНТУ это законно.'
+    };
+  }
+
+  function scoreFigure() {
+    var m = analyzeCanvas();
+    var s = currentStats();
+    var labels = [
+      { label: 'Компоновка', max: 2 },
+      { label: 'Тон', max: 3 },
+      { label: 'Штрих', max: 3 },
+      { label: 'Завершённость', max: 2 }
+    ];
+    if (!m.ink) return emptyResult(labels, ['Покрытие', 'Штрихов', 'Тонов']);
+
+    var workStrokes = s.pencilStrokes + s.lineStrokes;
+    var lineLen = s.pencilLength + s.lineLength;
+    var comp = 0;
+    if (m.centerOffset <= 0.32) comp++;
+    if (m.maxDim >= 0.32 && m.maxDim <= 0.94) comp++;
+
+    var t = gradeTones(s);
+    var tone = 0;
+    if (t.count >= 1) tone++;
+    if (t.count >= 2 || workStrokes >= 8) tone++;
+    if (t.count >= 3 || (t.count >= 2 && workStrokes >= 6) || (workStrokes >= 16 && m.coverage >= 0.02)) tone++;
+
+    var stroke = 0;
+    if (m.coverage >= 0.005) stroke++;
+    if (workStrokes >= 6) stroke++;
+    if (lineLen / W >= 1.8) stroke++;
+
+    var finish = 0;
+    if (m.coverage >= 0.02) finish++;
+    if (workStrokes >= 12 || m.coverage >= 0.06) finish++;
+
+    var score = Math.max(1, Math.min(10, comp + tone + stroke + finish));
+    return {
+      score: score,
+      empty: false,
+      breakdown: [
+        { label: 'Компоновка', value: comp + ' / 2' },
+        { label: 'Тон', value: tone + ' / 3' },
+        { label: 'Штрих', value: stroke + ' / 3' },
+        { label: 'Завершённость', value: finish + ' / 2' }
+      ],
+      chips: [
+        { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
+        { name: 'Штрихов', value: String(workStrokes) },
+        { name: 'Тонов', value: String(t.count) }
+      ],
+      verdict: FIGURE_VERDICTS[score] || FIGURE_VERDICTS[1]
+    };
+  }
+
+  function scoreComposition() {
+    var m = analyzeCanvas();
+    var s = currentStats();
+    var labels = [
+      { label: 'Компоновка', max: 3 },
+      { label: 'Объём', max: 3 },
+      { label: 'Штриховка', max: 2 },
+      { label: 'Завершённость', max: 2 }
+    ];
+    if (!m.ink) return emptyResult(labels, ['Покрытие', 'Штрихов', 'Баланс']);
+
+    var comp = 0;
+    if (m.centerOffset <= 0.30) comp++;
+    if (m.maxDim >= 0.35 && m.maxDim <= 0.96) comp++;
+    var minQ = Math.min.apply(null, m.quadrants);
+    if (minQ >= 0.04) comp++;
+
+    var t = gradeTones(s);
+    var build = 0;
+    if (t.count >= 1) build++;
+    if (t.count >= 2 || s.pencilStrokes >= 8) build++;
+    if (t.count >= 3 || (t.count >= 2 && s.pencilStrokes >= 6) ||
+      (s.pencilStrokes >= 16 && m.coverage >= 0.03)) build++;
+
+    var hatch = 0;
+    if (s.pencilStrokes >= 6) hatch++;
+    if (s.pencilLength / W >= 1.5) hatch++;
+
+    var finish = 0;
+    if (m.coverage >= 0.02) finish++;
+    if (s.pencilStrokes >= 12 || m.coverage >= 0.06) finish++;
+
+    var score = Math.max(1, Math.min(10, comp + build + hatch + finish));
+    return {
+      score: score,
+      empty: false,
+      breakdown: [
+        { label: 'Компоновка', value: comp + ' / 3' },
+        { label: 'Объём', value: build + ' / 3' },
+        { label: 'Штриховка', value: hatch + ' / 2' },
+        { label: 'Завершённость', value: finish + ' / 2' }
+      ],
+      chips: [
+        { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
+        { name: 'Штрихов', value: String(s.pencilStrokes) },
+        { name: 'Баланс', value: Math.round(minQ * 100) + '%' }
+      ],
+      verdict: COMPOSITION_VERDICTS[score] || COMPOSITION_VERDICTS[1]
+    };
+  }
+
+  function scorePainting() {
+    var m = analyzeCanvas();
+    var s = currentStats();
+    var labels = [
+      { label: 'Композиция', max: 2 },
+      { label: 'Колорит', max: 3 },
+      { label: 'Техника', max: 3 },
+      { label: 'Завершённость', max: 2 }
+    ];
+    if (!m.ink) return emptyResult(labels, ['Цветов', 'Мазков', 'Тонов']);
+
+    var colorCount = Object.keys(s.colors).length;
+    var modesCount = Object.keys(s.waterModes).length;
+    var t = paintTonesHist(m);
+    var tones = toneCount(t);
+
+    var comp = 0;
+    if (m.coverage >= 0.015 && m.maxDim >= 0.30) comp++;
+    if (m.centerOffset <= 0.32) comp++;
+
+    var color = 0;
+    if (colorCount >= 2) color++;
+    if (colorCount >= 3) color++;
+    if (colorCount >= 4) color++;
+
+    var tech = 0;
+    if (s.brushStrokes >= 3) tech++;
+    if (m.semiShare >= 0.22) tech++;
+    if (tones >= 2 || modesCount >= 2) tech++;
+
+    var finish = 0;
+    if (m.coverage >= 0.025) finish++;
+    if (s.brushStrokes >= 8 || m.coverage >= 0.06) finish++;
+
+    var score = Math.max(1, Math.min(10, comp + color + tech + finish));
+    return {
+      score: score,
+      empty: false,
+      breakdown: [
+        { label: 'Композиция', value: comp + ' / 2' },
+        { label: 'Колорит', value: color + ' / 3' },
+        { label: 'Техника', value: tech + ' / 3' },
+        { label: 'Завершённость', value: finish + ' / 2' }
+      ],
+      chips: [
+        { name: 'Цветов', value: String(colorCount) },
+        { name: 'Мазков', value: String(s.brushStrokes) },
+        { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
+        { name: 'Тонов', value: String(tones) }
+      ],
+      verdict: PAINTING_VERDICTS[score] || PAINTING_VERDICTS[1]
+    };
+  }
+
+  function scoreCurrent() {
+    var mode = activeMode();
+    var task = activeTask();
+    if (hasReference(task)) {
+      var r = scoreBoard();
+      if (!r) return null;
+      return {
+        score: r.score,
+        empty: r.empty,
+        breakdown: [
+          { label: 'Виды', value: r.filled + ' / ' + r.total },
+          { label: 'Совпадение', value: r.avgMatch + '%' },
+          { label: 'Лишние линии', value: r.extraPenalty ? '−1' : 'нет' },
+          { label: 'Штраф', value: r.allPenalty ? '−' + r.allPenalty : '0' }
+        ],
+        chips: r.views.map(function (v) {
+          return {
+            name: v.name,
+            value: v.empty ? '—' : Math.round(v.f1 * 100) + '%',
+            empty: v.empty
+          };
+        }),
+        verdict: verdictText(r)
+      };
+    }
+    if (mode.id === 'zhivopis') return scorePainting();
+    if (mode.id === 'risunok') return scoreFigure();
+    return scoreComposition();
+  }
+
+  function hideVerdict() {
+    if (verdict) verdict.hidden = true;
+  }
+
+  function showVerdict(res) {
+    var task = activeTask();
+    if (!verdict || !res) return;
+    verdictScore.textContent = String(res.score);
+    verdictEyebrow.textContent = 'Проверено · билет № ' + task.num + ' · ' + task.name;
+    verdictTextNode.textContent = res.verdict || verdictText(res);
+
+    verdictBreak.innerHTML = (res.breakdown || []).map(function (item) {
+      return '<div><dt>' + item.label + '</dt><dd>' + item.value + '</dd></div>';
+    }).join('');
+
+    verdictViews.innerHTML = (res.chips || []).map(function (item) {
+      return '<span class="vchip' + (item.empty ? ' is-empty' : '') + '">' +
+        item.name + ' <b>' + item.value + '</b></span>';
+    }).join('');
+
+    verdict.hidden = false;
+    saveBest(task.id, res.score);
+    announce('Оценка ' + res.score + ' из 10. ' + (res.verdict || verdictText(res)));
+  }
+
+  /* ============================================================
+     ПРЕДМЕТЫ, БИЛЕТЫ И ЗАДАНИЯ В ИНТЕРФЕЙСЕ
+     ============================================================ */
+
+  var tabsBox = document.getElementById('subjectTabs');
+  var ticketsBox = document.getElementById('tickets');
+  var ticketIso = document.getElementById('ticketIso');
+  var ticketMeta = document.getElementById('ticketMeta');
+  var ticketTask = document.getElementById('ticketTask');
+  var answerBtn = document.getElementById('answerBtn');
+  var checkBtn = document.getElementById('checkBtn');
+  var soonNote = document.getElementById('soonNote');
+  var colorGroup = document.getElementById('colorGroup');
+  var modeButtons = [];
+  var taskButtons = [];
+
+  function renderModes() {
+    if (!tabsBox) return;
+    tabsBox.innerHTML = MODES.map(function (mode, i) {
+      return '<button type="button" class="tab" data-mode="' + i + '" ' +
+        'aria-pressed="' + (i === currentMode) + '" title="' + mode.material + '">' +
+        mode.name + '</button>';
+    }).join('');
+    modeButtons = Array.prototype.slice.call(tabsBox.querySelectorAll('.tab'));
+    modeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activateMode(Number(button.getAttribute('data-mode')));
+      });
+    });
+  }
+
+  function renderTasks() {
+    if (!ticketsBox) return;
+    var mode = activeMode();
+    if (mode.tasks.length <= 1) {
+      ticketsBox.hidden = true;
+      ticketsBox.innerHTML = '';
+      taskButtons = [];
+      return;
+    }
+    ticketsBox.hidden = false;
+    ticketsBox.innerHTML = mode.tasks.map(function (t, i) {
+      return '<button type="button" class="ticket-chip" data-task="' + i + '" ' +
+        'aria-pressed="' + (i === currentTask) + '" aria-label="Билет ' + t.num + ': ' + t.name + '" ' +
+        'title="' + t.name + '">' + t.num + '</button>';
+    }).join('');
+    taskButtons = Array.prototype.slice.call(ticketsBox.querySelectorAll('.ticket-chip'));
+    taskButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activateTask(Number(button.getAttribute('data-task')));
+      });
+    });
+  }
+
+  function ticketHtml(mode, task) {
+    var taskText = task.task;
+    var required = task.required;
+    if (!taskText && hasReference(task)) {
+      taskText = 'По аксонометрическому изображению объекта, выполненному в прямоугольной изометрии ' +
+        'со всеми необходимыми размерами и надписями, дающими однозначное представление о данном ' +
+        'объекте, на формате А3 вычертить три его проекции: вид сверху, вид спереди и вид сбоку.';
+      required = 'В ортогональных проекциях с помощью линий видимого и невидимого контура ' +
+        'изобразить все элементы объекта в соответствии с размерами, указанными в аксонометрии, ' +
+        'без их нанесения на чертеже. Провести осевые линии, вычертить рамку 5 мм со всех сторон.';
+    }
+    var html = '<div class="ticket__sub">для вступительного испытания по этапу «' +
+      mode.name + '» дисциплины «Творчество»</div>';
+    var title = task.name;
+    if (hasReference(task) && task.dims) title += ' · ' + task.dims;
+    html += '<div class="ticket__name">' + title + '</div>';
+    if (taskText) {
+      html += '<p><b class="tt-label">ЗАДАЧА:</b> ' + taskText + '</p>';
+    }
+    if (required) {
+      html += '<p><b class="tt-label">ТРЕБУЕТСЯ:</b> ' + required + '</p>';
+    }
+    html += '<p><b class="tt-label">МАТЕРИАЛ:</b> ' + mode.material + '</p>';
+    return html;
+  }
+
+  function renderTaskInfo() {
+    var mode = activeMode();
+    var task = activeTask();
+    var scored = hasReference(task);
+
+    modeButtons.forEach(function (button, i) {
+      button.setAttribute('aria-pressed', String(i === currentMode));
+    });
+    taskButtons.forEach(function (button, i) {
+      button.setAttribute('aria-pressed', String(i === currentTask));
+    });
+
+    if (ticketIso) {
+      if (task.boxes && task.views) {
+        ticketIso.hidden = false;
+        ticketIso.innerHTML = isoSvg(task);
+      } else {
+        ticketIso.hidden = true;
+        ticketIso.innerHTML = '';
+      }
+    }
+    if (ticketMeta) ticketMeta.textContent = 'Экзаменационный билет № ' + task.num;
+    if (ticketTask) ticketTask.innerHTML = ticketHtml(mode, task);
+    if (answerBtn) answerBtn.hidden = !scored;
+    if (checkBtn) checkBtn.hidden = false;
+    if (soonNote) soonNote.hidden = true;
+    board.setAttribute('aria-label', 'Лист для предмета «' + mode.name + '»');
+  }
+
+  function boardHasInk() {
+    var data = ctx.getImageData(0, 0, W, H).data;
+    for (var i = 3; i < data.length; i += 4) {
+      if (data[i] > 20) return true;
+    }
+    return false;
+  }
+
+  function saveSnapshot() {
+    var key = snapshotKey();
+    if (boardHasInk()) {
+      try { snapshots[key] = board.toDataURL('image/png'); } catch (error) { /* ок */ }
+    } else {
+      delete snapshots[key];
+    }
+  }
+
+  function restoreSnapshot() {
+    var key = snapshotKey();
+    if (!snapshots[key]) return;
+    var img = new Image();
+    img.onload = function () {
+      if (snapshotKey() !== key) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+    };
+    img.src = snapshots[key];
+  }
+
+  function activateTask(index, opts) {
+    opts = opts || {};
+    var mode = activeMode();
+    if (index < 0 || index >= mode.tasks.length) return;
+    if (index === currentTask && !opts.force) return;
+
+    if (!opts.force) saveSnapshot();
+    currentTask = index;
+    applySheetSize();
+    drawAnswer(false);
+    hideVerdict();
+    drawPaper();
+    renderTasks();
+    renderTaskInfo();
+    ctx.clearRect(0, 0, W, H);
+    pctx.clearRect(0, 0, W, H);
+    restoreSnapshot();
+    fitSheet();
+    try { window.localStorage.setItem('blank:v1:drawing:task:' + mode.id, activeTask().id); } catch (error) { /* ок */ }
+    if (!opts.quiet) announce('Билет ' + activeTask().num + ': ' + activeTask().name);
+  }
+
+  function activateMode(index, opts) {
+    opts = opts || {};
+    if (index < 0 || index >= MODES.length) return;
+    if (index === currentMode && !opts.force) return;
+
+    if (!opts.force) saveSnapshot();
+    currentMode = index;
+    var mode = activeMode();
+    currentTask = 0;
+    try {
+      var saved = window.localStorage.getItem('blank:v1:drawing:task:' + mode.id);
+      if (saved) {
+        for (var i = 0; i < mode.tasks.length; i++) {
+          if (mode.tasks[i].id === saved) { currentTask = i; break; }
+        }
+      }
+    } catch (error) { /* ок */ }
+
+    applySheetSize();
+    applyModeTools(opts.quiet);
+    drawAnswer(false);
+    hideVerdict();
+    drawPaper();
+    renderModes();
+    renderTasks();
+    renderTaskInfo();
+    ctx.clearRect(0, 0, W, H);
+    pctx.clearRect(0, 0, W, H);
+    restoreSnapshot();
+    fitSheet();
+    try { window.localStorage.setItem(MODE_KEY, mode.id); } catch (error) { /* ок */ }
+    if (!opts.quiet) announce('Предмет: ' + mode.name + '. ' + mode.material);
+  }
+
+  /* ============================================================
+     ИНСТРУМЕНТЫ И РИСОВАНИЕ
+     ============================================================ */
+
+  var CONFIG = {
+    palette: [
+      { hex: '#235386', name: 'Кобальт' },
+      { hex: '#A83226', name: 'Краплак' },
+      { hex: '#C97B22', name: 'Охра' },
+      { hex: '#E0B32C', name: 'Кадмий' },
+      { hex: '#2F6E48', name: 'Зелень' },
+      { hex: '#5C4191', name: 'Фиолет' },
+      { hex: '#7A4B26', name: 'Умбра' },
+      { hex: '#1A2026', name: 'Сажа' }
+    ],
+    defaultColor: '#235386',
+    sizes: {
+      pencil: { value: 3, min: 1, max: 24, presets: [2, 3, 5] },
+      eraser: { value: 14, min: 4, max: 50, presets: [8, 14, 22] },
+      line: { value: 2, min: 1, max: 24, presets: [1, 2, 3] },
+      brush: { value: 12, min: 2, max: 48, presets: [6, 12, 20] }
+    },
+    presetKeys: ['s', 'm', 'l'],
+    palmAfterPenMs: 1200,
+    smoothing: { minStep: 0.35, sharpCos: 0.5 }
+  };
+
+  /* Тона по шкале твёрдости: 2М≈2B, М≈B, ТМ≈HB, Т≈H, 2Т≈2H. */
+  var PENCIL_GRADES = {
+    '2M': { label: '2М', hb: '2B', rgb: [30, 30, 27], width: 1.16, base: 0.72, pattern: 0.75, speck: 210 },
+    'M': { label: 'М', hb: 'B', rgb: [37, 37, 33], width: 1.10, base: 0.63, pattern: 0.70, speck: 175 },
+    'TM': { label: 'ТМ', hb: 'HB', rgb: [48, 48, 44], width: 1.02, base: 0.54, pattern: 0.64, speck: 140 },
+    'T': { label: 'Т', hb: 'H', rgb: [66, 66, 61], width: 0.96, base: 0.42, pattern: 0.54, speck: 100 },
+    '2T': { label: '2Т', hb: '2H', rgb: [88, 88, 82], width: 0.90, base: 0.34, pattern: 0.44, speck: 65 }
+  };
+
+  function pencilGrade() {
+    return PENCIL_GRADES[state.pencilGrade] || PENCIL_GRADES.TM;
+  }
+
+  var state = {
+    tool: 'pencil',
+    sizes: {
+      pencil: CONFIG.sizes.pencil.value,
+      eraser: CONFIG.sizes.eraser.value,
+      line: CONFIG.sizes.line.value,
+      brush: CONFIG.sizes.brush.value
+    },
+    color: CONFIG.defaultColor,
+    water: 'normal',
+    pencilGrade: 'TM'
+  };
+
+  var activeId = null;
+  var startPt = null;
+  var lastPt = null;
+  var lastMid = null;
+  var nowPt = null;
+  var prevDirX = 0;
+  var prevDirY = 0;
+  var penActive = false;
+  var penSeenAt = -1e9;
+
+  var STORAGE_KEY = 'blank:v1:drawing:settings3';
+  var VALID_TOOLS = { pencil: true, eraser: true, line: true, brush: true };
+
+  function isHex(value) {
+    return /^#[0-9a-f]{6}$/i.test(String(value || ''));
+  }
+
+  function clampFor(tool, value) {
+    var config = CONFIG.sizes[tool] || CONFIG.sizes.pencil;
+    var number = Math.round(Number(value));
+    if (!isFinite(number)) return config.value;
+    return Math.max(config.min, Math.min(config.max, number));
+  }
+
+  function restoreSettings() {
+    var data = null;
+    try {
+      data = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (error) {
+      data = null;
+    }
+    if (!data || typeof data !== 'object') return;
+    if (VALID_TOOLS[data.tool]) state.tool = data.tool;
+    if (isHex(data.color)) state.color = String(data.color).toLowerCase();
+    if (data.water === 'dry' || data.water === 'normal' || data.water === 'wet') {
+      state.water = data.water;
+    }
+    if (PENCIL_GRADES[data.pencilGrade]) state.pencilGrade = data.pencilGrade;
+    if (data.sizes && typeof data.sizes === 'object') {
+      ['pencil', 'eraser', 'line', 'brush'].forEach(function (tool) {
+        state.sizes[tool] = clampFor(tool, data.sizes[tool]);
+      });
+    }
+  }
+
+  function snapshot() {
+    return {
+      tool: state.tool,
+      size: activeSize(),
+      color: state.color,
+      water: state.water,
+      pencilGrade: state.pencilGrade,
+      mode: activeMode().id,
+      task: activeTask().id,
+      focus: focusOn()
+    };
+  }
+
+  function commit() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        tool: state.tool,
+        sizes: state.sizes,
+        color: state.color,
+        water: state.water,
+        pencilGrade: state.pencilGrade
+      }));
+    } catch (error) { /* хранилище недоступно — рисуем дальше */ }
+    if (window.CustomEvent) {
+      document.dispatchEvent(new window.CustomEvent('drawing:change', { detail: snapshot() }));
+    }
+  }
+
+  function pxScale() {
+    var rect = board.getBoundingClientRect();
+    return rect.width > 0 ? W / rect.width : 1;
+  }
+
+  function pointOf(event) {
+    var rect = board.getBoundingClientRect();
+    var kx = rect.width > 0 ? W / rect.width : 1;
+    var ky = rect.height > 0 ? H / rect.height : 1;
+    return {
+      x: (event.clientX - rect.left) * kx,
+      y: (event.clientY - rect.top) * ky
+    };
+  }
+
+  function activeSize() {
+    return state.sizes[state.tool] || CONFIG.sizes.pencil.value;
+  }
+
+  function pressureOf(event) {
+    if (event && event.pointerType === 'pen' && event.pressure > 0) {
+      return Math.max(0.15, Math.min(1, event.pressure));
+    }
+    return 0.5;
+  }
+
+  /* ---------- процедурные текстуры графита и ластика ---------- */
+
+  var graphiteTiles = {};
+  var eraserTile = null;
+  var currentPoints = [];
+  var currentRealPressure = false;
+  var lastErasePt = null;
+
+  function makeGraphiteTile(gradeKey) {
+    var params = PENCIL_GRADES[gradeKey] || PENCIL_GRADES.TM;
+    var rgb = params.rgb;
+    var size = 96;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var g = canvas.getContext('2d');
+    var img = g.createImageData(size, size);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var i = (y * size + x) * 4;
+        var alpha = 0.86 + Math.random() * 0.14;
+        /* Шероховатость бумаги: редкие светлые «пропуски» грифеля. */
+        if (Math.random() < 0.11) alpha *= 0.22 + Math.random() * 0.4;
+        img.data[i] = rgb[0];
+        img.data[i + 1] = rgb[1];
+        img.data[i + 2] = rgb[2];
+        img.data[i + 3] = Math.round(Math.min(1, alpha) * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    /* Мелкие крупинки графита: у мягких карандашей их больше. */
+    var dark = Math.max(0, Math.round(rgb[0] * 0.78)) + ',' +
+      Math.max(0, Math.round(rgb[1] * 0.78)) + ',' +
+      Math.max(0, Math.round(rgb[2] * 0.78));
+    for (var s = 0; s < params.speck; s++) {
+      g.fillStyle = 'rgba(' + dark + ',' + (0.16 + Math.random() * 0.3).toFixed(2) + ')';
+      g.fillRect(Math.random() * size, Math.random() * size,
+        1 + Math.random() * 1.2, 1 + Math.random() * 1.2);
+    }
+    return canvas;
+  }
+
+  function graphiteTileFor(gradeKey) {
+    var key = PENCIL_GRADES[gradeKey] ? gradeKey : 'TM';
+    if (!graphiteTiles[key]) graphiteTiles[key] = makeGraphiteTile(key);
+    return graphiteTiles[key];
+  }
+
+  function makeEraserTile() {
+    var size = 128;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var g = canvas.getContext('2d');
+    var img = g.createImageData(size, size);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var dx = (x + 0.5) / size * 2 - 1;
+        var dy = (y + 0.5) / size * 2 - 1;
+        var r = Math.hypot(dx, dy);
+        var ang = Math.atan2(dy, dx);
+        var edge = 0.86 + 0.045 * Math.sin(ang * 5 + 1.7) + 0.035 * Math.sin(ang * 9 + 0.4);
+        var alpha = 0;
+        if (r < edge) {
+          var fade = r > edge - 0.2 ? Math.max(0, (edge - r) / 0.2) : 1;
+          alpha = fade * (0.84 + Math.random() * 0.16);
+          if (Math.random() < 0.06) alpha *= 0.4;
+        }
+        var i = (y * size + x) * 4;
+        img.data[i] = 255;
+        img.data[i + 1] = 255;
+        img.data[i + 2] = 255;
+        img.data[i + 3] = Math.round(alpha * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  function ensureTiles() {
+    if (!eraserTile) eraserTile = makeEraserTile();
+  }
+
+  function tracePolygon(target, pts) {
+    if (!pts || pts.length < 2) return false;
+    target.beginPath();
+    target.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var xc = (pts[i][0] + pts[i + 1][0]) / 2;
+      var yc = (pts[i][1] + pts[i + 1][1]) / 2;
+      target.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
+    }
+    var last = pts[pts.length - 1];
+    target.lineTo(last[0], last[1]);
+    target.closePath();
+    return true;
+  }
+
+  function strokeOutline(points, tool, realPressure) {
+    var pf = window.perfectFreehand;
+    if (!pf || typeof pf.getStroke !== 'function' || !points.length) return [];
+    var base = state.sizes[tool] * pxScale();
+    var options;
+    if (tool === 'brush') {
+      options = {
+        size: base,
+        thinning: 0.5,
+        smoothing: 0.65,
+        streamline: 0.5,
+        simulatePressure: !realPressure,
+        start: { taper: base * 0.35 },
+        end: { taper: base * 0.55 }
+      };
+    } else {
+      var grade = pencilGrade();
+      base *= grade.width;
+      options = {
+        size: base,
+        thinning: 0.52,
+        smoothing: 0.56,
+        streamline: 0.42,
+        simulatePressure: !realPressure,
+        start: { taper: base * 0.7 },
+        end: { taper: base * 1.15 }
+      };
+    }
+    return pf.getStroke(points, options);
+  }
+
+  function drawPencilStroke(target, outline) {
+    if (!outline || !outline.length) return;
+    var grade = pencilGrade();
+    var tile = graphiteTileFor(state.pencilGrade);
+    target.save();
+    target.globalCompositeOperation = 'source-over';
+    target.globalAlpha = 1;
+    if (!tracePolygon(target, outline)) {
+      target.restore();
+      return;
+    }
+    target.fillStyle = 'rgba(' + grade.rgb.join(',') + ',' + grade.base.toFixed(2) + ')';
+    target.fill();
+    var pattern = target.createPattern(tile, 'repeat');
+    if (pattern) {
+      target.globalAlpha = grade.pattern;
+      target.fillStyle = pattern;
+      target.fill();
+    }
+    target.restore();
+  }
+
+  function drawBrushStroke(target, outline) {
+    if (!outline || !outline.length) return;
+    target.save();
+    target.globalCompositeOperation = 'source-over';
+    target.globalAlpha = 0.82;
+    target.fillStyle = state.color;
+    if (tracePolygon(target, outline)) target.fill();
+    target.restore();
+  }
+
+  function renderFreehandStroke(target, points, tool, realPressure) {
+    var outline = strokeOutline(points, tool, realPressure);
+    if (tool === 'brush') drawBrushStroke(target, outline);
+    else drawPencilStroke(target, outline);
+  }
+
+  function appendPoint(points, event) {
+    var p = pointOf(event);
+    var last = points[points.length - 1];
+    if (last && Math.hypot(last[0] - p.x, last[1] - p.y) < 0.35) return;
+    points.push([p.x, p.y, pressureOf(event)]);
+  }
+
+  /* ---------- акварель: мягкие штампы, лессировки и влажность ---------- */
+
+  var waterMask = null;
+  var waterTints = {};
+  var waterCanvas = null;
+  var waterCtx = null;
+  var lastWaterPt = null;
+  var currentPressure = 0.5;
+  var waterBounds = null;
+
+  var WATER_PRESETS = {
+    dry: { opacity: 1.0, spacing: 0.24, scale: 0.90, stampAlpha: 0.95, halo: 0, jitter: 0.14, dabs: 2, edge: 0.5, mottle: 0.30, grain: 0.03 },
+    normal: { opacity: 0.98, spacing: 0.15, scale: 1.05, stampAlpha: 0.94, halo: 0, jitter: 0.16, dabs: 3, edge: 0.5, mottle: 0.22, grain: 0.015 },
+    wet: { opacity: 0.82, spacing: 0.11, scale: 1.22, stampAlpha: 0.86, halo: 0.035, jitter: 0.22, dabs: 4, edge: 0.55, mottle: 0.16, grain: 0.008 }
+  };
+  var WATER_NAMES = { dry: 'Сухо', normal: 'Обычно', wet: 'Мокро' };
+
+  function waterPreset() {
+    return WATER_PRESETS[state.water] || WATER_PRESETS.normal;
+  }
+
+  function noteWaterBounds(x, y, r) {
+    if (!waterBounds) {
+      waterBounds = { minX: x - r, minY: y - r, maxX: x + r, maxY: y + r };
+      return;
+    }
+    if (x - r < waterBounds.minX) waterBounds.minX = x - r;
+    if (y - r < waterBounds.minY) waterBounds.minY = y - r;
+    if (x + r > waterBounds.maxX) waterBounds.maxX = x + r;
+    if (y + r > waterBounds.maxY) waterBounds.maxY = y + r;
+  }
+
+  function makeWaterMask() {
+    var size = 128;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var g = canvas.getContext('2d');
+    var img = g.createImageData(size, size);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var dx = (x + 0.5) / size * 2 - 1;
+        var dy = (y + 0.5) / size * 2 - 1;
+        var r = Math.hypot(dx, dy);
+        var ang = Math.atan2(dy, dx);
+        var edge = 0.86 + 0.055 * Math.sin(ang * 4 + 0.8) +
+          0.04 * Math.sin(ang * 7 + 2.1) + 0.025 * Math.sin(ang * 11 + 0.3);
+        var alpha = 0;
+        if (r < edge) {
+          var soft = r > edge * 0.72 ? (edge - r) / (edge * 0.28) : 1;
+          soft = Math.max(0, Math.min(1, soft));
+          alpha = Math.pow(soft, 0.72);
+        }
+        var i = (y * size + x) * 4;
+        img.data[i] = 255;
+        img.data[i + 1] = 255;
+        img.data[i + 2] = 255;
+        img.data[i + 3] = Math.round(alpha * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  /* Плавные «облака» пигмента для неравномерности заливки. */
+  var cloudField = null;
+  function ensureCloudField() {
+    if (cloudField) return;
+    var size = 96, cells = 12;
+    var grid = [];
+    for (var gy = 0; gy < cells; gy++) {
+      grid.push([]);
+      for (var gx = 0; gx < cells; gx++) grid[gy].push(0.62 + Math.random() * 0.38);
+    }
+    function smooth(t) { return t * t * (3 - 2 * t); }
+    cloudField = new Float32Array(size * size);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var fx = x / size * cells, fy = y / size * cells;
+        var ix = Math.floor(fx), iy = Math.floor(fy);
+        var tx = smooth(fx - ix), ty = smooth(fy - iy);
+        var x1 = (ix + 1) % cells, y1 = (iy + 1) % cells;
+        var a = grid[iy][ix], b = grid[iy][x1];
+        var c = grid[y1][ix], d = grid[y1][x1];
+        var top = a + (b - a) * tx;
+        var bot = c + (d - c) * tx;
+        cloudField[y * size + x] = top + (bot - top) * ty;
+      }
+    }
+  }
+
+  function sampleCloud(x, y) {
+    var size = 96;
+    var xi = ((Math.floor(x) % size) + size) % size;
+    var yi = ((Math.floor(y) % size) + size) % size;
+    return cloudField[yi * size + xi];
+  }
+
+  function ensureWaterResources() {
+    if (!waterMask) waterMask = makeWaterMask();
+    if (!waterCanvas || waterCanvas.width !== W || waterCanvas.height !== H) {
+      waterCanvas = document.createElement('canvas');
+      waterCanvas.width = W;
+      waterCanvas.height = H;
+      waterCtx = waterCanvas.getContext('2d', { willReadFrequently: true });
+    }
+  }
+
+  function waterTint(color) {
+    ensureWaterResources();
+    if (waterTints[color]) return waterTints[color];
+    var canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    var g = canvas.getContext('2d');
+    g.drawImage(waterMask, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = color;
+    g.fillRect(0, 0, 128, 128);
+    waterTints[color] = canvas;
+    return canvas;
+  }
+
+  function stampWater(point, pressure) {
+    ensureWaterResources();
+    var preset = waterPreset();
+    var tint = waterTint(state.color);
+    var diameter = activeSize() * pxScale();
+    var pf = 0.78 + pressure * 0.44;
+    var radius = diameter / 2 * preset.scale * pf *
+      (1 - preset.jitter + Math.random() * preset.jitter * 2);
+    noteWaterBounds(point.x, point.y, radius * 1.45);
+
+    waterCtx.save();
+    waterCtx.globalCompositeOperation = 'source-over';
+    waterCtx.translate(point.x, point.y);
+    waterCtx.rotate(Math.random() * Math.PI * 2);
+    if (preset.halo > 0) {
+      waterCtx.globalAlpha = preset.halo;
+      var halo = radius * 1.3;
+      waterCtx.drawImage(tint, -halo, -halo, halo * 2, halo * 2);
+    }
+    var dabs = preset.dabs || 1;
+    for (var k = 0; k < dabs; k++) {
+      var rr = radius * (k === 0 ? 1 : 0.7 + Math.random() * 0.3);
+      var ox = k === 0 ? 0 : (Math.random() - 0.5) * radius * 0.5;
+      var oy = k === 0 ? 0 : (Math.random() - 0.5) * radius * 0.5;
+      waterCtx.globalAlpha = preset.stampAlpha * (k === 0 ? 1 : 0.8);
+      waterCtx.drawImage(tint, ox - rr, oy - rr, rr * 2, rr * 2);
+    }
+    waterCtx.restore();
+  }
+
+  /* Тёмный край высохшей акварели: усиливаем пигмент у границы мазка. */
+  function enhanceWaterEdges(preset) {
+    if (!waterBounds || !waterCtx) return;
+    var x0 = Math.max(0, Math.floor(waterBounds.minX));
+    var y0 = Math.max(0, Math.floor(waterBounds.minY));
+    var x1 = Math.min(W, Math.ceil(waterBounds.maxX));
+    var y1 = Math.min(H, Math.ceil(waterBounds.maxY));
+    var w = x1 - x0, h = y1 - y0;
+    if (w < 2 || h < 2) return;
+    var img;
+    try { img = waterCtx.getImageData(x0, y0, w, h); } catch (error) { return; }
+    var data = img.data;
+    var n = w * h;
+    var src = new Float32Array(n);
+    var tmp = new Float32Array(n);
+    var blur = new Float32Array(n);
+    var i;
+    for (i = 0; i < n; i++) src[i] = data[i * 4 + 3] / 255;
+
+    var rad = Math.max(3, Math.min(14, Math.round(activeSize() * pxScale() * 0.24)));
+    var count = rad * 2 + 1;
+    var x, y, sum;
+    for (y = 0; y < h; y++) {
+      var row = y * w;
+      sum = 0;
+      for (var kx = -rad; kx <= rad; kx++) {
+        var xx = kx < 0 ? 0 : (kx >= w ? w - 1 : kx);
+        sum += src[row + xx];
+      }
+      for (x = 0; x < w; x++) {
+        tmp[row + x] = sum / count;
+        var addX = x + rad + 1; if (addX >= w) addX = w - 1;
+        var remX = x - rad; if (remX < 0) remX = 0;
+        sum += src[row + addX] - src[row + remX];
+      }
+    }
+    for (x = 0; x < w; x++) {
+      sum = 0;
+      for (var ky = -rad; ky <= rad; ky++) {
+        var yy = ky < 0 ? 0 : (ky >= h ? h - 1 : ky);
+        sum += tmp[yy * w + x];
+      }
+      for (y = 0; y < h; y++) {
+        blur[y * w + x] = sum / count;
+        var addY = y + rad + 1; if (addY >= h) addY = h - 1;
+        var remY = y - rad; if (remY < 0) remY = 0;
+        sum += tmp[addY * w + x] - tmp[remY * w + x];
+      }
+    }
+
+    ensureCloudField();
+    var strength = preset.edge || 1;
+    var mottle = preset.mottle === undefined ? 0.85 : preset.mottle;
+    var grainAmt = preset.grain === undefined ? 0.05 : preset.grain;
+    var cloudScale = 14.5 / Math.max(8, activeSize() * pxScale());
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        var a = src[i];
+        if (a <= 0.004) continue;
+        var rim = Math.max(0, a - blur[i]) / (a + 0.06);
+        var cloud = sampleCloud((x0 + x) * cloudScale, (y0 + y) * cloudScale);
+        var interior = 1 - mottle * (1 - cloud);
+        var grain = 1 - grainAmt * Math.random();
+        var base = a * interior * grain;
+        var boost = Math.min(2.8, rim * strength * 3.2) * (0.62 + cloud * 0.6);
+        var boosted = base * (1 + boost);
+        data[i * 4 + 3] = Math.round(Math.min(1, boosted) * 255);
+      }
+    }
+    waterCtx.putImageData(img, x0, y0);
+  }
+
+  function waterSegment(a, b, pressure) {
+    var diameter = activeSize() * pxScale();
+    var step = Math.max(2, diameter * waterPreset().spacing);
+    var dist = Math.hypot(b.x - a.x, b.y - a.y);
+    var n = Math.max(1, Math.ceil(dist / step));
+    for (var i = 1; i <= n; i++) {
+      var t = i / n;
+      stampWater({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, pressure);
+    }
+  }
+
+  function renderWaterPreview() {
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    pctx.globalCompositeOperation = 'source-over';
+    pctx.globalAlpha = waterPreset().opacity;
+    pctx.drawImage(waterCanvas, 0, 0);
+    pctx.restore();
+  }
+
+  function beginWaterStroke(point, event) {
+    ensureWaterResources();
+    waterCtx.clearRect(0, 0, W, H);
+    pctx.clearRect(0, 0, W, H);
+    waterBounds = null;
+    currentStrokeLength = 0;
+    currentRealPressure = event.pointerType === 'pen' && event.pressure > 0;
+    currentPressure = pressureOf(event);
+    lastWaterPt = point;
+    stampWater(point, currentRealPressure ? currentPressure : 0.5);
+    renderWaterPreview();
+  }
+
+  function moveWaterStroke(point, event) {
+    currentPressure = pressureOf(event);
+    if (lastWaterPt) {
+      currentStrokeLength += Math.hypot(point.x - lastWaterPt.x, point.y - lastWaterPt.y);
+      waterSegment(lastWaterPt, point, currentRealPressure ? currentPressure : 0.5);
+    }
+    lastWaterPt = point;
+    renderWaterPreview();
+  }
+
+  function finishWaterStroke(event) {
+    var point = pointOf(event);
+    if (!isFinite(point.x) || !isFinite(point.y)) point = lastWaterPt || nowPt;
+    if (lastWaterPt) {
+      currentStrokeLength += Math.hypot(point.x - lastWaterPt.x, point.y - lastWaterPt.y);
+      waterSegment(lastWaterPt, point, currentRealPressure ? currentPressure : 0.5);
+    }
+    var preset = waterPreset();
+    enhanceWaterEdges(preset);
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = preset.opacity;
+    ctx.drawImage(waterCanvas, 0, 0);
+    ctx.restore();
+    if (waterCtx) waterCtx.clearRect(0, 0, W, H);
+    pctx.clearRect(0, 0, W, H);
+    lastWaterPt = null;
+    waterBounds = null;
+  }
+
+  /* ---------- ластик: зернистые штампы с мягким краем ---------- */
+
+  function stampEraser(point) {
+    ensureTiles();
+    var diameter = activeSize() * pxScale();
+    var radius = diameter / 2;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 0.95;
+    ctx.translate(point.x, point.y);
+    ctx.rotate(Math.random() * Math.PI * 2);
+    ctx.drawImage(eraserTile, -radius, -radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  function eraseFrom(a, b) {
+    var diameter = activeSize() * pxScale();
+    var step = Math.max(1.5, diameter * 0.12);
+    var dist = Math.hypot(b.x - a.x, b.y - a.y);
+    var n = Math.max(1, Math.ceil(dist / step));
+    for (var i = 1; i <= n; i++) {
+      var t = i / n;
+      stampEraser({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    }
+  }
+
+  function coalesced(event) {
+    var list = null;
+    if (event.getCoalescedEvents) {
+      try { list = event.getCoalescedEvents(); } catch (error) { list = null; }
+    }
+    if (!list || !list.length) list = [event];
+    return list;
+  }
+
+  function paintRulerLine(target, a, b, shift) {
+    var grade = pencilGrade();
+    var tile = graphiteTileFor(state.pencilGrade);
+    var endX = b.x;
+    var endY = b.y;
+    if (shift) {
+      var angle = Math.atan2(b.y - a.y, b.x - a.x);
+      var snapped = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+      var length = Math.hypot(b.x - a.x, b.y - a.y);
+      endX = a.x + Math.cos(snapped) * length;
+      endY = a.y + Math.sin(snapped) * length;
+    }
+
+    target.save();
+    target.globalCompositeOperation = 'source-over';
+    target.globalAlpha = 1;
+    target.lineCap = 'butt';
+    target.lineJoin = 'round';
+    target.lineWidth = Math.max(0.8, state.sizes.line * pxScale() * grade.width);
+
+    target.strokeStyle = 'rgba(' + grade.rgb.join(',') + ',' + grade.base.toFixed(2) + ')';
+    target.beginPath();
+    target.moveTo(a.x, a.y);
+    target.lineTo(endX, endY);
+    target.stroke();
+
+    var pattern = target.createPattern(tile, 'repeat');
+    if (pattern) {
+      target.globalAlpha = grade.pattern;
+      target.strokeStyle = pattern;
+      target.beginPath();
+      target.moveTo(a.x, a.y);
+      target.lineTo(endX, endY);
+      target.stroke();
+    }
+    target.restore();
+  }
+
+  /* ---------- курсор ---------- */
+
+  function placeRing(clientX, clientY, size) {
+    var rect = wrap.getBoundingClientRect();
+    var diameter = Math.max(6, size);
+    ring.hidden = false;
+    ring.classList.toggle('ring--eraser', state.tool === 'eraser');
+    ring.style.width = diameter + 'px';
+    ring.style.height = diameter + 'px';
+    ring.style.transform =
+      'translate(' + (clientX - rect.left) + 'px,' + (clientY - rect.top) + 'px) ' +
+      'translate(-50%,-50%)';
+  }
+
+  function showMouseRing(event) {
+    if (event.pointerType !== 'mouse') return;
+    if (activeId !== null) {
+      hideRing();
+      return;
+    }
+    if (state.tool === 'pencil' || state.tool === 'brush' || state.tool === 'eraser') {
+      placeRing(event.clientX, event.clientY, activeSize());
+    } else {
+      hideRing();
+    }
+  }
+
+  function hideRing() {
+    ring.hidden = true;
+  }
+
+  /* ---------- события рисования ---------- */
+
+  function onDown(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.pointerType === 'pen') {
+      penActive = true;
+      penSeenAt = performance.now();
+    }
+    if (event.pointerType === 'touch' && (penActive || performance.now() - penSeenAt < CONFIG.palmAfterPenMs)) {
+      return;
+    }
+    if (activeId !== null) return;
+
+    activeId = event.pointerId;
+    try { board.setPointerCapture(event.pointerId); } catch (error) { /* старые браузеры */ }
+    hideVerdict();
+    currentStrokeLength = 0;
+
+    var point = pointOf(event);
+    startPt = point;
+    nowPt = point;
+
+    if (state.tool === 'eraser') {
+      currentPoints = [];
+      lastErasePt = point;
+      ring.classList.add('ring--eraser');
+      placeRing(event.clientX, event.clientY, activeSize());
+      stampEraser(point);
+    } else if (state.tool === 'line') {
+      hideRing();
+      pctx.clearRect(0, 0, W, H);
+      paintRulerLine(pctx, startPt, point, event.shiftKey);
+    } else if (state.tool === 'brush') {
+      hideRing();
+      beginWaterStroke(point, event);
+    } else {
+      hideRing();
+      currentRealPressure = event.pointerType === 'pen' && event.pressure > 0;
+      currentPoints = [[point.x, point.y, pressureOf(event)]];
+      pctx.clearRect(0, 0, W, H);
+      renderFreehandStroke(pctx, currentPoints, state.tool, currentRealPressure);
+    }
+    event.preventDefault();
+  }
+
+  function onMove(event) {
+    if (activeId === null || event.pointerId !== activeId) return;
+    var points = coalesced(event);
+    var last = points[points.length - 1];
+    var point = pointOf(last);
+    nowPt = point;
+
+    if (state.tool === 'eraser') {
+      if (lastErasePt) {
+        currentStrokeLength += Math.hypot(point.x - lastErasePt.x, point.y - lastErasePt.y);
+        eraseFrom(lastErasePt, point);
+        lastErasePt = point;
+      }
+      ring.classList.add('ring--eraser');
+      placeRing(last.clientX, last.clientY, activeSize());
+    } else if (state.tool === 'line') {
+      pctx.clearRect(0, 0, W, H);
+      paintRulerLine(pctx, startPt, point, last.shiftKey);
+    } else if (state.tool === 'brush') {
+      moveWaterStroke(point, last);
+    } else {
+      for (var i = 0; i < points.length; i++) appendPoint(currentPoints, points[i]);
+      pctx.clearRect(0, 0, W, H);
+      renderFreehandStroke(pctx, currentPoints, state.tool, currentRealPressure);
+    }
+    event.preventDefault();
+  }
+
+  function endStroke(event) {
+    if (event.pointerType === 'pen') {
+      penActive = false;
+      penSeenAt = performance.now();
+    }
+    if (state.tool === 'eraser' && event.pointerType !== 'mouse') hideRing();
+    activeId = null;
+    startPt = null;
+    nowPt = null;
+    currentPoints = [];
+    lastErasePt = null;
+    lastWaterPt = null;
+  }
+
+  function onUp(event) {
+    if (activeId === null || event.pointerId !== activeId) return;
+
+    if (state.tool === 'eraser') {
+      var ep = pointOf(event);
+      if (lastErasePt && isFinite(ep.x) && isFinite(ep.y)) {
+        currentStrokeLength += Math.hypot(ep.x - lastErasePt.x, ep.y - lastErasePt.y);
+        eraseFrom(lastErasePt, ep);
+      }
+      recordStroke('eraser', currentStrokeLength);
+    } else if (state.tool === 'line') {
+      if (startPt) {
+        var lp = pointOf(event);
+        if (!isFinite(lp.x) || !isFinite(lp.y)) lp = nowPt;
+        paintRulerLine(ctx, startPt, lp, event.shiftKey);
+        pctx.clearRect(0, 0, W, H);
+        recordStroke('line', Math.hypot(lp.x - startPt.x, lp.y - startPt.y));
+      }
+    } else if (state.tool === 'brush') {
+      finishWaterStroke(event);
+      recordStroke('brush', currentStrokeLength);
+    } else {
+      appendPoint(currentPoints, event);
+      if (currentPoints.length) {
+        renderFreehandStroke(ctx, currentPoints, state.tool, currentRealPressure);
+        recordStroke('pencil', polylineLength(currentPoints));
+      }
+      pctx.clearRect(0, 0, W, H);
+    }
+    endStroke(event);
+  }
+
+  function onCancel(event) {
+    if (activeId === null || event.pointerId !== activeId) return;
+    pctx.clearRect(0, 0, W, H);
+    if (state.tool === 'brush') {
+      if (waterCtx) waterCtx.clearRect(0, 0, W, H);
+      lastWaterPt = null;
+    }
+    endStroke(event);
+  }
+
+  function abortStroke() {
+    hideRing();
+    if (activeId === null) return;
+    try { board.releasePointerCapture(activeId); } catch (error) { /* уже отпущен */ }
+    pctx.clearRect(0, 0, W, H);
+    if (waterCtx) waterCtx.clearRect(0, 0, W, H);
+    lastWaterPt = null;
+    activeId = null;
+    startPt = null;
+    nowPt = null;
+    currentPoints = [];
+    lastErasePt = null;
+    penActive = false;
+  }
+
+  window.addEventListener('blur', abortStroke);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) abortStroke();
+  });
+
+  board.addEventListener('pointerdown', onDown, { passive: false });
+  board.addEventListener('pointermove', onMove, { passive: false });
+  board.addEventListener('pointerup', onUp);
+  board.addEventListener('pointercancel', onCancel);
+  wrap.addEventListener('pointermove', showMouseRing);
+  wrap.addEventListener('pointerleave', hideRing);
+  wrap.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+
+  /* ---------- инструменты ---------- */
+
+  var toolButtons = Array.prototype.slice.call(document.querySelectorAll('.tool'));
+  var TOOL_NAMES = {
+    pencil: 'Карандаш',
+    eraser: 'Ластик',
+    line: 'Линейка',
+    brush: 'Кисть'
+  };
+
+  function setTool(tool, quiet) {
+    if (!VALID_TOOLS[tool]) return;
+    var allowed = activeMode().tools;
+    if (allowed.indexOf(tool) === -1) return;
+    state.tool = tool;
+    toolButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-tool') === tool));
+    });
+    wrap.setAttribute('data-tool', tool);
+    hideRing();
+    syncSizeUI();
+    syncGradesUI();
+    if (!quiet) {
+      announce(TOOL_NAMES[tool] + ', ' + activeSize() + ' px');
+      commit();
+    } else {
+      commit();
+    }
+  }
+
+  function applyModeTools(quiet) {
+    var mode = activeMode();
+    toolButtons.forEach(function (button) {
+      var tool = button.getAttribute('data-tool');
+      button.hidden = mode.tools.indexOf(tool) === -1;
+    });
+    var next = mode.tools.indexOf(state.tool) !== -1 ? state.tool : mode.defaultTool;
+    setTool(next, quiet);
+    if (colorGroup) colorGroup.hidden = mode.tools.indexOf('brush') === -1;
+    markSwatch();
+  }
+
+  toolButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      setTool(button.getAttribute('data-tool'));
+    });
+  });
+
+  /* ---------- тип карандаша: 2М / М / ТМ / Т / 2Т ---------- */
+
+  var gradesBox = document.getElementById('pencilGrades');
+  var gradeButtons = Array.prototype.slice.call(document.querySelectorAll('.grades button'));
+
+  function syncGradesUI() {
+    if (!gradesBox) return;
+    var show = state.tool === 'pencil' || state.tool === 'line';
+    gradesBox.hidden = !show;
+    gradeButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-grade') === state.pencilGrade));
+    });
+  }
+
+  gradeButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var key = button.getAttribute('data-grade');
+      if (!PENCIL_GRADES[key]) return;
+      state.pencilGrade = key;
+      syncGradesUI();
+      commit();
+      announce('Карандаш ' + PENCIL_GRADES[key].label + ' (' + PENCIL_GRADES[key].hb + ')');
+    });
+  });
+
+  /* ---------- толщина: пресеты S / M / L и живой кружок ---------- */
+
+  var sizeDot = document.getElementById('sizeDot');
+  var presetButtons = Array.prototype.slice.call(document.querySelectorAll('.size-presets button'));
+
+  function activePresets() {
+    var config = CONFIG.sizes[state.tool] || CONFIG.sizes.pencil;
+    return config.presets;
+  }
+
+  function syncSizeUI() {
+    var tool = state.tool;
+    var config = CONFIG.sizes[tool] || CONFIG.sizes.pencil;
+    var value = activeSize();
+
+    var isEraser = tool === 'eraser';
+    sizeDot.style.setProperty('--d', Math.max(4, Math.min(32, value)) + 'px');
+    sizeDot.style.setProperty('--c', tool === 'brush' ? state.color : 'var(--ink)');
+    sizeDot.classList.toggle('is-brush', tool === 'brush');
+    sizeDot.classList.toggle('is-eraser', isEraser);
+
+    var values = config.presets;
+    presetButtons.forEach(function (button) {
+      var index = CONFIG.presetKeys.indexOf(button.getAttribute('data-preset'));
+      button.setAttribute('aria-pressed', String(values[index] === value));
+    });
+  }
+
+  function setSize(value) {
+    var size = clampFor(state.tool, value);
+    state.sizes[state.tool] = size;
+    syncSizeUI();
+    commit();
+  }
+
+  presetButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var index = CONFIG.presetKeys.indexOf(button.getAttribute('data-preset'));
+      var values = activePresets();
+      if (index >= 0) {
+        setSize(values[index]);
+        announce(activeSize() + ' px');
+      }
+    });
+  });
+
+  /* ---------- акварельные краски (только «Живопись») ---------- */
+
+  var palette = document.getElementById('palette');
+  var swatches = [];
+
+  function buildPalette() {
+    if (!palette) return;
+    CONFIG.palette.forEach(function (item, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'swatch';
+      button.setAttribute('data-color', item.hex);
+      button.setAttribute('style', '--c:' + item.hex);
+      button.setAttribute('aria-label', item.name);
+      button.title = item.name + ' (' + (index + 1) + ')';
+      button.addEventListener('click', function () {
+        state.color = item.hex;
+        markSwatch();
+        syncSizeUI();
+        commit();
+        announce(item.name);
+      });
+      palette.appendChild(button);
+    });
+    swatches = Array.prototype.slice.call(palette.querySelectorAll('.swatch'));
+  }
+
+  function markSwatch() {
+    swatches.forEach(function (swatch) {
+      var same = swatch.getAttribute('data-color').toLowerCase() === state.color.toLowerCase();
+      swatch.classList.toggle('is-on', same);
+    });
+  }
+
+  var waterButtons = Array.prototype.slice.call(document.querySelectorAll('.water button'));
+
+  function syncWaterUI() {
+    waterButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-water') === state.water));
+    });
+  }
+
+  waterButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var mode = button.getAttribute('data-water');
+      if (!WATER_PRESETS[mode]) return;
+      state.water = mode;
+      syncWaterUI();
+      commit();
+      announce('Влажность: ' + WATER_NAMES[mode]);
+    });
+  });
+
+  /* ---------- очистка листа ---------- */
+
+  var clearButton = document.getElementById('clear');
+  var clearTimer = null;
+  var clearArmed = false;
+
+  function disarmClear() {
+    clearArmed = false;
+    clearButton.classList.remove('is-armed');
+    clearButton.textContent = 'Очистить';
+    if (clearTimer) {
+      window.clearTimeout(clearTimer);
+      clearTimer = null;
+    }
+  }
+
+  function clearBoard() {
+    ctx.clearRect(0, 0, W, H);
+    pctx.clearRect(0, 0, W, H);
+    delete snapshots[snapshotKey()];
+    delete taskStats[snapshotKey()];
+    disarmClear();
+    hideVerdict();
+    announce('Лист очищен');
+  }
+
+  clearButton.addEventListener('click', function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      clearButton.classList.add('is-armed');
+      clearButton.textContent = 'Точно?';
+      clearTimer = window.setTimeout(disarmClear, 3200);
+      announce('Нажмите «Очистить» ещё раз, чтобы стереть лист');
+      return;
+    }
+    clearBoard();
+  });
+
+  /* ---------- только лист ---------- */
+
+  var focusButton = document.getElementById('focus');
+  var focusLabel = document.getElementById('focusLabel');
+
+  function focusOn() {
+    return document.body.classList.contains('is-sheet');
+  }
+
+  function setFocus(on) {
+    document.body.classList.toggle('is-sheet', on);
+    focusButton.setAttribute('aria-pressed', String(on));
+    focusButton.setAttribute('aria-label', on ? 'Выйти из режима только лист' : 'Только лист');
+    focusButton.title = on ? 'Выйти (Esc)' : 'Только лист (F)';
+    focusLabel.textContent = on ? 'Выйти' : 'Только лист';
+    hideRing();
+    fitSheet();
+    announce(on ? 'Только лист включён. Выход — та же кнопка или Esc.' : 'Обычный вид');
+  }
+
+  focusButton.addEventListener('click', function () {
+    setFocus(!focusOn());
+  });
+
+  /* ---------- подгонка листа под сцену ---------- */
+
+  var fitFrame = 0;
+
+  function fitSheet() {
+    if (fitFrame) window.cancelAnimationFrame(fitFrame);
+    fitFrame = window.requestAnimationFrame(function () {
+      fitFrame = 0;
+      if (!wrap || !stage) return;
+      var rect = stage.getBoundingClientRect();
+      var cs = window.getComputedStyle(stage);
+      var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var availW = Math.max(120, rect.width - padX);
+      var availH = Math.max(85, rect.height - padY);
+      var ratio = W / H;
+      var w = Math.min(availW, availH * ratio);
+      var h = w / ratio;
+      wrap.style.width = Math.floor(w) + 'px';
+      wrap.style.height = Math.floor(h) + 'px';
+    });
+  }
+
+  /* ---------- ответ, проверка и закрытие результата ---------- */
+
+  var verdictClose = document.getElementById('verdictClose');
+
+  if (answerBtn) {
+    answerBtn.addEventListener('click', function () {
+      if (!hasReference(activeTask())) return;
+      drawAnswer(!answerShown);
+      announce(answerShown ? 'Эталонные проекции показаны' : 'Ответ скрыт');
+    });
+  }
+
+  if (checkBtn) {
+    checkBtn.addEventListener('click', function () {
+      var result = scoreCurrent();
+      showVerdict(result);
+    });
+  }
+
+  if (verdictClose) {
+    verdictClose.addEventListener('click', function () {
+      hideVerdict();
+      if (checkBtn && !checkBtn.hidden) checkBtn.focus();
+    });
+  }
+
+  /* ---------- клавиатура ---------- */
+
+  document.addEventListener('keydown', function (event) {
+    var target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    var key = String(event.key || '').toLowerCase();
+    var tools = { b: 'pencil', e: 'eraser', k: 'brush', l: 'line' };
+
+    if (tools[key]) {
+      setTool(tools[key]);
+      event.preventDefault();
+      return;
+    }
+    if (key === '[') {
+      setSize(activeSize() - 1);
+      announce(activeSize() + ' px');
+      event.preventDefault();
+      return;
+    }
+    if (key === ']') {
+      setSize(activeSize() + 1);
+      announce(activeSize() + ' px');
+      event.preventDefault();
+      return;
+    }
+    if (key === 'f') {
+      setFocus(!focusOn());
+      event.preventDefault();
+      return;
+    }
+    if (key === 'enter' && verdict && !verdict.hidden) {
+      return;
+    }
+    if (key === 'escape') {
+      disarmClear();
+      if (verdict && !verdict.hidden) {
+        hideVerdict();
+        return;
+      }
+      if (focusOn()) {
+        setFocus(false);
+        focusButton.focus();
+      }
+    }
+  });
+
+  /* ---------- запуск ---------- */
+
+  restoreSettings();
+  buildPalette();
+  syncWaterUI();
+
+  var initialMode = 2;
+  try {
+    var savedMode = window.localStorage.getItem(MODE_KEY);
+    if (savedMode) {
+      for (var mi = 0; mi < MODES.length; mi++) {
+        if (MODES[mi].id === savedMode) { initialMode = mi; break; }
+      }
+    }
+  } catch (error) { /* ок */ }
+
+  currentMode = initialMode;
+  renderModes();
+  activateMode(initialMode, { force: true, quiet: true });
+  fitSheet();
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitSheet).observe(stage);
+  }
+  window.addEventListener('resize', fitSheet);
+  window.addEventListener('orientationchange', function () {
+    abortStroke();
+    window.setTimeout(fitSheet, 140);
+  });
+
+  /* Подписи на canvas используют локальные шрифты — перерисуем после загрузки. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      drawPaper();
+      if (answerShown) drawAnswer(true);
+    }).catch(function () {});
+  }
+
+  ready = true;
+
+  /* Небольшая точка расширения для проверок и будущих экспериментов. */
+  window.BLANK_DRAWING = {
+    modes: MODES,
+    tickets: TICKETS,
+    scoreBoard: scoreBoard,
+    scoreCurrent: scoreCurrent,
+    switchMode: function (index) { activateMode(index); },
+    switchTicket: function (index) { activateTask(index); }
+  };
+})();
