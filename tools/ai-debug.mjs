@@ -12,6 +12,7 @@ import os from 'node:os';
 import http from 'node:http';
 import net from 'node:net';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -22,11 +23,14 @@ const SESSION_FILE = path.join(STATE_DIR, 'session.json');
 const LOG_FILE = path.join(STATE_DIR, 'daemon.log');
 const SHOTS_DIR = path.join(STATE_DIR, 'screens');
 const AUDITS_DIR = path.join(STATE_DIR, 'audits');
+const REPORTS_DIR = path.join(STATE_DIR, 'reports');
 
 const BOOL_FLAGS = new Set([
   'json', 'full', 'snap', 'touch', 'clear', 'failed', 'headed', 'mobile', 'desktop',
   'app', 'standalone', 'tauri', 'shots', 'no-shot', 'no-launch', 'restart', 'no-restart',
   'all', 'help', 'version', 'quiet', 'append', 'no-sandbox',
+  'exact', 'regex', 'annotate', 'strict', 'keep-going', 'both-themes', 'since-mark',
+  'in-view', 'links', 'no-links', 'junit', 'dark', 'android', 'announce',
 ]);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -124,12 +128,131 @@ async function httpJson(url, opts = {}, timeoutMs = 30000) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Minimal PNG decode/encode (8-bit, non-interlaced) for --compare
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function decodePng(buf) {
+  if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47 || buf.readUInt32BE(4) !== 0x0d0a1a0a) {
+    throw new Error('baseline is not a PNG image');
+  }
+  let off = 8, width = 0, height = 0, bitDepth = 0, colorType = 0, interlace = 0;
+  const idat = [];
+  while (off + 8 <= buf.length) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.toString('ascii', off + 4, off + 8);
+    const data = buf.subarray(off + 8, off + 8 + len);
+    off += 12 + len;
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+      bitDepth = data[8]; colorType = data[9]; interlace = data[12];
+    } else if (type === 'IDAT') idat.push(data);
+    else if (type === 'IEND') break;
+  }
+  if (!width || !height) throw new Error('bad PNG (no IHDR)');
+  if (bitDepth !== 8 || interlace !== 0) throw new Error('only 8-bit non-interlaced PNG is supported');
+  const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 4 ? 2 : colorType === 0 ? 1 : 0;
+  if (!channels) throw new Error('unsupported PNG color type ' + colorType);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const out = new Uint8Array(width * height * 4);
+  const prev = new Uint8Array(stride);
+  const row = new Uint8Array(stride);
+  let p = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[p++];
+    for (let x = 0; x < stride; x++) {
+      const cur = raw[p++];
+      const left = x >= channels ? row[x - channels] : 0;
+      const up = prev[x];
+      const upLeft = x >= channels ? prev[x - channels] : 0;
+      let val;
+      if (filter === 0) val = cur;
+      else if (filter === 1) val = cur + left;
+      else if (filter === 2) val = cur + up;
+      else if (filter === 3) val = cur + ((left + up) >> 1);
+      else if (filter === 4) {
+        const pa = Math.abs(up - upLeft), pb = Math.abs(left - upLeft), pc = Math.abs(left + up - 2 * upLeft);
+        val = cur + ((pa <= pb && pa <= pc) ? left : (pb <= pc ? up : upLeft));
+      } else throw new Error('bad PNG filter ' + filter);
+      row[x] = val & 0xff;
+    }
+    for (let x = 0; x < width; x++) {
+      const o = (y * width + x) * 4;
+      if (channels === 4) { out[o] = row[x * 4]; out[o + 1] = row[x * 4 + 1]; out[o + 2] = row[x * 4 + 2]; out[o + 3] = row[x * 4 + 3]; }
+      else if (channels === 3) { out[o] = row[x * 3]; out[o + 1] = row[x * 3 + 1]; out[o + 2] = row[x * 3 + 2]; out[o + 3] = 255; }
+      else if (channels === 2) { out[o] = out[o + 1] = out[o + 2] = row[x * 2]; out[o + 3] = row[x * 2 + 1]; }
+      else { out[o] = out[o + 1] = out[o + 2] = row[x]; out[o + 3] = 255; }
+    }
+    row.copy ? row.copy(prev) : prev.set(row);
+  }
+  return { width, height, data: out };
+}
+
+function encodePng(width, height, rgba) {
+  const stride = width * 4;
+  const raw = Buffer.alloc((stride + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (stride + 1)] = 0;
+    Buffer.from(rgba.buffer, rgba.byteOffset + y * stride, stride).copy(raw, y * (stride + 1) + 1);
+  }
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+    const t = Buffer.from(type, 'ascii');
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+    return Buffer.concat([len, t, data, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+function comparePng(newBuf, baseBuf, { tolerance = 24 } = {}) {
+  const a = decodePng(newBuf), b = decodePng(baseBuf);
+  if (a.width !== b.width || a.height !== b.height) {
+    return { sameSize: false, width: a.width, height: a.height, baseWidth: b.width, baseHeight: b.height, ratio: 1, diffBuf: null };
+  }
+  const n = a.width * a.height;
+  const diff = new Uint8Array(n * 4);
+  let changed = 0;
+  for (let i = 0; i < n; i++) {
+    const o = i * 4;
+    const d = Math.max(Math.abs(a.data[o] - b.data[o]), Math.abs(a.data[o + 1] - b.data[o + 1]), Math.abs(a.data[o + 2] - b.data[o + 2]), Math.abs(a.data[o + 3] - b.data[o + 3]));
+    if (d > tolerance) changed++;
+    const g = Math.round((0.299 * a.data[o] + 0.587 * a.data[o + 1] + 0.114 * a.data[o + 2]) * 0.25 + 140);
+    if (d > tolerance) { diff[o] = 255; diff[o + 1] = 32; diff[o + 2] = 32; diff[o + 3] = 255; }
+    else { diff[o] = diff[o + 1] = diff[o + 2] = g; diff[o + 3] = 255; }
+  }
+  const ratio = n ? changed / n : 0;
+  return { sameSize: true, width: a.width, height: a.height, changedPixels: changed, totalPixels: n, ratio, diffBuf: encodePng(a.width, a.height, diff) };
+}
+
 async function callDaemon(cmd, args, flags, timeoutMs = 120000) {
   const session = readSession();
   if (!session || session.status !== 'ready') {
     fatal('no active session; run "node tools/ai-debug.mjs start --app" (or "android --serial ...") first');
   }
-  const sendArgs = cmd === 'screenshot' && args.length && !args[0].startsWith('--') ? args.slice(1) : args;
+  let sendArgs = cmd === 'screenshot' && args.length && !args[0].startsWith('--') ? args.slice(1) : args.slice();
+  if (cmd === 'record' && sendArgs[0] === 'on' && sendArgs[1]) sendArgs[1] = path.resolve(process.cwd(), sendArgs[1]);
   let res;
   try {
     res = await httpJson(`http://127.0.0.1:${session.port}/cmd`, {
@@ -151,8 +274,36 @@ async function callDaemon(cmd, args, flags, timeoutMs = 120000) {
     const buf = Buffer.from(result.screenshot.base64, 'base64');
     fs.writeFileSync(file, buf);
     const info = { path: file, bytes: buf.length, width: result.screenshot.width, height: result.screenshot.height };
+    if (flags.compare) {
+      const basePath = path.resolve(process.cwd(), String(flags.compare));
+      let baseBuf;
+      try { baseBuf = fs.readFileSync(basePath); } catch (e) { fatal('compare baseline not found: ' + basePath); }
+      const limitPercent = Number(flags.threshold ?? 0.5);
+      const cmp = comparePng(buf, baseBuf, { tolerance: Number(flags.tolerance) || 24 });
+      const diffPercent = cmp.ratio * 100;
+      const pass = cmp.sameSize && diffPercent <= limitPercent;
+      let diffPath = '';
+      if (!pass && cmp.diffBuf) {
+        diffPath = path.join(SHOTS_DIR, 'diff-' + stamp() + '.png');
+        ensureDir(SHOTS_DIR);
+        fs.writeFileSync(diffPath, cmp.diffBuf);
+      }
+      info.compare = {
+        baseline: basePath, pass, diffPercent: Math.round(diffPercent * 1000) / 1000,
+        thresholdPercent: limitPercent, sameSize: cmp.sameSize, changedPixels: cmp.changedPixels || 0,
+        diffPath: diffPath || undefined,
+      };
+      if (!flags.json) {
+        console.log(`compare: ${pass ? 'PASS' : 'FAIL'} diff=${info.compare.diffPercent.toFixed(3)}% (limit ${limitPercent}%)` +
+          (cmp.sameSize ? '' : ` size ${cmp.width}x${cmp.height} vs baseline ${cmp.baseWidth}x${cmp.baseHeight}`) +
+          (diffPath ? `\ndiff image: ${diffPath}` : ''));
+      }
+      if (!pass) process.exitCode = 1;
+    }
     if (flags.json) console.log(JSON.stringify(info, null, 2));
-    else console.log(`screenshot: ${file} (${info.width}x${info.height}, ${info.bytes} bytes)`);
+    else {
+      console.log(`screenshot: ${file} (${info.width}x${info.height}, ${info.bytes} bytes)`);
+    }
     return;
   }
   if (flags.json) {
@@ -162,6 +313,8 @@ async function callDaemon(cmd, args, flags, timeoutMs = 120000) {
   } else {
     console.log(JSON.stringify(result));
   }
+  if (result.data && result.data.passed === false) process.exitCode = 1;
+  if (result.exitCode) process.exitCode = result.exitCode;
 }
 
 async function stopSession() {
@@ -310,7 +463,7 @@ async function launchChrome(cfg, profileDir) {
   return { proc, port, chrome };
 }
 
-async function waitForTarget(cdpBase, timeoutMs = 15000) {
+async function waitForTarget(cdpBase, timeoutMs = 15000, preferId = '') {
   const deadline = Date.now() + timeoutMs;
   let lastErr = '';
   while (Date.now() < deadline) {
@@ -318,7 +471,8 @@ async function waitForTarget(cdpBase, timeoutMs = 15000) {
       const list = await httpJson(cdpBase + '/json/list', {}, 2000);
       const pages = (Array.isArray(list) ? list : []).filter((t) => t.type === 'page' && !/^devtools:\/\//.test(t.url || '') && t.webSocketDebuggerUrl);
       if (pages.length) {
-        const preferred = pages.find((t) => !/^about:blank$/.test(t.url || '')) || pages[0];
+        const preferred = (preferId && pages.find((t) => t.id === preferId)) ||
+          pages.find((t) => !/^about:blank$/.test(t.url || '')) || pages[0];
         return preferred;
       }
     } catch (e) { lastErr = e.message; }
@@ -415,13 +569,20 @@ function fmtConsoleArg(a) {
 
 function pageSnapshot(opts) {
   const KEY = '__aiDebug';
-  const st = window[KEY] || (window[KEY] = { refs: new Map() });
-  st.refs = new Map();
-  let seq = 0;
+  const st = window[KEY] || (window[KEY] = { refs: new Map(), byEl: new WeakMap(), seq: 0 });
+  if (!st.byEl) st.byEl = new WeakMap();
+  if (!st.refs) st.refs = new Map();
+  if (!st.seq) st.seq = 0;
+  for (const [k, el] of Array.from(st.refs.entries())) {
+    if (!el || !el.isConnected) st.refs.delete(k);
+  }
   const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const maxText = Math.max(20, Number(opts.maxText) || 140);
   const limit = Math.max(1, Number(opts.limit) || 300);
+  const offset = Math.max(0, Number(opts.offset) || 0);
+  const roleFilter = opts.role ? String(opts.role).toLowerCase() : '';
   const filter = opts.filter ? String(opts.filter).toLowerCase() : '';
+  const withinRoot = opts.within ? pageResolve(opts.within, Number(opts.nth) || 0) : document.body;
   const INTERACTIVE = 'a[href],button,summary,input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="menuitem"],[role="option"],[role="combobox"],[onclick],[contenteditable=""],[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
   const TEXT_TAGS = new Set(['p', 'li', 'td', 'th', 'dt', 'dd', 'figcaption', 'pre', 'blockquote', 'caption', 'address', 'legend', 'label']);
   function labelControl(el) {
@@ -523,10 +684,16 @@ function pageSnapshot(opts) {
   const items = [];
   let truncated = false;
   const body = document.body;
-  const els = body ? body.querySelectorAll('*') : [];
+  if (!withinRoot || !body) {
+    return { url: location.href, title: document.title, viewport: { w: window.innerWidth, h: window.innerHeight, scrollX: 0, scrollY: 0, docW: 0, docH: 0 }, bodyClass: '', items: [], total: 0, offset: 0, shown: 0, truncated: false };
+  }
+  const root = withinRoot === body ? body : withinRoot;
+  const els = root === body ? body.querySelectorAll('*') : [root, ...root.querySelectorAll('*')];
+  const seenText = new Set();
   for (const el of els) {
     const tag = el.tagName.toLowerCase();
     if (tag === 'script' || tag === 'style' || tag === 'noscript' || tag === 'template' || tag === 'link' || tag === 'meta' || tag === 'br' || tag === 'hr') continue;
+    if (el === body) continue;
     if (isCovered(el)) continue;
     if (el.closest('[hidden],[aria-hidden="true"]')) continue;
     if (!isShown(el)) continue;
@@ -538,12 +705,19 @@ function pageSnapshot(opts) {
     const textBlock = !interactive && !heading && !image && (TEXT_TAGS.has(tag) || hasDirectText(el));
     if (!interactive && !heading && !image && !textBlock) continue;
     const role = roleOf(el, tag, roleAttr);
+    if (roleFilter && role !== roleFilter) continue;
     const name = truncName(rawName(el));
     const r = el.getBoundingClientRect();
+    const off = r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
+    if (opts.inView && off) continue;
+    if (role === 'text') {
+      const key = Math.round(r.top / 2) + '|' + name;
+      if (seenText.has(key)) continue;
+      seenText.add(key);
+    }
     const x = Math.round(r.left + r.width / 2);
     const y = Math.round(r.top + r.height / 2);
     const item = { role, name, tag, x, y, w: Math.round(r.width), h: Math.round(r.height) };
-    const off = r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
     if (off) item.off = true;
     if (el.id) item.id = el.id;
     if (role === 'heading') item.level = Number(tag[1]) || Number(el.getAttribute('aria-level')) || 2;
@@ -578,13 +752,20 @@ function pageSnapshot(opts) {
       const hay = (role + ' ' + name + ' ' + (item.id || '') + ' ' + (item.href || '')).toLowerCase();
       if (!hay.includes(filter)) continue;
     }
-    if (items.length >= limit) { truncated = true; break; }
-    const ref = 'e' + (++seq);
-    st.refs.set(ref, el);
+    if (items.length >= 3000) { truncated = true; break; }
+    let ref = st.byEl.get(el);
+    if (!ref || st.refs.get(ref) !== el) {
+      ref = 'e' + (++st.seq);
+      st.byEl.set(el, ref);
+      st.refs.set(ref, el);
+    }
     item.ref = ref;
     items.push(item);
     if (interactive || heading) covered.add(el);
   }
+  const total = items.length;
+  const shownItems = items.slice(offset, offset + limit);
+  const more = total > offset + shownItems.length;
   return {
     url: location.href,
     title: document.title,
@@ -594,7 +775,7 @@ function pageSnapshot(opts) {
       docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight,
     },
     bodyClass: body ? body.className : '',
-    items, truncated,
+    items: shownItems, total, offset, shown: shownItems.length, truncated: more || truncated,
   };
 }
 
@@ -795,12 +976,104 @@ function pageTargetRect(target, nth) {
   return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height, scrollX: window.scrollX, scrollY: window.scrollY };
 }
 
-function pageAudit(opts) {
+function pageExpectInfo(target, nth) {
+  const el = pageResolve(target, nth || 0);
+  const ctl = el.tagName === 'LABEL' ? (el.control || el.querySelector('input:not([type="hidden"]),select,textarea')) : el;
+  const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const clone = el.cloneNode(true);
+  clone.querySelectorAll('script,style,noscript,template,[aria-hidden="true"],[hidden]').forEach((n) => n.remove());
+  const parts = [];
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      const t = norm(node.textContent || '');
+      if (t) parts.push(t);
+    } else if (node.nodeType === 1) {
+      for (const c of node.childNodes) walk(c);
+    }
+  };
+  walk(clone);
+  let value = '';
+  if (ctl && ctl.tagName === 'SELECT') value = ctl.value || '';
+  else if (ctl && 'value' in ctl) value = ctl.value == null ? '' : String(ctl.value);
+  const checked = !!(ctl && (ctl.checked === true || (ctl.getAttribute && ctl.getAttribute('aria-checked') === 'true')));
+  const textVal = norm(parts.join(' ')) || norm(el.getAttribute('aria-label') || '');
+  return {
+    tag: el.tagName.toLowerCase(), id: el.id || '', text: textVal, value, checked,
+    role: el.getAttribute('role') || '', disabled: !!(ctl && ctl.disabled), href: el.href || '',
+  };
+}
+
+function pageExists(target, nth) {
+  try {
+    const el = pageResolve(target, nth || 0);
+    return !!(el && el.isConnected);
+  } catch (e) { return false; }
+}
+
+function pageStorageOp(op, key, value, isSession) {
+  const st = isSession ? sessionStorage : localStorage;
+  const dump = (s) => {
+    const o = {};
+    for (let i = 0; i < s.length; i++) { const k = s.key(i); o[k] = s.getItem(k); }
+    return o;
+  };
+  if (op === 'dump') return { local: dump(localStorage), session: dump(sessionStorage), cookies: document.cookie || '' };
+  if (op === 'get') return { value: st.getItem(key) };
+  if (op === 'set') { st.setItem(key, String(value)); return { value: st.getItem(key) }; }
+  if (op === 'remove') { st.removeItem(key); return { removed: true }; }
+  if (op === 'clear') { st.clear(); return { cleared: true }; }
+  throw new Error('unknown storage op: ' + op);
+}
+
+function pageFocusOnly(target, nth) {
+  const el = pageResolve(target, nth || 0);
+  el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+  if (typeof el.focus === 'function') el.focus();
+  const a = document.activeElement;
+  return { focused: a === el, tag: el.tagName.toLowerCase(), id: el.id || '', active: a ? (a.id || a.tagName.toLowerCase()) : '' };
+}
+
+function pageOverlayOn() {
+  const st = window.__aiDebug;
+  if (!st || !st.refs) return 0;
+  const old = document.getElementById('__aiDebugOverlay');
+  if (old) old.remove();
+  const root = document.createElement('div');
+  root.id = '__aiDebugOverlay';
+  root.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483647;';
+  let count = 0;
+  for (const [ref, el] of st.refs) {
+    if (!el || !el.isConnected) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    const bx = document.createElement('div');
+    bx.style.cssText = 'position:absolute;left:' + (r.left + window.scrollX) + 'px;top:' + (r.top + window.scrollY) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border:2px solid #e11d48;box-sizing:border-box;';
+    const lb = document.createElement('div');
+    lb.textContent = ref;
+    lb.style.cssText = 'position:absolute;left:-1px;top:-16px;background:#e11d48;color:#fff;font:bold 11px/14px monospace;padding:0 3px;white-space:nowrap;';
+    bx.appendChild(lb);
+    root.appendChild(bx);
+    count++;
+  }
+  document.body.appendChild(root);
+  return count;
+}
+
+function pageOverlayOff() {
+  const r = document.getElementById('__aiDebugOverlay');
+  if (r) r.remove();
+  return true;
+}
+
+async function pageAudit(opts) {
   const issues = [];
   const minTap = Number(opts.minTap) || 44;
   const vw = window.innerWidth;
   const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const loc = (el) => {
+    if (!el || !el.tagName) return '';
     let s = el.tagName.toLowerCase();
     if (el.id) s += '#' + el.id;
     const cls = (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
@@ -821,13 +1094,34 @@ function pageAudit(opts) {
     issues.push({ severity, type, message, locator: el ? loc(el) : '' });
   };
 
-  // Broken images
-  for (const img of document.querySelectorAll('img')) {
-    if (!shown(img)) continue;
-    if (img.complete && img.naturalWidth === 0) {
-      add('error', 'broken-image', 'image failed to load: ' + (img.getAttribute('src') || ''), img);
+  // Broken images, including lazy/offscreen ones (probe with Image()).
+  const imgs = Array.from(document.querySelectorAll('img'));
+  const imageTasks = [];
+  for (let idx = 0; idx < imgs.length; idx++) {
+    const img = imgs[idx];
+    if (img.closest('[hidden]')) continue;
+    const cs = getComputedStyle(img);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const src = img.currentSrc || img.src || img.getAttribute('src') || '';
+    if (!src) { add('warn', 'image-no-src', 'image has no src', img); continue; }
+    if (img.complete) {
+      if (img.naturalWidth === 0) add('error', 'broken-image', 'image failed to load: ' + src, img);
+    } else if (idx < 120) {
+      imageTasks.push((async () => {
+        const ok = await new Promise((resolve) => {
+          const probe = new Image();
+          let done = false;
+          const finish = (val) => { if (!done) { done = true; resolve(val); } };
+          probe.onload = () => finish(true);
+          probe.onerror = () => finish(false);
+          probe.src = src;
+          setTimeout(() => finish(null), 3000);
+        });
+        if (ok === false) add('error', 'broken-image', 'lazy image failed to load: ' + src, img);
+      })());
     }
   }
+  if (imageTasks.length) await Promise.all(imageTasks);
 
   // Duplicate IDs
   const ids = new Map();
@@ -924,14 +1218,104 @@ function pageAudit(opts) {
     }
   }
 
+  // Keyboard: visible interactive elements that cannot receive focus.
+  for (const el of document.body.querySelectorAll('a[href],button,input,select,textarea,summary,[role="button"],[onclick]')) {
+    if (!shown(el)) continue;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'input' && (el.getAttribute('type') || '').toLowerCase() === 'hidden') continue;
+    if (el.disabled) continue;
+    if (el.tabIndex < 0) add('warn', 'not-focusable', 'interactive element is not in keyboard tab order (tabindex=' + el.tabIndex + ')', el);
+  }
+
+  // Text contrast (WCAG 2.x approximate; skips gradients/transparent layers).
+  const parseColor = (str) => {
+    const m = String(str || '').match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const p = m[1].split(/[,\s/]+/).map(Number);
+    if (p.length < 3) return null;
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const lum = (c) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v - 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const bgOf = (el) => {
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+      const c = parseColor(cs.backgroundColor);
+      if (c && c.a > 0.05) return c.a >= 0.95 ? c : null;
+      n = n.parentElement;
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  };
+  let contrastChecked = 0;
+  const textEls = document.querySelectorAll('p,span,a,button,label,li,td,th,h1,h2,h3,h4,h5,h6,div,small,strong,em,b,i,figcaption,dt,dd,legend,summary');
+  for (const el of textEls) {
+    if (issues.length > 220) break;
+    if (!shown(el) || el.disabled) continue;
+    let hasText = false;
+    for (const n of el.childNodes) if (n.nodeType === 3 && norm(n.textContent)) { hasText = true; break; }
+    if (!hasText) continue;
+    const cs = getComputedStyle(el);
+    if (cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
+    const fg = parseColor(cs.color);
+    const bg = bgOf(el);
+    if (!fg || !bg || fg.a < 0.9) continue;
+    const fs = parseFloat(cs.fontSize) || 16;
+    const bold = (parseInt(cs.fontWeight, 10) || 400) >= 700;
+    const large = fs >= 24 || (bold && fs >= 18.66);
+    const need = large ? 3 : 4.5;
+    const l1 = lum(fg), l2 = lum(bg);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    contrastChecked++;
+    if (ratio + 0.05 < need) {
+      add('warn', 'low-contrast', 'contrast ' + ratio.toFixed(2) + ':1 < ' + need + ':1 (font ' + Math.round(fs) + 'px)', el);
+    }
+  }
+
+  // Same-origin link health (404 / network failures).
+  let linksChecked = 0;
+  if (opts.checkLinks) {
+    const seen = new Set();
+    const hrefs = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (hrefs.length >= 60) break;
+      const href = a.href;
+      if (!href || !/^https?:/i.test(href)) continue;
+      let u;
+      try { u = new URL(href); } catch { continue; }
+      if (u.origin !== location.origin) continue;
+      u.hash = '';
+      if (u.href === location.href.split('#')[0]) continue;
+      if (seen.has(u.href)) continue;
+      seen.add(u.href);
+      hrefs.push({ href: u.href, el: a });
+    }
+    linksChecked = hrefs.length;
+    await Promise.all(hrefs.map(async (h) => {
+      let status = 0, err = '';
+      try {
+        let r = await fetch(h.href, { method: 'HEAD', cache: 'no-store' });
+        if (r.status === 405 || r.status === 501) r = await fetch(h.href, { method: 'GET', cache: 'no-store' });
+        status = r.status;
+      } catch (e) { err = (e && e.message) || 'network error'; }
+      if (err) add('warn', 'broken-link', 'link check failed (' + err + '): ' + h.href, h.el);
+      else if (status >= 400) add('warn', 'broken-link', 'link returns HTTP ' + status + ': ' + h.href, h.el);
+    }));
+  }
+
   return {
     url: location.href, title: document.title,
     issues,
     stats: {
       viewport: vw + 'x' + window.innerHeight, doc: document.documentElement.scrollWidth + 'x' + document.documentElement.scrollHeight,
       interactive: document.body.querySelectorAll(interactiveSel).length,
-      images: document.querySelectorAll('img').length,
+      images: imgs.length,
       links: document.querySelectorAll('a[href]').length,
+      linksChecked,
+      contrastChecked,
     },
   };
 }
@@ -961,9 +1345,15 @@ function formatSnapshotText(snap) {
     line += ' @' + it.x + ',' + it.y + (it.off ? ' (off)' : '');
     lines.push(line);
   }
-  if (snap.truncated) lines.push('… snapshot truncated (use --limit or --max-text)');
+  if (snap.truncated) lines.push('… more items (use --offset/--limit, --within eN or --max-text)');
   const off = snap.items.filter((i) => i.off).length;
-  lines.push(snap.items.length + ' items' + (off ? ' (' + off + ' offscreen)' : ''));
+  const total = snap.total !== undefined ? snap.total : snap.items.length;
+  const offset = snap.offset || 0;
+  if (total > snap.items.length || offset > 0) {
+    lines.push('showing ' + (total ? offset + 1 : 0) + '-' + (offset + snap.items.length) + ' of ' + total + ' items' + (off ? ' (' + off + ' offscreen)' : ''));
+  } else {
+    lines.push(snap.items.length + ' items' + (off ? ' (' + off + ' offscreen)' : ''));
+  }
   return lines.join('\n');
 }
 
@@ -987,6 +1377,15 @@ async function runDaemon(configPath) {
     closing: false, reconnecting: false,
     session: null,
     currentUrl: '',
+    scheme: cfg.scheme || '',
+    offline: false,
+    blocked: [],
+    lastMark: 0,
+    lastNetActivity: Date.now(),
+    throttle: null,
+    recorder: null,
+    runningScenario: false,
+    adbNodes: new Map(),
   };
 
   const pushCap = (arr, v, cap = 600) => {
@@ -1020,6 +1419,7 @@ async function runDaemon(configPath) {
     } else if (method === 'Network.requestWillBeSent') {
       const url = p.request && p.request.url;
       if (!url || /^(data:|blob:|about:|devtools:)/.test(url)) return;
+      state.lastNetActivity = Date.now();
       const id = p.requestId;
       const prev = state.requests.get(id);
       state.requests.set(id, {
@@ -1043,6 +1443,7 @@ async function runDaemon(configPath) {
       }
     } else if (method === 'Network.loadingFailed') {
       const id = p.requestId;
+      state.lastNetActivity = Date.now();
       const req = state.requests.get(id);
       state.requests.delete(id);
       const url = req ? req.url : '';
@@ -1054,6 +1455,7 @@ async function runDaemon(configPath) {
       pushCap(state.requestLog, { id, url, method: req ? req.method : '', type: p.type || (req && req.type) || '', status: 0, failed: true, error });
     } else if (method === 'Network.loadingFinished') {
       const id = p.requestId;
+      state.lastNetActivity = Date.now();
       const req = state.requests.get(id);
       if (req) {
         state.requests.delete(id);
@@ -1073,8 +1475,36 @@ async function runDaemon(configPath) {
     }
   }
 
-  async function connectCdp() {
-    const target = await waitForTarget(state.cdpBase, 15000);
+  async function applyScheme(scheme) {
+    const value = scheme === 'dark' || scheme === 'light' ? scheme : '';
+    await state.cdp.send('Emulation.setEmulatedMedia', { features: value ? [{ name: 'prefers-color-scheme', value }] : [] });
+    state.scheme = value;
+  }
+
+  async function applyNetwork() {
+    if (!state.cdp || !state.connected) return;
+    if (state.offline || state.throttle) {
+      const presets = {
+        slow: { latency: 500, downloadThroughput: 8 * 1024, uploadThroughput: 4 * 1024, connectionType: 'cellular2g' },
+        '3g': { latency: 200, downloadThroughput: 100 * 1024, uploadThroughput: 50 * 1024, connectionType: 'cellular3g' },
+        '4g': { latency: 60, downloadThroughput: 1024 * 1024, uploadThroughput: 512 * 1024, connectionType: 'cellular4g' },
+      };
+      const p = state.throttle ? presets[state.throttle] : { latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'none' };
+      await state.cdp.send('Network.emulateNetworkConditions', {
+        offline: !!state.offline, latency: p.latency,
+        downloadThroughput: p.downloadThroughput, uploadThroughput: p.uploadThroughput,
+        connectionType: p.connectionType,
+      });
+    } else {
+      await state.cdp.send('Network.emulateNetworkConditions', {
+        offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'wifi',
+      });
+    }
+    await state.cdp.send('Network.setBlockedURLs', { urls: state.blocked || [] });
+  }
+
+  async function connectCdp(preferId = '') {
+    const target = await waitForTarget(state.cdpBase, 15000, preferId || (state.target && state.target.id) || '');
     state.target = target;
     state.currentUrl = target.url || state.currentUrl;
     const cdp = new CDP(target.webSocketDebuggerUrl);
@@ -1098,6 +1528,8 @@ async function runDaemon(configPath) {
         await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       }
     }
+    if (state.scheme) await applyScheme(state.scheme);
+    await applyNetwork();
     if (cfg.standalone || cfg.app || cfg.tauri) {
       const srcParts = [];
       if (cfg.standalone || cfg.app) {
@@ -1201,10 +1633,33 @@ async function runDaemon(configPath) {
   async function snapshot(opts = {}) {
     const so = {
       limit: Number(opts.limit) || 300,
+      offset: Number(opts.offset) || 0,
       maxText: Number(opts.maxText) || (opts.full ? 500 : 140),
       filter: opts.filter || '',
+      role: opts.role || '',
+      inView: !!opts.inView,
+      within: opts.within || '',
+      nth: Number(opts.nth) || 0,
     };
     return callPage(pageSnapshot, so);
+  }
+
+  async function waitNetworkIdle(timeoutMs = 5000, idleMs = 300) {
+    const deadline = Date.now() + timeoutMs;
+    let idleStart = 0;
+    while (Date.now() < deadline) {
+      let ready = false;
+      try { ready = (await evaluate('document.readyState', { timeout: 500 })) === 'complete'; } catch {}
+      const quiet = state.requests.size === 0 && (Date.now() - state.lastNetActivity) >= idleMs;
+      if (ready && quiet) {
+        if (!idleStart) idleStart = Date.now();
+        if (Date.now() - idleStart >= idleMs) return true;
+      } else {
+        idleStart = 0;
+      }
+      await sleep(100);
+    }
+    return false;
   }
 
   function runtimeIssueSummary() {
@@ -1288,7 +1743,16 @@ async function runDaemon(configPath) {
         clip: { x: Math.max(0, rect.x - 4), y: Math.max(0, rect.y - 4), width: Math.max(1, Math.ceil(rect.w + 8)), height: Math.max(1, Math.ceil(rect.h + 8)), scale: 1 },
       };
     }
-    const res = await state.cdp.send('Page.captureScreenshot', params, 30000);
+    let res;
+    if (opts.annotate) {
+      await callPage(pageOverlayOn);
+      await sleep(40);
+    }
+    try {
+      res = await state.cdp.send('Page.captureScreenshot', params, 30000);
+    } finally {
+      if (opts.annotate) { try { await callPage(pageOverlayOff); } catch {} }
+    }
     const buf = Buffer.from(res.data, 'base64');
     // PNG IHDR width/height (bytes 16..23)
     let width = 0, height = 0;
@@ -1310,7 +1774,7 @@ async function runDaemon(configPath) {
     const sorted = report.issues.slice().sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3));
     const groups = new Map();
     for (const i of sorted) {
-      const key = (i.severity || 'info') + '|' + (i.type || '') + '|' + (i.message || '');
+      const key = (i.severity || 'info') + '|' + (i.theme || '') + '|' + (i.type || '') + '|' + (i.message || '');
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(i);
     }
@@ -1322,11 +1786,394 @@ async function runDaemon(configPath) {
         const more = group.slice(1, 4).map((x) => x.locator).filter(Boolean);
         where += ` (+${group.length - 1} similar` + (more.length ? ': ' + more.join('; ') : '') + ')';
       }
-      lines.push(`${lvl} [${i.type}] ${i.message}${where}`);
+      lines.push(`${lvl}${i.theme ? ' [' + i.theme + ']' : ''} [${i.type}] ${i.message}${where}`);
     }
     if (report.reportPath) lines.push('Report: ' + report.reportPath);
+    if (report.markdownPath) lines.push('Markdown: ' + report.markdownPath);
     return lines.join('\n');
   }
+
+  const RECORD_SKIP = new Set([
+    'status', 'snapshot', 'find', 'screenshot', 'logs', 'errors', 'network', 'eval',
+    'audit', 'explore', 'stop', 'record', 'mark', 'wait-idle', 'targets', 'use', 'run',
+    'storage', 'logcat',
+  ]);
+
+  function snapshotOptions(flags, extra = {}) {
+    return {
+      limit: flags.limit, offset: flags.offset, maxText: flags['max-text'], full: flags.full,
+      filter: flags.filter || '', role: flags.role || '', inView: !!flags['in-view'],
+      within: flags.within || '', nth: flags.nth, ...extra,
+    };
+  }
+
+  function relativeToCurrent(url, base) {
+    try {
+      const u = new URL(url, base);
+      const b = new URL(base);
+      if (u.origin === b.origin) return u.pathname + u.search + u.hash;
+      return u.href;
+    } catch { return url; }
+  }
+
+  function currentBase() {
+    return state.currentUrl || state.serverUrl || '';
+  }
+
+  function parseExpected(args, flags, defaultMode) {
+    const target = args[0];
+    let expected;
+    let mode = defaultMode;
+    if (args.length >= 2) expected = args[1];
+    if (expected === undefined) {
+      if (typeof flags.equals === 'string') { expected = flags.equals; mode = 'equals'; }
+      else if (typeof flags.exact === 'string') { expected = flags.exact; mode = 'equals'; }
+      else if (typeof flags.contains === 'string') { expected = flags.contains; mode = 'contains'; }
+      else if (typeof flags.regex === 'string') { expected = flags.regex; mode = 'regex'; }
+    } else {
+      if (flags.exact === true || typeof flags.equals === 'string') mode = 'equals';
+      else if (flags.regex === true || typeof flags.regex === 'string') mode = 'regex';
+      else if (flags.contains === true || typeof flags.contains === 'string') mode = 'contains';
+    }
+    if (target === undefined || expected === undefined) {
+      throw new Error('expected value missing (pass target and expected text, or --equals/--contains/--regex)');
+    }
+    return { target, expected: String(expected), mode };
+  }
+
+  function matchExpected(actual, spec) {
+    if (spec.mode === 'equals') return actual === spec.expected;
+    if (spec.mode === 'regex') {
+      let re;
+      try { re = new RegExp(spec.expected); } catch (e) { throw new Error('bad regex: ' + e.message); }
+      return re.test(actual);
+    }
+    return actual.includes(spec.expected);
+  }
+
+  function cleanArgsForRecord(cmd, args) {
+    const a = args.map((x) => String(x));
+    if (cmd === 'goto' && a[0]) a[0] = relativeToCurrent(a[0], currentBase());
+    return a;
+  }
+
+  const RECORD_FLAGS = ['exact', 'regex', 'contains', 'equals', 'nth', 'timeout', 'wait', 'touch', 'append', 'full', 'role', 'within', 'offset', 'limit'];
+  function recordStep(cmd, args, flags) {
+    if (!state.recorder || state.runningScenario || RECORD_SKIP.has(cmd)) return;
+    const f = {};
+    for (const k of RECORD_FLAGS) if (flags[k] !== undefined) f[k] = flags[k];
+    const step = { cmd, args: cleanArgsForRecord(cmd, args || []) };
+    if (Object.keys(f).length) step.flags = f;
+    state.recorder.steps.push(step);
+  }
+
+  function tokenizeStep(s) {
+    const out = [];
+    const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+    let m;
+    while ((m = re.exec(s))) out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
+    return out;
+  }
+
+  function normalizeStep(step) {
+    if (typeof step === 'string') {
+      const parsed = parseArgv(tokenizeStep(step));
+      const cmd = parsed.args.shift();
+      if (!cmd) throw new Error('empty scenario step');
+      return { cmd, args: parsed.args, flags: parsed.flags };
+    }
+    if (Array.isArray(step)) {
+      if (!step.length) throw new Error('empty scenario step');
+      return { cmd: String(step[0]), args: step.slice(1).map((x) => typeof x === 'string' ? x : JSON.stringify(x)) };
+    }
+    if (step && typeof step === 'object') {
+      if (!step.cmd) throw new Error('scenario step object missing "cmd"');
+      return { cmd: String(step.cmd), args: (step.args || []).map((x) => typeof x === 'string' ? x : JSON.stringify(x)), flags: step.flags || {} };
+    }
+    throw new Error('bad scenario step: ' + JSON.stringify(step));
+  }
+
+  function summarizeText(t) {
+    if (!t) return '';
+    const line = String(t).split(/\r?\n/)[0];
+    return trunc(line, 300);
+  }
+
+  async function runScenario(name, scenarioDoc, flags, scenarioPath = '') {
+    const steps = Array.isArray(scenarioDoc) ? scenarioDoc : (scenarioDoc.steps || []);
+    if (!Array.isArray(steps)) throw new Error('scenario "steps" must be an array');
+    const scName = name || scenarioDoc.name || 'scenario';
+    const prevRecorder = state.recorder;
+    state.recorder = null;
+    state.runningScenario = true;
+    const started = Date.now();
+    state.logs = []; state.issues = []; state.requestLog = []; state.requests.clear(); state.lastMark = 0; state.lastNetActivity = Date.now();
+    const results = [];
+    let passed = true;
+    let initialUrl = '';
+    try {
+      if (!Array.isArray(scenarioDoc) && scenarioDoc.url) {
+        const page = await getPageState();
+        const base = page.url && page.url !== 'about:blank' ? page.url : (state.serverUrl || 'http://127.0.0.1/');
+        const url = new URL(scenarioDoc.url, base).href;
+        await navigateAndWait(url, 180);
+        initialUrl = url;
+      }
+      for (let i = 0; i < steps.length; i++) {
+        const st = normalizeStep(steps[i]);
+        if (st.cmd === 'run') throw new Error('nested "run" is not allowed');
+        const t0 = Date.now();
+        const entry = { index: i + 1, cmd: st.cmd, args: st.args, flags: st.flags, ok: true, message: '' };
+        try {
+          const res = await handleCommand(st.cmd, st.args, st.flags);
+          if (res && res.screenshot) {
+            const file = path.join(SHOTS_DIR, 'run-' + scName.replace(/[^\w.-]+/g, '_') + '-' + String(i + 1).padStart(2, '0') + '.png');
+            ensureDir(SHOTS_DIR);
+            fs.writeFileSync(file, Buffer.from(res.screenshot.base64, 'base64'));
+            entry.message = 'screenshot saved: ' + path.relative(REPO, file);
+            entry.screenshot = path.relative(REPO, file);
+          } else {
+            entry.message = summarizeText(res && res.text);
+            if (res && res.data && res.data.passed === false) throw new Error(entry.message || 'step reported failure');
+          }
+        } catch (e) {
+          entry.ok = false;
+          entry.message = trunc(e && e.message ? e.message : String(e), 500);
+          passed = false;
+          if (!flags['no-shot']) {
+            try {
+              if (state.connected) {
+                const s = await takeScreenshotData({});
+                ensureDir(SHOTS_DIR);
+                const file = path.join(SHOTS_DIR, 'run-' + scName.replace(/[^\w.-]+/g, '_') + '-fail-' + String(i + 1).padStart(2, '0') + '.png');
+                fs.writeFileSync(file, Buffer.from(s.base64, 'base64'));
+                entry.screenshot = path.relative(REPO, file);
+              }
+            } catch {}
+          }
+        }
+        entry.ms = Date.now() - t0;
+        results.push(entry);
+        if (!entry.ok && !flags['keep-going']) break;
+      }
+    } finally {
+      state.runningScenario = false;
+      state.recorder = prevRecorder;
+    }
+    const okCount = results.filter((r) => r.ok).length;
+    const totalMs = Date.now() - started;
+    ensureDir(REPORTS_DIR);
+    const baseName = 'run-' + scName.replace(/[^\w.-]+/g, '_') + '-' + stamp();
+    const reportPath = path.join(REPORTS_DIR, baseName + '.json');
+    const mdPath = path.join(REPORTS_DIR, baseName + '.md');
+    let junitPath = '';
+    const report = {
+      name: scName, scenario: scenarioPath || undefined, passed, initialUrl: initialUrl || undefined,
+      steps: results, ok: okCount, total: results.length, ms: totalMs,
+      runtimeIssues: state.issues.slice(), reportPath: path.relative(REPO, reportPath), markdownPath: path.relative(REPO, mdPath),
+    };
+    if (flags.junit) {
+      junitPath = path.join(REPORTS_DIR, baseName + '.xml');
+      report.junitPath = path.relative(REPO, junitPath);
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const cases = results.map((r) => {
+        const nm = esc(r.cmd + (r.args.length ? ' ' + r.args.join(' ') : ''));
+        const fail = r.ok ? '' : `<failure message="${esc(r.message)}">${esc(r.message)}</failure>`;
+        return `    <testcase classname="${esc(scName)}" name="${nm}" time="${(r.ms / 1000).toFixed(3)}">${fail}</testcase>`;
+      }).join('\n');
+      fs.writeFileSync(junitPath, `<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="${esc(scName)}" tests="${results.length}" failures="${results.length - okCount}" time="${(totalMs / 1000).toFixed(3)}">\n${cases}\n</testsuite>\n`);
+    }
+    fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+    const lines = ['Run: ' + scName + (passed ? ' — PASS' : ' — FAIL')];
+    for (const r of results) {
+      const cmdLine = r.cmd + (r.args.length ? ' ' + r.args.join(' ') : '');
+      lines.push((r.ok ? '✓ ' : '✗ ') + r.index + '. ' + trunc(cmdLine, 80) + ' — ' + r.message + (r.ms > 0 ? ' (' + r.ms + 'ms)' : ''));
+      if (!r.ok && r.screenshot) lines.push('    screenshot: ' + r.screenshot);
+    }
+    lines.push(`${passed ? 'PASS' : 'FAIL'}: ${okCount}/${results.length} steps in ${totalMs}ms`);
+    lines.push('Report: ' + report.reportPath);
+    if (report.junitPath) lines.push('JUnit: ' + report.junitPath);
+    const mdLines = ['# ai-debug run: ' + scName, '', `**${passed ? 'PASS' : 'FAIL'}** — ${okCount}/${results.length} steps, ${totalMs} ms`, '', '```'];
+    for (const r of results) {
+      const cmdLine = r.cmd + (r.args.length ? ' ' + r.args.join(' ') : '');
+      mdLines.push((r.ok ? 'PASS' : 'FAIL') + ' ' + r.index + '. ' + cmdLine + ' — ' + r.message);
+    }
+    mdLines.push('```', '');
+    if (state.issues.length) {
+      mdLines.push('## Runtime issues', '', '```');
+      for (const i of state.issues.slice(-30)) mdLines.push(issueLine(i));
+      mdLines.push('```', '');
+    }
+    fs.writeFileSync(mdPath, mdLines.join('\n'));
+    return { text: lines.join('\n'), data: report };
+  }
+
+  // ---- Android ADB helpers (logcat for CDP sessions, ADB-only fallback) ----
+  function adbExec(args, opts = {}) {
+    const ad = cfg.adb;
+    if (!ad) throw new Error('adb is not available in this session');
+    const full = ad.serial ? ['-s', ad.serial, ...args] : args;
+    const r = spawnSync(ad.adb || 'adb', full, {
+      encoding: opts.encoding === undefined ? 'utf8' : opts.encoding,
+      timeout: opts.timeout || 15000, windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+    });
+    if (r.error) throw new Error('adb failed: ' + r.error.message);
+    return r;
+  }
+
+  function devicePid() {
+    try { return adbExec(['shell', 'pidof', cfg.adb.pkg]).stdout.trim().split(/\s+/)[0] || ''; } catch { return ''; }
+  }
+
+  function adbLogcatText(flags) {
+    if (flags.clear) { try { adbExec(['logcat', '-c']); } catch {} }
+    const limit = Number(flags.limit) || 100;
+    const pid = devicePid();
+    const args = ['logcat', '-d', '-t', String(limit)];
+    if (pid) args.push('--pid=' + pid);
+    const r = adbExec(args, { timeout: 20000 });
+    let lines = String(r.stdout || '').split(/\r?\n/).filter((l) => l.trim() && !/^--------- beginning of/.test(l));
+    if (flags.level) {
+      const lv = String(flags.level).toUpperCase()[0];
+      lines = lines.filter((l) => new RegExp('^\\S+\\s+\\S+\\s+[VDIWEF]/').test(l) && l.includes(' ' + lv + '/'));
+    }
+    if (flags.grep) lines = lines.filter((l) => l.toLowerCase().includes(String(flags.grep).toLowerCase()));
+    lines = lines.slice(-limit);
+    return { text: lines.length ? lines.join('\n') : '(no logcat lines)', data: lines };
+  }
+
+  function xmlUnescape(s) {
+    return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  }
+
+  function adbUiSnapshot() {
+    try { adbExec(['shell', 'uiautomator', 'dump', '/sdcard/window_dump.xml'], { timeout: 15000 }); } catch {}
+    const r = adbExec(['shell', 'cat', '/sdcard/window_dump.xml'], { timeout: 15000 });
+    const xml = String(r.stdout || '');
+    const m = xml.match(/<node\b[^>]*>/g) || [];
+    state.adbNodes = new Map();
+    const rows = [];
+    let idx = 0;
+    for (const tag of m) {
+      const attr = (name) => {
+        const mm = tag.match(new RegExp('\\b' + name + '="([^"]*)"'));
+        return mm ? xmlUnescape(mm[1]) : '';
+      };
+      const text = attr('text').trim();
+      const desc = attr('content-desc').trim();
+      const rid = attr('resource-id').trim();
+      const cls = attr('class').trim();
+      const clickable = attr('clickable') === 'true';
+      const b = attr('bounds').match(/\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/);
+      if (!b) continue;
+      const x1 = Number(b[1]), y1 = Number(b[2]), x2 = Number(b[3]), y2 = Number(b[4]);
+      const label = text || desc || '';
+      if (!label && !clickable) continue;
+      if (label.length > 160) continue;
+      const ref = 'u' + (++idx);
+      const cx = Math.round((x1 + x2) / 2), cy = Math.round((y1 + y2) / 2);
+      state.adbNodes.set(ref, { ref, x: cx, y: cy, text: label, id: rid, cls, clickable });
+      rows.push({ ref, label, id: rid, cls: cls.split('.').pop(), clickable, x: cx, y: cy, w: x2 - x1, h: y2 - y1 });
+    }
+    return rows;
+  }
+
+  function formatAdbSnapshot(rows) {
+    const lines = ['mode: adb-only (no WebView CDP)', 'UI nodes: ' + rows.length];
+    for (const r of rows) {
+      lines.push('[' + r.ref + '] ' + (r.clickable ? 'clickable' : 'node') + ' ' + JSON.stringify(r.label) + (r.id ? ' #' + r.id : '') + ' @' + r.x + ',' + r.y + ' ' + r.w + 'x' + r.h + (r.cls ? ' <' + r.cls + '>' : ''));
+    }
+    return lines.join('\n');
+  }
+
+  const adbHandlers = {
+    async status() {
+      const pid = devicePid();
+      const data = { mode: 'adb', connected: false, adb: cfg.adb, pid, devices: cfg.adb };
+      const lines = ['mode: adb-only (WebView CDP unavailable)', 'device: ' + cfg.adb.serial + ' pkg=' + cfg.adb.pkg + ' pid=' + (pid || '?'),
+        'available: snapshot/ui, click, tap, swipe, text, press, screenshot, logcat, status'];
+      return { text: lines.join('\n'), data };
+    },
+    async snapshot() {
+      const rows = adbUiSnapshot();
+      return { text: formatAdbSnapshot(rows), data: { mode: 'adb', items: rows } };
+    },
+    async ui() { return adbHandlers.snapshot(); },
+    async click(args) {
+      if (!args.length) throw new Error('click (adb): pass uN ref from snapshot or visible text');
+      const target = args[0];
+      let node = state.adbNodes.get(target);
+      if (!node) {
+        if (!state.adbNodes.size) adbUiSnapshot();
+        const q = target.toLowerCase();
+        const nodes = Array.from(state.adbNodes.values());
+        node = nodes.find((n) => n.text.toLowerCase() === q) || nodes.find((n) => n.text.toLowerCase().includes(q));
+      }
+      if (!node) throw new Error('adb-only: node not found: ' + target + ' (run snapshot first)');
+      adbExec(['shell', 'input', 'tap', String(node.x), String(node.y)]);
+      await sleep(180);
+      return { text: `tapped ${JSON.stringify(node.text)} @${node.x},${node.y}`, data: node };
+    },
+    async tap(args) {
+      const x = Number(args[0]), y = Number(args[1]);
+      if (!isFinite(x) || !isFinite(y)) throw new Error('tap (adb): pass x y in device pixels');
+      adbExec(['shell', 'input', 'tap', String(Math.round(x)), String(Math.round(y))]);
+      await sleep(120);
+      return { text: `tapped @${Math.round(x)},${Math.round(y)}`, data: { x, y } };
+    },
+    async swipe(args) {
+      const [x1, y1, x2, y2] = args.slice(0, 4).map(Number);
+      const dur = Number(args[4]) || 300;
+      if ([x1, y1, x2, y2].some((v) => !isFinite(v))) throw new Error('swipe (adb): pass x1 y1 x2 y2 [ms]');
+      adbExec(['shell', 'input', 'swipe', String(x1), String(y1), String(x2), String(y2), String(dur)]);
+      await sleep(150);
+      return { text: `swiped ${x1},${y1} -> ${x2},${y2} (${dur}ms)`, data: { x1, y1, x2, y2, dur } };
+    },
+    async text(args) {
+      if (!args.length) throw new Error('text (adb): pass text');
+      const s = args.join(' ').replace(/%/g, '\\%').replace(/ /g, '%s').replace(/([()<>|;&*\\~"'`$!])/g, '\\$1');
+      adbExec(['shell', 'input', 'text', s]);
+      await sleep(120);
+      return { text: 'typed text (adb)', data: { length: args.join(' ').length } };
+    },
+    async fill(args) {
+      if (args.length < 2) throw new Error('fill (adb): pass uN <text>');
+      await adbHandlers.click([args[0]]);
+      return adbHandlers.text([args.slice(1).join(' ')]);
+    },
+    async press(args) {
+      if (!args.length) throw new Error('press (adb): pass key (Enter, Back, Home, Tab, Delete, ArrowDown, ...)');
+      const map = {
+        Enter: 'KEYCODE_ENTER', Tab: 'KEYCODE_TAB', Escape: 'KEYCODE_BACK', Esc: 'KEYCODE_BACK', Back: 'KEYCODE_BACK',
+        Home: 'KEYCODE_HOME', Backspace: 'KEYCODE_DEL', Delete: 'KEYCODE_FORWARD_DEL', ArrowUp: 'KEYCODE_DPAD_UP',
+        ArrowDown: 'KEYCODE_DPAD_DOWN', ArrowLeft: 'KEYCODE_DPAD_LEFT', ArrowRight: 'KEYCODE_DPAD_RIGHT', Space: 'KEYCODE_SPACE',
+      };
+      const key = args[0];
+      if (key.length === 1) return adbHandlers.text([key]);
+      adbExec(['shell', 'input', 'keyevent', map[key] || key]);
+      await sleep(100);
+      return { text: 'pressed ' + key, data: { key } };
+    },
+    async key(args) { return adbHandlers.press(args); },
+    async back() { adbExec(['shell', 'input', 'keyevent', 'KEYCODE_BACK']); await sleep(150); return { text: 'back (adb)', data: {} }; },
+    async home() { adbExec(['shell', 'input', 'keyevent', 'KEYCODE_HOME']); await sleep(150); return { text: 'home (adb)', data: {} }; },
+    async screenshot() {
+      const r = adbExec(['exec-out', 'screencap', '-p'], { encoding: 'buffer', timeout: 20000 });
+      const buf = r.stdout;
+      if (!Buffer.isBuffer(buf) || buf.length < 24) throw new Error('adb screenshot failed: ' + String(r.stderr || '').slice(0, 200));
+      let width = 0, height = 0;
+      if (buf.readUInt32BE(0) === 0x89504e47) { width = buf.readUInt32BE(16); height = buf.readUInt32BE(20); }
+      return { screenshot: { base64: buf.toString('base64'), width, height, bytes: buf.length, defaultName: 'shot-' + stamp() + '.png' } };
+    },
+    async logcat(args, flags) { return adbLogcatText(flags); },
+    async logs(args, flags) { return adbLogcatText(flags); },
+    async errors(args, flags) { return adbLogcatText({ ...flags, level: flags.level || 'E' }); },
+    async wait(args) {
+      const ms = Number(args[0] || 500);
+      await sleep(Math.max(0, Math.min(60000, ms)));
+      return { text: 'waited ' + ms + 'ms', data: { waited: ms } };
+    },
+  };
 
   const handlers = {
     async status() {
@@ -1344,10 +2191,12 @@ async function runDaemon(configPath) {
         'runtime issues: ' + data.issues.errors + ' errors, ' + data.issues.warnings + ' warnings',
       ];
       if (data.adb) lines.push('adb: ' + data.adb.serial + ' pkg=' + data.adb.pkg + ' forward=' + data.adb.forwardPort + ' socket=' + data.adb.socket);
-      return { text: lines.join('\n'), data };
+      lines.push('emulation: scheme=' + (state.scheme || 'auto') + ' offline=' + state.offline + ' throttle=' + (state.throttle || 'off') + (state.blocked.length ? ' blocked=' + state.blocked.length : ''));
+      if (state.recorder) lines.push('recording: ' + state.recorder.steps.length + ' steps -> ' + state.recorder.path);
+      return { text: lines.join('\n'), data: { ...data, scheme: state.scheme || 'auto', offline: state.offline, throttle: state.throttle || 'off', blocked: state.blocked, recording: state.recorder ? { path: state.recorder.path, steps: state.recorder.steps.length } : null } };
     },
     async snapshot(args, flags) {
-      const snap = await snapshot({ limit: flags.limit, maxText: flags['max-text'], full: flags.full, filter: flags.filter || '' });
+      const snap = await snapshot(snapshotOptions(flags));
       let txt = formatSnapshotText(snap);
       const iss = runtimeIssueSummary();
       if (iss.total) txt += '\nRuntime issues: ' + iss.errors + ' errors, ' + iss.warnings + ' warnings (run "errors")';
@@ -1356,7 +2205,7 @@ async function runDaemon(configPath) {
     async find(args, flags) {
       if (!args.length) throw new Error('find: pass text to search for');
       const q = args.join(' ');
-      const snap = await snapshot({ limit: flags.limit || 50, maxText: flags['max-text'], full: flags.full, filter: q });
+      const snap = await snapshot(snapshotOptions(flags, { limit: flags.limit || 50, filter: q }));
       const txt = 'Filter: ' + JSON.stringify(q) + '\n' + formatSnapshotText(snap);
       return { text: txt, data: snap };
     },
@@ -1369,7 +2218,7 @@ async function runDaemon(configPath) {
       txt += '\nnow: ' + r.page.url + (r.page.title ? ' "' + r.page.title + '"' : '');
       let snapData;
       if (flags.snap) {
-        snapData = await snapshot({ limit: flags.limit, maxText: flags['max-text'], full: flags.full });
+        snapData = await snapshot(snapshotOptions({ ...flags, filter: '' }));
         txt += '\n' + formatSnapshotText(snapData);
       }
       return { text: txt, data: { clicked: info, page: r.page, snapshot: snapData } };
@@ -1450,6 +2299,244 @@ async function runDaemon(configPath) {
       }
       throw new Error('wait-for timeout (' + timeout + 'ms): ' + lastErr);
     },
+    async 'wait-idle'(args, flags) {
+      const timeout = Number(flags.timeout) || 5000;
+      const idle = Number(flags.idle) || 300;
+      const t0 = Date.now();
+      const ok = await waitNetworkIdle(timeout, idle);
+      const ms = Date.now() - t0;
+      if (!ok) return { text: `wait-idle: still busy after ${ms}ms (pending requests: ${state.requests.size})`, data: { idle: false, ms, pending: state.requests.size } };
+      return { text: `idle after ${ms}ms`, data: { idle: true, ms } };
+    },
+    async focus(args, flags) {
+      if (!args.length) throw new Error('focus: pass ref/selector/text');
+      const info = await callPage(pageFocusOnly, args[0], Number(flags.nth) || 0);
+      return { text: `focus: ${info.focused ? 'ok' : 'not focused'} ${info.tag}${info.id ? ' #' + info.id : ''} (active=${info.active})`, data: info };
+    },
+    async storage(args, flags) {
+      const sub = args[0] || 'dump';
+      const isSession = !!flags.session;
+      if (sub === 'dump') {
+        const data = await callPage(pageStorageOp, 'dump', '', '', false);
+        const lines = ['localStorage:'];
+        const keys = Object.keys(data.local || {});
+        if (!keys.length) lines.push('  (empty)');
+        for (const k of keys) lines.push('  ' + k + ' = ' + trunc(String(data.local[k]), 300));
+        lines.push('sessionStorage:');
+        const sk = Object.keys(data.session || {});
+        if (!sk.length) lines.push('  (empty)');
+        for (const k of sk) lines.push('  ' + k + ' = ' + trunc(String(data.session[k]), 300));
+        lines.push('cookies: ' + (data.cookies || '(none)'));
+        return { text: lines.join('\n'), data };
+      }
+      if (sub === 'get') {
+        if (!args[1]) throw new Error('storage get: pass key');
+        const r = await callPage(pageStorageOp, 'get', args[1], '', isSession);
+        return { text: args[1] + ' = ' + (r.value === null ? '(not set)' : r.value), data: r };
+      }
+      if (sub === 'set') {
+        if (args.length < 3) throw new Error('storage set: pass key value');
+        const r = await callPage(pageStorageOp, 'set', args[1], args.slice(2).join(' '), isSession);
+        return { text: 'set ' + args[1] + ' = ' + trunc(String(r.value), 200), data: r };
+      }
+      if (sub === 'remove') {
+        if (!args[1]) throw new Error('storage remove: pass key');
+        const r = await callPage(pageStorageOp, 'remove', args[1], '', isSession);
+        return { text: 'removed ' + args[1], data: r };
+      }
+      if (sub === 'clear') {
+        if (args[1] === 'all') await callPage(pageStorageOp, 'clear', '', '', false);
+        const r = await callPage(pageStorageOp, 'clear', '', '', isSession || args[1] === 'session');
+        if (args[1] === 'all') await callPage(pageStorageOp, 'clear', '', '', true);
+        return { text: 'cleared ' + (args[1] === 'all' ? 'localStorage+sessionStorage' : (isSession ? 'sessionStorage' : 'localStorage')), data: r };
+      }
+      throw new Error('storage: use dump | get <key> | set <key> <value> | remove <key> | clear [session|all] [--session]');
+    },
+    async scheme(args) {
+      const v = (args[0] || '').toLowerCase();
+      if (!['dark', 'light', 'auto', ''].includes(v)) throw new Error('scheme: pass dark|light|auto');
+      const value = v === 'auto' || v === '' ? '' : v;
+      await applyScheme(value);
+      return { text: 'color scheme: ' + (value || 'auto') + ' (prefers-color-scheme emulation)', data: { scheme: value || 'auto' } };
+    },
+    async offline(args) {
+      const v = String(args[0] ?? '').toLowerCase();
+      if (!['on', 'off', 'true', 'false', '1', '0'].includes(v)) throw new Error('offline: pass on|off');
+      state.offline = v === 'on' || v === 'true' || v === '1';
+      await applyNetwork();
+      return { text: 'offline: ' + state.offline, data: { offline: state.offline } };
+    },
+    async throttle(args) {
+      const v = String(args[0] || 'off').toLowerCase();
+      if (v === 'off' || v === 'none' || v === '0') state.throttle = null;
+      else if (['slow', '3g', '4g'].includes(v)) state.throttle = v;
+      else throw new Error('throttle: pass off|slow|3g|4g');
+      await applyNetwork();
+      return { text: 'throttle: ' + (state.throttle || 'off'), data: { throttle: state.throttle || 'off' } };
+    },
+    async block(args, flags) {
+      if (flags.clear) state.blocked = [];
+      else if (args.length) state.blocked = Array.from(new Set([...(state.blocked || []), ...args]));
+      else if (!state.blocked.length) return { text: 'blocked: (none)', data: { blocked: [] } };
+      await applyNetwork();
+      const txt = state.blocked.length ? 'blocked URLs:\n  ' + state.blocked.join('\n  ') : 'blocked URLs: (none)';
+      return { text: txt, data: { blocked: state.blocked } };
+    },
+    async targets() {
+      await ensureConnected();
+      const list = await httpJson(state.cdpBase + '/json/list', {}, 3000);
+      const pages = (Array.isArray(list) ? list : []).filter((t) => t.type === 'page');
+      const cur = state.target && state.target.id;
+      const lines = ['targets:'];
+      for (const t of pages) lines.push((t.id === cur ? '* ' : '  ') + t.id + ' ' + t.url + (t.title ? ' "' + t.title + '"' : ''));
+      return { text: lines.join('\n'), data: pages.map((t) => ({ id: t.id, url: t.url, title: t.title, current: t.id === cur })) };
+    },
+    async use(args) {
+      if (!args.length) throw new Error('use: pass target id (from targets) or URL/title substring');
+      await ensureConnected();
+      const list = await httpJson(state.cdpBase + '/json/list', {}, 3000);
+      const pages = (Array.isArray(list) ? list : []).filter((t) => t.type === 'page');
+      const arg = args.join(' ');
+      const t = pages.find((x) => x.id === arg) || pages.find((x) => (x.url || '').includes(arg) || (x.title || '').includes(arg));
+      if (!t) throw new Error('target not found: ' + arg + ' (run targets)');
+      if (state.target && t.id === state.target.id) {
+        const page = await getPageState();
+        return { text: 'already on target ' + t.id + ' ' + page.url, data: page };
+      }
+      state.reconnecting = true;
+      const old = state.cdp;
+      state.connected = false;
+      state.cdp = null;
+      try { if (old) old.close(); } catch {}
+      state.target = null;
+      await connectCdp(t.id);
+      state.reconnecting = false;
+      await settle(150);
+      const page = await getPageState();
+      return { text: 'switched to target ' + t.id + ': ' + page.url + ' "' + (page.title || '') + '"', data: page };
+    },
+    async mark() {
+      state.lastMark = state.issues.length;
+      return { text: 'mark: ' + state.lastMark, data: { mark: state.lastMark } };
+    },
+    async record(args) {
+      const sub = args[0] || '';
+      if (sub === 'on') {
+        const file = path.resolve(REPO, args[1] || path.join('.aidebug', 'recorded-' + stamp() + '.json'));
+        const page = await getPageState();
+        const startUrl = page.url ? relativeToCurrent(page.url, currentBase() || page.url) : '';
+        state.recorder = { path: file, name: path.basename(file, '.json'), startUrl, steps: [] };
+        return { text: 'recording to ' + file + ' (run actions/expects, then "record off")', data: { path: file, steps: 0 } };
+      }
+      if (sub === 'off') {
+        if (!state.recorder) throw new Error('record is not active');
+        const rec = state.recorder;
+        state.recorder = null;
+        ensureDir(path.dirname(rec.path));
+        const doc = { name: rec.name, steps: rec.steps };
+        if (rec.startUrl && !/^[a-z]+:/i.test(rec.startUrl) && rec.startUrl !== 'about:blank') doc.url = rec.startUrl;
+        fs.writeFileSync(rec.path, JSON.stringify(doc, null, 2) + '\n');
+        return { text: 'recorded ' + rec.steps.length + ' steps -> ' + rec.path, data: { path: rec.path, steps: rec.steps.length } };
+      }
+      if (state.recorder) return { text: 'recording ' + state.recorder.steps.length + ' steps -> ' + state.recorder.path, data: state.recorder };
+      return { text: 'not recording (use "record on <path>")', data: null };
+    },
+    async run(args, flags) {
+      if (!args.length) throw new Error('run: pass scenario JSON file');
+      const file = path.resolve(REPO, args[0]);
+      let doc;
+      try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error('cannot read scenario ' + file + ': ' + e.message); }
+      const name = flags.name || (Array.isArray(doc) ? path.basename(file, '.json') : (doc.name || path.basename(file, '.json')));
+      return runScenario(name, doc, flags, path.relative(REPO, file));
+    },
+    async 'expect-visible'(args, flags) {
+      if (!args.length) throw new Error('expect-visible: pass ref/selector/text');
+      try {
+        const info = await callPage(pageExpectInfo, args[0], Number(flags.nth) || 0);
+        return { text: `ok: visible ${info.tag}${info.id ? ' #' + info.id : ''} ${JSON.stringify(trunc(info.text || info.value, 80))}`, data: { pass: true, target: args[0], info } };
+      } catch (e) {
+        throw new Error('expect-visible failed for ' + args[0] + ': ' + e.message);
+      }
+    },
+    async 'expect-hidden'(args, flags) {
+      if (!args.length) throw new Error('expect-hidden: pass ref/selector/text');
+      const exists = await callPage(pageExists, args[0], Number(flags.nth) || 0);
+      if (exists) throw new Error('expect-hidden failed: target is visible: ' + args[0]);
+      return { text: 'ok: hidden ' + args[0], data: { pass: true, target: args[0] } };
+    },
+    async 'expect-text'(args, flags) {
+      const spec = parseExpected(args, flags, 'contains');
+      let info;
+      try { info = await callPage(pageExpectInfo, spec.target, Number(flags.nth) || 0); }
+      catch (e) { throw new Error('expect-text failed: target not found: ' + spec.target + ' (' + e.message + ')'); }
+      if (!matchExpected(info.text, spec)) {
+        throw new Error('expect-text failed for ' + spec.target + ': expected ' + spec.mode + ' ' + JSON.stringify(spec.expected) + ', got ' + JSON.stringify(trunc(info.text, 240)));
+      }
+      return { text: 'ok: text ' + spec.mode + ' ' + JSON.stringify(spec.expected) + ' in ' + spec.target, data: { pass: true, target: spec.target, actual: info.text, expected: spec.expected, mode: spec.mode } };
+    },
+    async 'expect-value'(args, flags) {
+      const spec = parseExpected(args, flags, 'equals');
+      let info;
+      try { info = await callPage(pageExpectInfo, spec.target, Number(flags.nth) || 0); }
+      catch (e) { throw new Error('expect-value failed: target not found: ' + spec.target + ' (' + e.message + ')'); }
+      if (!matchExpected(info.value, spec)) {
+        throw new Error('expect-value failed for ' + spec.target + ': expected ' + spec.mode + ' ' + JSON.stringify(spec.expected) + ', got ' + JSON.stringify(trunc(info.value, 240)));
+      }
+      return { text: 'ok: value ' + spec.mode + ' ' + JSON.stringify(spec.expected), data: { pass: true, target: spec.target, actual: info.value, expected: spec.expected, mode: spec.mode } };
+    },
+    async 'expect-checked'(args, flags) {
+      if (!args.length) throw new Error('expect-checked: pass ref/selector/text');
+      let info;
+      try { info = await callPage(pageExpectInfo, args[0], Number(flags.nth) || 0); } catch (e) { throw new Error('expect-checked failed: target not found: ' + args[0] + ' (' + e.message + ')'); }
+      if (!info.checked) throw new Error('expect-checked failed: not checked: ' + args[0]);
+      return { text: 'ok: checked ' + args[0], data: { pass: true, target: args[0], checked: true } };
+    },
+    async 'expect-unchecked'(args, flags) {
+      if (!args.length) throw new Error('expect-unchecked: pass ref/selector/text');
+      let info;
+      try { info = await callPage(pageExpectInfo, args[0], Number(flags.nth) || 0); } catch (e) { throw new Error('expect-unchecked failed: target not found: ' + args[0] + ' (' + e.message + ')'); }
+      if (info.checked) throw new Error('expect-unchecked failed: element is checked: ' + args[0]);
+      return { text: 'ok: unchecked ' + args[0], data: { pass: true, target: args[0], checked: false } };
+    },
+    async 'expect-url'(args, flags) {
+      let expected, mode = 'contains';
+      if (args.length >= 2) expected = args[1];
+      if (expected === undefined) {
+        if (typeof flags.equals === 'string') { expected = flags.equals; mode = 'equals'; }
+        else if (typeof flags.contains === 'string') { expected = flags.contains; mode = 'contains'; }
+        else if (typeof flags.regex === 'string') { expected = flags.regex; mode = 'regex'; }
+        else if (args[0] !== undefined) expected = args[0];
+      }
+      if (expected === undefined) throw new Error('expect-url: pass URL or substring');
+      if (flags.exact || flags.equals === true) mode = 'equals';
+      if (flags.regex === true) mode = 'regex';
+      const page = await getPageState();
+      const actual = page.url || '';
+      const spec = { expected: String(expected), mode };
+      if (!matchExpected(actual, spec)) throw new Error('expect-url failed: expected ' + mode + ' ' + JSON.stringify(spec.expected) + ', got ' + JSON.stringify(actual));
+      return { text: 'ok: url ' + mode + ' ' + JSON.stringify(spec.expected), data: { pass: true, actual, expected: spec.expected, mode } };
+    },
+    async 'expect-count'(args, flags) {
+      if (args.length < 2 && typeof flags.equals !== 'string') throw new Error('expect-count: pass <selector> <n>');
+      const sel = args[0];
+      const expected = Number(args[1] !== undefined ? args[1] : flags.equals);
+      const actual = await evaluate('document.querySelectorAll(' + JSON.stringify(sel) + ').length');
+      if (!isFinite(expected) || actual !== expected) throw new Error('expect-count failed for ' + sel + ': expected ' + expected + ', got ' + actual);
+      return { text: 'ok: count ' + actual + ' for ' + sel, data: { pass: true, selector: sel, actual, expected } };
+    },
+    async 'expect-no-errors'(args, flags) {
+      const errs = state.issues.filter((i) => i.level === 'error');
+      const warns = state.issues.filter((i) => i.level === 'warn');
+      if (errs.length || (flags.strict && warns.length)) {
+        const show = (flags.strict ? state.issues : errs).slice(-5).map(issueLine).join('\n  ');
+        throw new Error('expect-no-errors failed: ' + errs.length + ' errors, ' + warns.length + ' warnings' + (show ? '\n  ' + show : ''));
+      }
+      return { text: 'ok: no errors' + (warns.length ? ' (' + warns.length + ' warnings)' : ''), data: { pass: true, errors: 0, warnings: warns.length } };
+    },
+    async logcat(args, flags) {
+      if (!cfg.adb) throw new Error('logcat is only available in android sessions');
+      return adbLogcatText(flags);
+    },
     async goto(args) {
       if (!args.length) throw new Error('goto/navigate: pass URL or path');
       let cur = state.currentUrl;
@@ -1475,7 +2562,7 @@ async function runDaemon(configPath) {
     },
     async screenshot(args, flags) {
       await ensureConnected();
-      const shot = await takeScreenshotData({ full: !!flags.full, ref: args[0] || flags.ref || '', nth: flags.nth });
+      const shot = await takeScreenshotData({ full: !!flags.full, ref: args[0] || flags.ref || '', nth: flags.nth, annotate: !!flags.annotate });
       return { screenshot: { ...shot, defaultName: 'shot-' + stamp() + '.png' } };
     },
     async eval(args) {
@@ -1509,8 +2596,11 @@ async function runDaemon(configPath) {
     },
     async errors(args, flags) {
       const limit = Number(flags.limit) || 50;
-      const list = state.issues.slice(-limit);
-      if (flags.clear) { state.issues = []; }
+      let all = state.issues.slice();
+      if (flags['since-mark']) all = all.slice(state.lastMark);
+      if (flags.since !== undefined) all = all.slice(Number(flags.since) || 0);
+      const list = all.slice(-limit);
+      if (flags.clear) { state.issues = []; state.lastMark = 0; }
       const text = list.length ? list.map(issueLine).join('\n') : '(no errors)';
       return { text, data: list };
     },
@@ -1525,16 +2615,37 @@ async function runDaemon(configPath) {
     },
     async audit(args, flags) {
       await ensureConnected();
-      const page = await callPage(pageAudit, { minTap: Number(flags['tap-min']) || 44 });
+      const auditOpts = { minTap: Number(flags['tap-min']) || 44, checkLinks: !flags['no-links'] };
+      const pages = [];
+      const prevScheme = state.scheme;
+      if (flags['both-themes']) {
+        await applyScheme('dark'); await sleep(150);
+        const dark = await callPage(pageAudit, auditOpts); dark.theme = 'dark';
+        await applyScheme('light'); await sleep(150);
+        const light = await callPage(pageAudit, auditOpts); light.theme = 'light';
+        await applyScheme(prevScheme || 'auto');
+        pages.push(dark, light);
+      } else {
+        pages.push(await callPage(pageAudit, auditOpts));
+      }
       const runtime = state.issues.slice();
-      const issues = page.issues.map((i) => ({ ...i, source: 'page' }));
+      const issues = [];
+      for (const p of pages) for (const i of p.issues) issues.push({ ...i, source: 'page', ...(p.theme ? { theme: p.theme } : {}) });
       for (const r of runtime) issues.push({ severity: r.level || 'error', type: r.kind || 'runtime', message: r.text, locator: r.url || '', source: 'runtime' });
-      const counts = { error: 0, warn: 0, info: 0, page: page.issues.length, runtime: runtime.length };
+      const counts = { error: 0, warn: 0, info: 0, page: pages.reduce((n, p) => n + p.issues.length, 0), runtime: runtime.length };
       for (const i of issues) { if (i.severity === 'error') counts.error++; else if (i.severity === 'warn') counts.warn++; else counts.info++; }
       ensureDir(AUDITS_DIR);
-      const file = path.join(AUDITS_DIR, 'audit-' + stamp() + '.json');
-      const report = { url: page.url, title: page.title, stats: page.stats, counts, issues, reportPath: path.relative(REPO, file) };
+      ensureDir(REPORTS_DIR);
+      const base = 'audit-' + stamp();
+      const file = path.join(AUDITS_DIR, base + '.json');
+      const mdFile = path.join(REPORTS_DIR, base + '.md');
+      const report = {
+        url: pages[0].url, title: pages[0].title, stats: pages[0].stats,
+        themes: pages.map((p) => ({ theme: p.theme || 'current', issues: p.issues.length, stats: p.stats })),
+        counts, issues, reportPath: path.relative(REPO, file), markdownPath: path.relative(REPO, mdFile),
+      };
       fs.writeFileSync(file, JSON.stringify(report, null, 2));
+      fs.writeFileSync(mdFile, '# ai-debug audit\n\n```\n' + auditText(report) + '\n```\n');
       return { text: auditText(report), data: report };
     },
     async explore(args, flags) {
@@ -1543,6 +2654,7 @@ async function runDaemon(configPath) {
       const startUrl = (await getPageState()).url;
       let origin;
       try { origin = new URL(startUrl).origin; } catch { throw new Error('explore: current page has no http(s) URL'); }
+      const auditOpts = { minTap: Number(flags['tap-min']) || 44, checkLinks: !!flags.links };
       const queue = [startUrl];
       const visited = new Set();
       const pages = [];
@@ -1560,7 +2672,7 @@ async function runDaemon(configPath) {
           first = false;
           const info = await callPage(pageState);
           const links = await callPage(pageLinks);
-          const checks = await callPage(pageAudit, { minTap: Number(flags['tap-min']) || 44 });
+          const checks = await callPage(pageAudit, auditOpts);
           await sleep(80);
           const pageRuntime = state.issues.slice(mark);
           const issues = checks.issues.map((i) => ({ ...i, source: 'page' }));
@@ -1575,7 +2687,7 @@ async function runDaemon(configPath) {
             fs.writeFileSync(f, Buffer.from(s.base64, 'base64'));
             shot = path.relative(REPO, f);
           }
-          pages.push({ url: info.url, title: info.title, bodyClass: info.bodyClass, counts, issues, links: links.map((l) => l.href), screenshot: shot });
+          pages.push({ url: info.url, title: info.title, bodyClass: info.bodyClass, counts, issues, links: links.map((l) => l.href), screenshot: shot, stats: checks.stats });
           for (const l of links) {
             try {
               const u = new URL(l.href);
@@ -1594,14 +2706,22 @@ async function runDaemon(configPath) {
       const totals = { error: 0, warn: 0, info: 0 };
       for (const p of pages) for (const k of ['error', 'warn', 'info']) totals[k] += p.counts[k] || 0;
       ensureDir(AUDITS_DIR);
-      const file = path.join(AUDITS_DIR, 'explore-' + stamp() + '.json');
-      const report = { startUrl, pages, totals, reportPath: path.relative(REPO, file) };
+      ensureDir(REPORTS_DIR);
+      const base = 'explore-' + stamp();
+      const file = path.join(AUDITS_DIR, base + '.json');
+      const mdFile = path.join(REPORTS_DIR, base + '.md');
+      const report = { startUrl, pages, totals, reportPath: path.relative(REPO, file), markdownPath: path.relative(REPO, mdFile) };
       fs.writeFileSync(file, JSON.stringify(report, null, 2));
       const lines = ['Explore: ' + startUrl + ' (' + pages.length + ' pages, ' + totals.error + ' errors, ' + totals.warn + ' warnings)'];
+      const md = ['# ai-debug explore: ' + startUrl, '', `Pages: ${pages.length} · errors: ${totals.error} · warnings: ${totals.warn}`, ''];
       for (const p of pages) {
         lines.push((p.error ? '✗ ' : (p.counts.error ? '✗ ' : '✓ ')) + p.url + (p.title ? ' "' + p.title + '"' : '') + ' — ' + p.counts.error + 'E/' + p.counts.warn + 'W' + (p.screenshot ? ' · ' + p.screenshot : ''));
         for (const i of p.issues.filter((x) => x.severity === 'error').slice(0, 3)) lines.push('    ' + issueLine({ level: 'error', kind: i.type, text: i.message, url: i.locator && /^https?:/.test(i.locator) ? i.locator : '' }));
+        md.push('## ' + p.url + (p.title ? ' — ' + p.title : ''), '', `${p.counts.error} errors, ${p.counts.warn} warnings${p.screenshot ? ', screenshot: ' + p.screenshot : ''}`, '');
+        for (const i of p.issues.slice(0, 12)) md.push('- **' + i.severity + '** [' + i.type + '] ' + i.message + (i.locator ? ' — ' + i.locator : ''));
+        md.push('');
       }
+      fs.writeFileSync(mdFile, md.join('\n'));
       lines.push('Report: ' + report.reportPath);
       return { text: lines.join('\n'), data: report };
     },
@@ -1613,10 +2733,18 @@ async function runDaemon(configPath) {
   handlers.scrollto_ref = handlers.scrollto;
 
   async function handleCommand(cmd, args, flags) {
+    args = args || [];
+    flags = flags || {};
+    if (cfg.mode === 'adb') {
+      const fn = adbHandlers[cmd];
+      if (!fn) throw new Error('command "' + cmd + '" is not available in ADB-only mode; available: snapshot/ui, click, tap, swipe, text, fill, press, back, home, screenshot, logcat, status');
+      return fn(args, flags);
+    }
     await ensureConnected(5000);
     const fn = handlers[cmd];
     if (!fn) throw new Error('unknown command: ' + cmd + ' (run with --help)');
-    return fn(args || [], flags || {});
+    if (state.recorder && !state.runningScenario) recordStep(cmd, args, flags);
+    return fn(args, flags);
   }
 
   async function shutdown() {
@@ -1668,6 +2796,9 @@ async function runDaemon(configPath) {
       state.cdpBase = 'http://127.0.0.1:' + launched.port;
       await connectCdp();
       await navigateAndWait(state.serverUrl, 250);
+    } else if (cfg.mode === 'adb') {
+      state.cdpBase = '';
+      state.connected = false;
     } else {
       state.cdpBase = cfg.cdpUrl;
       if (!state.cdpBase) throw new Error('missing CDP URL');
@@ -1787,6 +2918,7 @@ async function cmdStart(args, flags) {
     standalone: !!flags.app || !!flags.standalone,
     tauri: !!flags.tauri,
     noSandbox: !!flags['no-sandbox'],
+    scheme: flags.dark ? 'dark' : (flags.scheme || ''),
     adb: null,
   };
   if (flags.mobile) { cfg.width = Number(flags.width) || 412; cfg.height = Number(flags.height) || 915; cfg.mobile = true; }
@@ -1855,22 +2987,42 @@ async function cmdAndroid(args, flags) {
   await sleep(700);
 
   // Locate the WebView devtools abstract socket in /proc/net/unix.
+  const uniq = [];
   let socket = '';
   const unix = run(['shell', 'cat /proc/net/unix 2>/dev/null']).stdout;
-  const names = [];
   for (const line of unix.split(/\r?\n/)) {
     const m = line.match(/(@?[\w./-]*devtools_remote[\w.-]*)\s*$/);
-    if (m) names.push(m[1].replace(/^@/, ''));
+    if (m) uniq.push(m[1].replace(/^@/, ''));
   }
-  const uniq = [...new Set(names)];
-  socket = uniq.find((n) => n.endsWith('_' + pid) && n.includes('webview')) ||
-    uniq.find((n) => n.endsWith('_' + pid)) || uniq.find((n) => n.includes('webview')) || '';
+  for (const n of uniq) if (!socket && ((n.endsWith('_' + pid) && n.includes('webview')) || n.endsWith('_' + pid) || n.includes('webview'))) socket = n;
   if (!socket) socket = 'webview_devtools_remote_' + pid;
+  const adbInfo = { adb, serial, pkg, forwardPort: 0, socket, pid: Number(pid) || 0 };
+
+  const attachAdbOnly = async (reason) => {
+    run(['forward', '--remove', 'tcp:' + fwdPort]);
+    const acfg = { mode: 'adb', width: 0, height: 0, scale: 1, mobile: true, touch: true, app: false, standalone: false, tauri: false, adb: adbInfo };
+    const dpid2 = spawnDaemon(acfg);
+    try {
+      const s = await waitForReady(15000);
+      s.adb = adbInfo;
+      writeJsonAtomic(SESSION_FILE, s);
+      console.log('ai-debug: ' + reason);
+      console.log('ai-debug: attached to ' + serial + ' ' + pkg + ' in ADB-only mode');
+      console.log('available: snapshot/ui, click, tap, swipe, text, fill, press, back, home, screenshot, logcat, status');
+      if (!hadMarker) console.log('hint: rebuild the APK via "Build Android APK" workflow to enable full WebView CDP (snapshot/audit/run)');
+      console.log('next: node tools/ai-debug.mjs snapshot');
+    } catch (e) {
+      if (isAlive(dpid2)) killTree(dpid2);
+      removeSession();
+      fatal(e.message);
+    }
+  };
+
   run(['forward', '--remove', 'tcp:' + fwdPort]);
   const fwd = run(['forward', 'tcp:' + fwdPort, 'localabstract:' + socket]);
   if (fwd.status !== 0) {
-    run(['shell', 'am', 'force-stop', pkg]);
-    fatal('adb forward failed: ' + (fwd.stderr || fwd.stdout).trim() + ' (socket ' + socket + ')');
+    await attachAdbOnly('adb forward failed: ' + (fwd.stderr || fwd.stdout).trim() + ' (socket ' + socket + ')');
+    return;
   }
   const cdpUrl = 'http://127.0.0.1:' + fwdPort;
   let targets = null;
@@ -1878,19 +3030,14 @@ async function cmdAndroid(args, flags) {
     try { targets = await httpJson(cdpUrl + '/json/list', {}, 1500); break; } catch { await sleep(250); }
   }
   if (!targets || !Array.isArray(targets) || !targets.some((t) => t.type === 'page' && t.webSocketDebuggerUrl)) {
-    run(['forward', '--remove', 'tcp:' + fwdPort]);
-    if (!hadMarker) {
-      fatal('WebView debug target not found. The installed APK probably lacks the marker-gated debug patch: rebuild the APK via the "Build Android APK" workflow, reinstall, and retry. ' +
-        'Socket tried: ' + socket + '; adb forward --list: ' + run(['forward', '--list']).stdout.trim().split(/\r?\n/).join('; '));
-    }
-    fatal('WebView debug target not found (app foreground? tried socket ' + socket + '). ' +
-      'Make sure the APK includes tools/patch_android_webview_debug.py, the app is foreground, and retry. ' +
-      'Sockets seen: ' + (uniq.join(', ') || 'none'));
+    await attachAdbOnly('WebView debug target not found (tried socket ' + socket + '). ' +
+      'The installed APK may lack tools/patch_android_webview_debug.py or the app is not foreground.');
+    return;
   }
   const cfg = {
     mode: 'android', cdpUrl, width: 0, height: 0, scale: 1, mobile: true, touch: true,
     app: false, standalone: false, tauri: false,
-    adb: { adb, serial, pkg, forwardPort: fwdPort, socket },
+    adb: { ...adbInfo, forwardPort: fwdPort },
   };
   const dpid = spawnDaemon(cfg);
   try {
@@ -1907,6 +3054,70 @@ async function cmdAndroid(args, flags) {
   }
 }
 
+async function cmdDoctor(args, flags) {
+  const checks = [];
+  const add = (status, name, detail) => checks.push({ status, name, detail });
+  const nodeMajor = Number((process.versions.node || '0').split('.')[0]);
+  add(nodeMajor >= 22 ? 'OK' : 'FAIL', 'node', process.version + ' (need >=22)');
+  add(typeof WebSocket === 'function' && typeof fetch === 'function' ? 'OK' : 'FAIL', 'websocket/fetch', typeof WebSocket === 'function' ? 'built-in WebSocket + fetch available' : 'missing built-in WebSocket/fetch');
+  const chrome = findChrome(flags.chrome);
+  add(chrome ? 'OK' : 'FAIL', 'chrome', chrome || 'not found (set CHROME_PATH or pass --chrome)');
+  try { ensureDir(STATE_DIR); fs.accessSync(STATE_DIR, fs.constants.W_OK); add('OK', 'state dir', STATE_DIR); } catch (e) { add('FAIL', 'state dir', STATE_DIR + ': ' + e.message); }
+  const androidRequired = !!flags.android;
+  let adb = flags.adb || process.env.ADB || 'adb';
+  if (!flags.adb && process.env.ADB === undefined) {
+    const winAdb = 'D:\\GitHub\\_tools\\Android\\Sdk\\platform-tools\\adb.exe';
+    if (process.platform === 'win32' && fs.existsSync(winAdb)) adb = winAdb;
+  }
+  const av = adbRun(adb, '', ['version']);
+  if (av.status === 0) {
+    add('OK', 'adb', (av.stdout.split(/\r?\n/)[0] || 'adb') + ' (' + adb + ')');
+    const devOut = adbRun(adb, '', ['devices']);
+    const devices = devOut.stdout.split(/\r?\n/).slice(1).map((l) => l.trim().split(/\s+/)).filter((p) => p.length >= 2 && p[1] === 'device').map((p) => p[0]);
+    add(devices.length ? 'OK' : (androidRequired ? 'FAIL' : 'WARN'), 'devices', devices.length ? devices.join(', ') : 'no connected devices (USB debugging + unlock needed)');
+    const serial = flags.serial || devices[0];
+    if (serial && devices.includes(serial)) {
+      const pkg = flags.pkg || 'by.blank';
+      const run = (a) => adbRun(adb, serial, a);
+      const pp = run(['shell', 'pm', 'path', pkg]).stdout.trim();
+      add(pp ? 'OK' : 'FAIL', 'package', pp ? pkg + ' installed on ' + serial : pkg + ' not installed on ' + serial);
+      const marker = `/sdcard/Android/data/${pkg}/files/webview_debug`;
+      const hasMarker = run(['shell', `[ -f '${marker}' ] && echo 1 || echo 0`]).stdout.trim() === '1';
+      add(hasMarker ? 'OK' : 'WARN', 'debug marker', hasMarker ? marker : marker + ' missing (created by "android")');
+      const pid = run(['shell', 'pidof ' + pkg]).stdout.trim().split(/\s+/)[0] || '';
+      add(pid ? 'OK' : 'WARN', 'app process', pid ? 'pid ' + pid : 'not running');
+      const unix = run(['shell', 'cat /proc/net/unix 2>/dev/null']).stdout;
+      const socks = Array.from(new Set((unix.match(/@?[\w./-]*devtools_remote[\w.-]*/g) || []).map((s) => s.replace(/^@/, ''))));
+      add(socks.length ? 'OK' : 'WARN', 'webview socket', socks.length ? socks.join(', ') : 'not found (APK without WebView debug patch or app not foreground)');
+      const fw = run(['forward', '--list']).stdout.trim();
+      if (fw) add('OK', 'adb forwards', fw.split(/\r?\n/).map((s) => s.trim()).join('; '));
+    }
+  } else {
+    add(androidRequired ? 'FAIL' : 'WARN', 'adb', 'not found (' + adb + '); needed only for Android');
+  }
+  const session = readSession();
+  if (session && session.status === 'ready') {
+    try {
+      const res = await httpJson(`http://127.0.0.1:${session.port}/cmd`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-aidebug-token': session.token },
+        body: JSON.stringify({ cmd: 'status', args: [], flags: {} }),
+      }, 3000);
+      add(res.ok ? 'OK' : 'WARN', 'session', summarizeText(res.result && res.result.text) || session.mode);
+    } catch (e) {
+      add('WARN', 'session', 'stale session file (' + e.message + '); run stop');
+    }
+  } else {
+    add('OK', 'session', 'none active');
+  }
+  const fails = checks.filter((c) => c.status === 'FAIL').length;
+  if (flags.json) console.log(JSON.stringify({ checks, fails }, null, 2));
+  else {
+    for (const c of checks) console.log(c.status.padEnd(4) + ' ' + c.name.padEnd(18) + ' ' + c.detail);
+    console.log(fails ? 'doctor: ' + fails + ' failure(s)' : 'doctor: OK');
+  }
+  if (fails) process.exitCode = 1;
+}
+
 function help() {
   console.log(`ai-debug - inspect/control/audit web apps and Android WebView via CDP
 
@@ -1915,38 +3126,65 @@ Usage:
 
 Sessions:
   start [--app] [--desktop] [--headed] [--url URL] [--root DIR] [--chrome PATH]
-        [--width N --height N --scale N] [--standalone] [--tauri]
+        [--width N --height N --scale N] [--standalone] [--tauri] [--dark|--scheme dark]
                                 serve repo + launch headless Chrome (default mobile 412x915)
                                 --app = mobile + standalone PWA emulation (body.is-app)
   android [--serial S] [--pkg by.blank] [--port 9223] [--adb PATH] [--no-launch]
                                 create webview_debug marker, launch app, adb forward, attach CDP
+                                falls back to ADB-only mode if WebView debugging is unavailable
+  doctor [--android] [--json]  check Node, Chrome, adb, device, package, marker, socket, session
   stop                          stop session (daemon, Chrome, adb forward)
-  status                        connection, page, viewport, runtime issue counts
+  status                        connection, page, viewport, emulation, runtime issue counts
 
 Inspection:
-  snapshot [--full] [--limit N] [--max-text N] [--filter TEXT]
-                                compact numbered UI map with refs (e1, e2, ...)
-  find <text>                   like snapshot, filtered by text
-  screenshot [path] [--full] [--ref eN]
+  snapshot [--full] [--limit N] [--offset N] [--max-text N] [--filter TEXT]
+           [--within eN] [--role checkbox] [--in-view]
+                                compact numbered UI map with stable refs (e1, e2, ...)
+  find <text>                   filtered snapshot
+  screenshot [path] [--full] [--ref eN] [--annotate] [--compare baseline.png [--threshold 0.5]]
   eval <js>                     evaluate JavaScript in the page
-  errors [--limit N] [--clear]  runtime/console/network errors
+  storage [dump|get K|set K V|remove K|clear [session|all]] [--session]
+  errors [--limit N] [--clear] [--since N] [--since-mark]
   logs [--level error|warn|info|log] [--limit N] [--clear]
   network [--failed] [--limit N] [--clear]
+  logcat [--limit N] [--level E|W|I] [--grep TEXT] [--clear]   Android only
 
-Actions (refs are fresh after each snapshot/find):
+Environment emulation:
+  scheme <dark|light|auto>      prefers-color-scheme emulation
+  offline <on|off>              offline mode (Network.emulateNetworkConditions)
+  throttle <off|slow|3g|4g>     network throttling preset
+  block <pattern...> | block --clear   block URLs (Network.setBlockedURLs)
+
+Actions (refs are stable until navigation/reload):
   click <eN|css=...|text=...|text> [--nth N] [--touch] [--snap] [--wait MS]
-  tap <x> <y> [--touch]
-  fill <eN|css=...> <text> [--append]
+  tap <x> <y> [--touch] | swipe <x1> <y1> <x2> <y2> [ms]   (swipe: adb-only mode)
+  fill <eN|css=...> <text> [--append] | text <text> (adb-only)
   press <Enter|Tab|Escape|ArrowDown|...|char>
-  scroll [<dy> | <dx> <dy> | top | bottom | to <ref>]
-  scrollto <ref>
-  wait <ms> | wait-for <ref|text> [--timeout MS]
-  goto <url|path>
-  reload | back
+  scroll [<dy> | <dx> <dy> | top | bottom | to <ref>] | scrollto <ref>
+  wait <ms> | wait-for <ref|text> [--timeout MS] | wait-idle [--timeout MS] [--idle MS]
+  focus <ref|selector|text>
+  goto <url|path> | reload | back
+  targets | use <target-id|substr>                switch CDP page target/tab
+  mark                                          remember current issue position
+
+Assertions (exit 1 on failure; usable in scenarios):
+  expect-visible <target> | expect-hidden <target>
+  expect-text <target> <text> [--exact|--regex|--contains TEXT|--equals TEXT]
+  expect-value <target> <value> [--contains]
+  expect-checked <target> | expect-unchecked <target>
+  expect-url <url|substring> [--exact|--regex] | expect-count <selector> <n>
+  expect-no-errors [--strict]
+
+Scenarios:
+  run <scenario.json> [--keep-going] [--no-shot] [--junit] [--json]
+                                steps = commands or assertions; writes JSON + markdown + optional JUnit
+  record on [path] | record off record actions/assertions into a scenario JSON
 
 Automated checks:
-  audit [--tap-min 44] [--json]  broken images, overflow, clipped text, tiny targets, unlabeled controls, duplicate ids + runtime errors
-  explore [--max-pages 12] [--shots] [--json]   crawl same-origin links, audit each page
+  audit [--tap-min 44] [--both-themes] [--no-links] [--json]
+                                broken/lazy images, broken links, overflow, clipped text,
+                                tiny targets, unlabeled/not-focusable controls, contrast, duplicate ids, runtime errors
+  explore [--max-pages 12] [--shots] [--links] [--json]   crawl same-origin links, audit each page
 
 Global: --json prints structured JSON for most commands. Stdlib only; Node 22+.
 `);
@@ -1961,7 +3199,7 @@ if (process.argv[2] === '__daemon') {
     process.exit(0);
   }
   if (argv[0] === '--version' || argv[0] === '-v') {
-    console.log('ai-debug 1.0.0');
+    console.log('ai-debug 1.1.0');
     process.exit(0);
   }
   const { args, flags } = parseArgv(argv);
@@ -1970,6 +3208,7 @@ if (process.argv[2] === '__daemon') {
     if (cmd === 'start') await cmdStart(args, flags);
     else if (cmd === 'stop') await stopSession();
     else if (cmd === 'android') await cmdAndroid(args, flags);
+    else if (cmd === 'doctor') await cmdDoctor(args, flags);
     else await callDaemon(cmd, args, flags);
   } catch (e) {
     fatal(e && e.message ? e.message : String(e));

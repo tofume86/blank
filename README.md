@@ -441,56 +441,80 @@ adaptive-иконки Android, а также PNG и ICO для Windows. У adapt
 `tools/ai-debug.mjs` — инструмент без npm-зависимостей (нужен Node 22+ и
 Chrome/Edge для локального запуска; для телефона — `adb`) для управления
 приложением и поиска багов. Работает через Chrome DevTools Protocol: строит
-компактную карту интерфейса со ссылками `e1`, `e2`, …, кликает по ним, вводит
-текст, делает скриншоты, собирает ошибки консоли/сети и прогоняет проверки.
-Служебные файлы (сессия, скриншоты, отчёты) лежат в `.aidebug/` (в git не
-попадает).
+компактную карту интерфейса со стабильными ссылками `e1`, `e2`, …, кликает по
+ним, вводит текст, делает скриншоты, собирает ошибки консоли/сети, проверяет
+вёрстку и доступность, прогоняет готовые сценарии. Служебные файлы (сессия,
+скриншоты, отчёты) лежат в `.aidebug/` (в git не попадает).
 
-Локально (репозиторий раздаётся встроенным сервером, Chrome запускается
-headless в мобильном размере 412×915; `--app` включает режим установленной
-PWA `body.is-app`, `--tauri` — режим APK `body.is-tauri`):
+Локально (встроенный сервер + headless Chrome 412×915; `--app` включает режим
+установленной PWA `body.is-app`, `--tauri` — режим APK, `--dark` — тёмную
+схему):
 
 ```sh
+node tools/ai-debug.mjs doctor                    # проверка Node, Chrome, adb, устройства, сессии
 node tools/ai-debug.mjs start --app
-node tools/ai-debug.mjs snapshot                  # карта экрана: [e1] link "Русский" …
-node tools/ai-debug.mjs click e8 --snap           # клик по ссылке и новый снимок
+node tools/ai-debug.mjs snapshot                  # [e1] link "Русский" … стабильные refs
+node tools/ai-debug.mjs snapshot --within e5      # только поддерево вопроса
+node tools/ai-debug.mjs snapshot --role checkbox --limit 10 --offset 0
+node tools/ai-debug.mjs click e8 --snap
 node tools/ai-debug.mjs find "Ответ на задание В1"
 node tools/ai-debug.mjs fill e1 "привет"          # ввод текста (--append — дописать)
 node tools/ai-debug.mjs press Enter
-node tools/ai-debug.mjs screenshot .aidebug/shot.png
-node tools/ai-debug.mjs audit                     # битые картинки, переполнение, обрезка текста, мелкие/немые кнопки, ошибки
-node tools/ai-debug.mjs explore --max-pages 12 --shots
+node tools/ai-debug.mjs screenshot shot.png --annotate   # скриншот с рамками и refs
+node tools/ai-debug.mjs screenshot new.png --compare baseline.png --threshold 0.5
+node tools/ai-debug.mjs audit                     # картинки (включая lazy), ссылки, контраст, overflow, мелкие/немые кнопки, клавиатура, ошибки
+node tools/ai-debug.mjs audit --both-themes       # светлая + тёмная prefers-color-scheme
+node tools/ai-debug.mjs explore --max-pages 12 --shots --links
 node tools/ai-debug.mjs errors --clear            # ошибки консоли/исключения/сеть
-node tools/ai-debug.mjs network --failed
+node tools/ai-debug.mjs mark                      # запомнить позицию ошибок
+node tools/ai-debug.mjs errors --since-mark       # только новые ошибки
 node tools/ai-debug.mjs stop
 ```
 
-Другие команды: `tap x y`, `scroll`, `scrollto eN`, `wait ms`,
-`wait-for <ref|text>`, `goto URL`, `back`, `reload`, `eval <js>`, `logs`,
-`status`. Почти у всех есть `--json`. Ссылки `eN` действительны до следующего
-`snapshot`/`find` или перехода на другую страницу. Для десктопного вида:
-`start --desktop`, для видимого окна: `--headed`, для своего адреса:
-`--url http://…`.
+Основные команды: `snapshot`, `find`, `click`, `tap`, `fill`, `press`, `focus`,
+`scroll`, `scrollto`, `wait`, `wait-for`, `wait-idle`, `goto`, `back`,
+`reload`, `screenshot`, `eval`, `storage` (`dump|get|set|remove|clear`),
+`logs`, `errors`, `network`, `targets`/`use` (переключение вкладок CDP),
+`scheme dark|light|auto`, `offline on|off`, `throttle off|slow|3g|4g`,
+`block <pattern>` / `block --clear`, `status`. Почти у всех есть `--json`.
+Ссылки `eN` стабильны до перезагрузки/перехода на другую страницу
+(`WeakMap`), поэтому `find` и повторные `snapshot` их не сбрасывают.
 
-Android (реальный телефон, USB-отладка включена, установлен APK из свежей
-сборки workflow):
+Проверки-ассерты (возвращают код 1 при провале):
+`expect-visible`, `expect-hidden`, `expect-text` (`--exact`/`--regex`),
+`expect-value`, `expect-checked`/`expect-unchecked`, `expect-url`,
+`expect-count`, `expect-no-errors` (`--strict` — с предупреждениями).
+
+Сценарии (`tools/ai-scenarios/*.json`): `run blank-smoke.json` выполняет шаги
+(`cmd` + `args` + необязательные `flags`) и пишет JSON, markdown и (с
+`--junit`) JUnit-отчёт в `.aidebug/reports/`; при падении сохраняет скриншот.
+`--keep-going` продолжает после ошибки. `record on <path>` записывает действия
+и ассерты в новый сценарий, `record off` сохраняет. Готовые сценарии:
+`blank-smoke`, `blank-test-flow` (ответы А/В, прогресс, черновик после
+перезагрузки), `blank-404`, `blank-themes`.
+
+Android (телефон, USB-отладка, установлен APK из свежей сборки workflow):
 
 ```sh
 node tools/ai-debug.mjs android --serial 2A131FDH200HHT
+node tools/ai-debug.mjs doctor --android
 node tools/ai-debug.mjs snapshot
 node tools/ai-debug.mjs click e5 --snap
 node tools/ai-debug.mjs audit
-node tools/ai-debug.mjs stop                      # убивает adb forward
+node tools/ai-debug.mjs logcat --level E --limit 80
+node tools/ai-debug.mjs stop                      # убирает adb forward
 ```
 
 `android` создаёт маркер `/sdcard/Android/data/by.blank/files/webview_debug`,
-перезапускает приложение, находит сокет `webview_devtools_remote_<pid>`,
-делает `adb forward` и подключается к WebView по CDP. Вызов
+перезапускает приложение, находит сокет `webview_devtools_remote_<pid>`, делает
+`adb forward` и подключается к WebView по CDP. Вызов
 `WebView.setWebContentsDebuggingEnabled(true)` в `MainActivity` появляется
-только при наличии этого маркера (см. `tools/patch_android_webview_debug.py`
-и шаг workflow «Patch Android WebView debug»), поэтому обычный APK не открыт
-для отладки. Если `android` не находит WebView-цель — установленный APK собран
-до этого патча: пересоберите его через Actions → «Build Android APK».
+только при наличии маркера (`tools/patch_android_webview_debug.py`, шаг
+workflow «Patch Android WebView debug»). Если WebView-отладка недоступна
+(старый APK без патча), `android` автоматически переходит в **ADB-only
+режим**: `snapshot`/`ui` (uiautomator dump), `click uN|text`, `tap`, `swipe`,
+`text`, `fill`, `press`, `back`, `home`, `screenshot`, `logcat`, `status`.
+Для полного CDP-режима пересоберите APK через Actions → «Build Android APK».
 
 ## Что не включено
 

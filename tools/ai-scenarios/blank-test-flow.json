@@ -1,0 +1,19 @@
+{
+  "name": "blank-test-flow",
+  "url": "/test.html?subject=russian&format=ct&year=2025&variant=1",
+  "steps": [
+    { "cmd": "wait", "args": [400] },
+    { "cmd": "expect-text", "args": ["#testTitle", "Русский язык · Вариант 1"], "flags": { "exact": true } },
+    { "cmd": "click", "args": ["1) пощ..дить врага"] },
+    { "cmd": "expect-checked", "args": ["1) пощ..дить врага"] },
+    { "cmd": "expect-text", "args": ["#progressCount", "1 / 40"] },
+    { "cmd": "fill", "args": ["text=Ответ на задание В1", "привет"] },
+    { "cmd": "expect-value", "args": ["text=Ответ на задание В1", "привет"] },
+    { "cmd": "expect-text", "args": ["#progressCount", "2 / 40"] },
+    { "cmd": "reload" },
+    { "cmd": "wait", "args": [300] },
+    { "cmd": "expect-checked", "args": ["1) пощ..дить врага"] },
+    { "cmd": "expect-value", "args": ["text=Ответ на задание В1", "привет"] },
+    { "cmd": "expect-no-errors" }
+  ]
+}

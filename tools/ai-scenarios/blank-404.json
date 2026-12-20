@@ -1,0 +1,10 @@
+{
+  "name": "blank-404",
+  "url": "/test.html?subject=russian&format=ct&year=2025&variant=999",
+  "steps": [
+    { "cmd": "wait", "args": [300] },
+    { "cmd": "expect-visible", "args": ["text=Не удалось открыть бланк"] },
+    { "cmd": "expect-url", "args": ["variant=999"] },
+    { "cmd": "expect-no-errors" }
+  ]
+}

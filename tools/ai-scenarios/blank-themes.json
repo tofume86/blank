@@ -1,0 +1,21 @@
+{
+  "name": "blank-themes",
+  "url": "/index.html",
+  "steps": [
+    { "cmd": "wait", "args": [700] },
+    { "cmd": "storage", "args": ["clear"] },
+    { "cmd": "reload" },
+    { "cmd": "wait", "args": [700] },
+    { "cmd": "expect-visible", "args": ["#themeToggle"] },
+    { "cmd": "expect-count", "args": ["[data-theme=dark]", "0"] },
+    { "cmd": "click", "args": ["#themeToggle"] },
+    { "cmd": "expect-count", "args": ["[data-theme=dark]", "1"] },
+    { "cmd": "expect-text", "args": ["#themeToggle", "Тема: тёмная"], "flags": { "contains": true } },
+    { "cmd": "reload" },
+    { "cmd": "wait", "args": [700] },
+    { "cmd": "expect-count", "args": ["[data-theme=dark]", "1"] },
+    { "cmd": "click", "args": ["#themeToggle"] },
+    { "cmd": "expect-count", "args": ["[data-theme=dark]", "0"] },
+    { "cmd": "expect-no-errors" }
+  ]
+}

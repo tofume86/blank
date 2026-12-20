@@ -1,0 +1,13 @@
+{
+  "name": "blank-smoke",
+  "url": "/index.html",
+  "steps": [
+    { "cmd": "wait", "args": [800] },
+    { "cmd": "expect-visible", "args": ["text=Выбери предмет"] },
+    { "cmd": "click", "args": ["text=Русский"] },
+    { "cmd": "wait-for", "args": ["#subjectTitle"] },
+    { "cmd": "expect-url", "args": ["subject.html?subject=russian"] },
+    { "cmd": "expect-text", "args": ["#subjectTitle", "Русский язык"], "flags": { "exact": true } },
+    { "cmd": "expect-no-errors" }
+  ]
+}
