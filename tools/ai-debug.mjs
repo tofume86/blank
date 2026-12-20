@@ -253,12 +253,18 @@ async function callDaemon(cmd, args, flags, timeoutMs = 120000) {
   }
   let sendArgs = cmd === 'screenshot' && args.length && !args[0].startsWith('--') ? args.slice(1) : args.slice();
   if (cmd === 'record' && sendArgs[0] === 'on' && sendArgs[1]) sendArgs[1] = path.resolve(process.cwd(), sendArgs[1]);
+  let sendFlags = { ...flags };
+  if (['perf', 'profile', 'trace', 'coverage'].includes(cmd)) {
+    for (const k of ['save', 'compare', 'out']) {
+      if (typeof sendFlags[k] === 'string') sendFlags[k] = path.resolve(process.cwd(), sendFlags[k]);
+    }
+  }
   let res;
   try {
     res = await httpJson(`http://127.0.0.1:${session.port}/cmd`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-aidebug-token': session.token },
-      body: JSON.stringify({ cmd, args: sendArgs, flags }),
+      body: JSON.stringify({ cmd, args: sendArgs, flags: sendFlags }),
     }, timeoutMs);
   } catch (e) {
     fatal('daemon is not responding (' + e.message + '); run "stop" and start again');
@@ -1067,6 +1073,86 @@ function pageOverlayOff() {
   return true;
 }
 
+function pagePerfData() {
+  const nav = performance.getEntriesByType('navigation')[0] || null;
+  const paints = performance.getEntriesByType('paint') || [];
+  const perf = window.__aiDebugPerf || {};
+  const resources = performance.getEntriesByType('resource').map((r) => ({
+    name: r.name, type: r.initiatorType || 'other',
+    start: Math.round(r.startTime), duration: Math.round(r.duration),
+    transfer: r.transferSize || 0, decoded: r.decodedBodySize || 0, encoded: r.encodedBodySize || 0,
+  }));
+  const byType = {};
+  for (const r of resources) {
+    const k = r.type || 'other';
+    if (!byType[k]) byType[k] = { count: 0, transfer: 0, decoded: 0, duration: 0 };
+    byType[k].count++; byType[k].transfer += r.transfer; byType[k].decoded += r.decoded; byType[k].duration += r.duration;
+  }
+  const longtasks = Array.isArray(perf.longtasks) ? perf.longtasks.slice(-100) : [];
+  const durs = longtasks.map((x) => x.dur);
+  return {
+    url: location.href, title: document.title,
+    nav: nav ? {
+      ttfb: Math.round(nav.responseStart || 0),
+      dcl: Math.round(nav.domContentLoadedEventEnd || 0),
+      load: Math.round(nav.loadEventEnd || 0),
+      duration: Math.round(nav.duration || 0),
+      transfer: nav.transferSize || 0, decoded: nav.decodedBodySize || 0,
+    } : null,
+    paints: Object.fromEntries(paints.map((p) => [p.name, Math.round(p.startTime)])),
+    lcp: Math.round(perf.lcp || 0),
+    cls: Math.round((perf.cls || 0) * 10000) / 10000,
+    longtasks: {
+      count: longtasks.length,
+      total: Math.round(durs.reduce((a, b) => a + b, 0)),
+      max: durs.length ? Math.round(Math.max(...durs)) : 0,
+      items: longtasks.slice(-20).map((x) => ({ start: Math.round(x.start), dur: Math.round(x.dur) })),
+    },
+    resources, resourceSummary: byType,
+    dom: {
+      nodes: document.getElementsByTagName('*').length, documents: 1,
+      stylesheets: document.styleSheets.length, scripts: document.scripts.length,
+      images: document.images.length,
+    },
+    visibility: document.visibilityState,
+  };
+}
+
+async function pageFps(ms) {
+  const dur = Math.max(100, Math.min(60000, Number(ms) || 1000));
+  return await new Promise((resolve) => {
+    let frames = 0, last = 0, start = 0, maxGap = 0, janky = 0;
+    const gaps = [];
+    const loop = (now) => {
+      if (!start) { start = now; last = now; }
+      frames++;
+      if (frames > 1) {
+        const gap = now - last;
+        gaps.push(gap);
+        if (gap > maxGap) maxGap = gap;
+        if (gap > (1000 / 60) * 1.5) janky++;
+      }
+      last = now;
+      if (now - start >= dur) {
+        const elapsed = now - start;
+        const sorted = gaps.slice().sort((a, b) => a - b);
+        const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+        resolve({
+          duration: Math.round(elapsed), frames,
+          fps: elapsed > 0 ? Math.round(frames * 1000 / elapsed * 10) / 10 : 0,
+          avgFrameMs: Math.round(avgGap * 100) / 100,
+          p95FrameMs: sorted.length ? Math.round(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] * 100) / 100 : 0,
+          maxFrameMs: Math.round(maxGap * 100) / 100,
+          jankyFrames: janky, visibility: document.visibilityState,
+        });
+      } else {
+        requestAnimationFrame(loop);
+      }
+    };
+    requestAnimationFrame(loop);
+  });
+}
+
 async function pageAudit(opts) {
   const issues = [];
   const minTap = Number(opts.minTap) || 44;
@@ -1386,6 +1472,10 @@ async function runDaemon(configPath) {
     recorder: null,
     runningScenario: false,
     adbNodes: new Map(),
+    profiler: null,
+    tracer: null,
+    coverage: null,
+    styleSheets: new Map(),
   };
 
   const pushCap = (arr, v, cap = 600) => {
@@ -1469,6 +1559,19 @@ async function runDaemon(configPath) {
       state.cdp && state.cdp.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
     } else if (method === 'Page.frameNavigated') {
       if (p.frame && !p.frame.parentId) state.currentUrl = p.frame.url || state.currentUrl;
+    } else if (method === 'CSS.styleSheetAdded') {
+      const h = p.header || {};
+      if (h.styleSheetId) state.styleSheets.set(h.styleSheetId, { sourceURL: h.sourceURL || h.origin || '', length: h.length || 0, isInline: !!h.isInline, origin: h.origin || '' });
+    } else if (method === 'Tracing.dataCollected') {
+      if (state.tracer) {
+        for (const e of (p.value || [])) state.tracer.events.push(e);
+      }
+    } else if (method === 'Tracing.tracingComplete') {
+      if (state.tracer && state.tracer.resolveDone) {
+        const r = state.tracer.resolveDone;
+        state.tracer.resolveDone = null;
+        r();
+      }
     } else if (method === 'Inspector.targetCrashed') {
       pushCap(state.logs, { kind: 'crash', level: 'error', text: 'page target crashed', url: '', t: Date.now() });
       pushCap(state.issues, { kind: 'crash', level: 'error', text: 'page target crashed', url: '', t: Date.now() });
@@ -1520,6 +1623,7 @@ async function runDaemon(configPath) {
     await cdp.send('Log.enable');
     await cdp.send('Page.enable');
     await cdp.send('Network.enable', { maxTotalBufferSize: 50 * 1024 * 1024, maxResourceBufferSize: 10 * 1024 * 1024 });
+    try { await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); } catch {}
     if (cfg.mode === 'browser') {
       await cdp.send('Emulation.setDeviceMetricsOverride', {
         width: cfg.width, height: cfg.height, deviceScaleFactor: cfg.scale, mobile: !!cfg.mobile,
@@ -1530,16 +1634,22 @@ async function runDaemon(configPath) {
     }
     if (state.scheme) await applyScheme(state.scheme);
     await applyNetwork();
-    if (cfg.standalone || cfg.app || cfg.tauri) {
-      const srcParts = [];
-      if (cfg.standalone || cfg.app) {
-        srcParts.push("try{Object.defineProperty(navigator,'standalone',{get:function(){return true;},configurable:true});}catch(e){}");
+    const perfInit = `try {
+      if (!window.__aiDebugPerf) {
+        var p = window.__aiDebugPerf = { lcp: 0, cls: 0, longtasks: [] };
+        try { new PerformanceObserver(function (list) { for (var i = 0; i < list.getEntries().length; i++) { var e = list.getEntries()[i]; if (e.startTime > p.lcp) p.lcp = e.startTime; } }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
+        try { new PerformanceObserver(function (list) { for (var i = 0; i < list.getEntries().length; i++) { var e = list.getEntries()[i]; if (!e.hadRecentInput) p.cls += e.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+        try { new PerformanceObserver(function (list) { for (var i = 0; i < list.getEntries().length; i++) { var e = list.getEntries()[i]; p.longtasks.push({ start: e.startTime, dur: e.duration }); if (p.longtasks.length > 500) p.longtasks.shift(); } }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
       }
-      if (cfg.tauri) {
-        srcParts.push("try{window.__TAURI_INTERNALS__=window.__TAURI_INTERNALS__||{};}catch(e){}");
-      }
-      await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: srcParts.join('\n') });
+    } catch (e) {}`;
+    const srcParts = [perfInit];
+    if (cfg.standalone || cfg.app) {
+      srcParts.push("try{Object.defineProperty(navigator,'standalone',{get:function(){return true;},configurable:true});}catch(e){}");
     }
+    if (cfg.tauri) {
+      srcParts.push("try{window.__TAURI_INTERNALS__=window.__TAURI_INTERNALS__||{};}catch(e){}");
+    }
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: srcParts.join('\n') });
   }
 
   function scheduleReconnect() {
@@ -1796,7 +1906,8 @@ async function runDaemon(configPath) {
   const RECORD_SKIP = new Set([
     'status', 'snapshot', 'find', 'screenshot', 'logs', 'errors', 'network', 'eval',
     'audit', 'explore', 'stop', 'record', 'mark', 'wait-idle', 'targets', 'use', 'run',
-    'storage', 'logcat',
+    'storage', 'logcat', 'perf', 'profile', 'trace', 'coverage', 'waterfall', 'memory',
+    'fps', 'smooth', 'device-perf', 'expect-perf', 'expect-budget',
   ]);
 
   function snapshotOptions(flags, extra = {}) {
@@ -2175,6 +2286,124 @@ async function runDaemon(configPath) {
     },
   };
 
+  function outPath(p, defaultRel) {
+    const raw = typeof p === 'string' && p ? p : defaultRel;
+    return path.resolve(REPO, raw);
+  }
+
+  async function collectPerf() {
+    await ensureConnected();
+    const cm = {};
+    try { await state.cdp.send('Performance.enable'); } catch {}
+    try {
+      const r = await state.cdp.send('Performance.getMetrics');
+      for (const m of (r.metrics || [])) cm[m.name] = m.value;
+    } catch {}
+    const page = await callPage(pagePerfData);
+    const ms = (v) => Math.round((Number(v) || 0) * 1000 * 10) / 10;
+    const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+    const metrics = {
+      script_ms: ms(cm.ScriptDuration), task_ms: ms(cm.TaskDuration),
+      layout_ms: ms(cm.LayoutDuration), recalc_style_ms: ms(cm.RecalcStyleDuration),
+      layout_count: Math.round(cm.LayoutCount || 0), recalc_style_count: Math.round(cm.RecalcStyleCount || 0),
+      nodes: Math.round(cm.Nodes || page.dom.nodes || 0), js_event_listeners: Math.round(cm.JSEventListeners || 0),
+      documents: Math.round(cm.Documents || 0), frames: Math.round(cm.Frames || 0),
+      js_heap_used_mb: r2((cm.JSHeapUsedSize || 0) / 1048576),
+      js_heap_total_mb: r2((cm.JSHeapTotalSize || 0) / 1048576),
+    };
+    const resources = page.resources || [];
+    const resourcesSummary = {
+      requests: resources.length,
+      transfer_kb: r2(resources.reduce((a, r) => a + r.transfer, 0) / 1024),
+      decoded_kb: r2(resources.reduce((a, r) => a + r.decoded, 0) / 1024),
+      byType: page.resourceSummary || {},
+    };
+    return {
+      url: page.url, title: page.title, fetchedAt: new Date().toISOString(),
+      timings: page.nav, paints: page.paints, lcp_ms: page.lcp, cls: page.cls,
+      longtasks: page.longtasks, metrics, resourcesSummary, dom: page.dom, visibility: page.visibility,
+    };
+  }
+
+  function perfScalars(d) {
+    return {
+      ttfb_ms: d.timings ? d.timings.ttfb : 0,
+      dcl_ms: d.timings ? d.timings.dcl : 0,
+      load_ms: d.timings ? d.timings.load : 0,
+      fcp_ms: (d.paints && d.paints['first-contentful-paint']) || 0,
+      lcp_ms: d.lcp_ms || 0,
+      cls: d.cls || 0,
+      longtask_count: d.longtasks ? d.longtasks.count : 0,
+      longtask_max_ms: d.longtasks ? d.longtasks.max : 0,
+      longtask_total_ms: d.longtasks ? d.longtasks.total : 0,
+      script_ms: d.metrics.script_ms, task_ms: d.metrics.task_ms,
+      layout_ms: d.metrics.layout_ms, recalc_style_ms: d.metrics.recalc_style_ms,
+      js_heap_used_mb: d.metrics.js_heap_used_mb, nodes: d.metrics.nodes,
+      js_event_listeners: d.metrics.js_event_listeners,
+      requests: d.resourcesSummary.requests, transfer_kb: d.resourcesSummary.transfer_kb,
+    };
+  }
+
+  function formatPerfText(d) {
+    const t = d.timings || {};
+    const p = d.paints || {};
+    const m = d.metrics;
+    const r = d.resourcesSummary;
+    const lines = ['Perf: ' + d.url + (d.title ? ' "' + d.title + '"' : '')];
+    lines.push(`Navigation: ttfb=${t.ttfb || 0}ms dcl=${t.dcl || 0}ms load=${t.load || 0}ms duration=${t.duration || 0}ms transfer=${t.transfer || 0}B decoded=${t.decoded || 0}B`);
+    lines.push(`Paint: fcp=${p['first-contentful-paint'] || 0}ms fp=${p['first-paint'] || 0}ms LCP=${d.lcp_ms || 0}ms CLS=${d.cls || 0}`);
+    lines.push(`Long tasks: count=${d.longtasks.count} total=${d.longtasks.total}ms max=${d.longtasks.max}ms`);
+    lines.push(`Main thread: script=${m.script_ms}ms task=${m.task_ms}ms layout=${m.layout_ms}ms (${m.layout_count}) style=${m.recalc_style_ms}ms (${m.recalc_style_count})`);
+    lines.push(`Memory: js_heap=${m.js_heap_used_mb}/${m.js_heap_total_mb}MB nodes=${m.nodes} listeners=${m.js_event_listeners} documents=${m.documents}`);
+    lines.push(`Resources: ${r.requests} requests, transfer=${r.transfer_kb}KB decoded=${r.decoded_kb}KB`);
+    const types = Object.entries(r.byType || {}).map(([k, v]) => `${k}:${v.count}/${Math.round(v.transfer / 1024 * 10) / 10}KB/${v.duration}ms`);
+    if (types.length) lines.push('By type: ' + types.join('  '));
+    return lines.join('\n');
+  }
+
+  function analyzeCpuProfile(profile, topN = 15) {
+    const nodes = new Map();
+    for (const n of profile.nodes || []) nodes.set(n.id, n);
+    const selfMicros = new Map();
+    const samples = profile.samples || [];
+    const deltas = profile.timeDeltas || [];
+    let totalMicros = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const id = samples[i];
+      const dt = deltas[i] || 0;
+      if (id == null) continue;
+      selfMicros.set(id, (selfMicros.get(id) || 0) + dt);
+      totalMicros += dt;
+    }
+    if (!totalMicros) {
+      for (const n of profile.nodes || []) {
+        if (n.hitCount) { const dt = n.hitCount * 500; selfMicros.set(n.id, dt); totalMicros += dt; }
+      }
+    }
+    const rows = [];
+    for (const [id, us] of selfMicros) {
+      const n = nodes.get(id);
+      if (!n) continue;
+      const cf = n.callFrame || {};
+      rows.push({
+        func: cf.functionName || '(anonymous)', url: cf.url || '',
+        line: cf.lineNumber >= 0 ? cf.lineNumber + 1 : 0,
+        selfMs: Math.round(us / 1000 * 10) / 10,
+        selfPct: totalMicros ? Math.round(us / totalMicros * 1000) / 10 : 0,
+      });
+    }
+    rows.sort((a, b) => b.selfMs - a.selfMs);
+    return { durationMs: Math.round(totalMicros / 1000 * 10) / 10, samples: samples.length, top: rows.slice(0, topN) };
+  }
+
+  function shortUrl(u) {
+    try {
+      const x = new URL(u);
+      const p = x.pathname.split('/').filter(Boolean);
+      return p.length ? p.slice(-2).join('/') + x.search : x.href;
+    } catch { return trunc(String(u), 80); }
+  }
+
   const handlers = {
     async status() {
       const page = await getPageState();
@@ -2537,6 +2766,359 @@ async function runDaemon(configPath) {
       if (!cfg.adb) throw new Error('logcat is only available in android sessions');
       return adbLogcatText(flags);
     },
+    async perf(args, flags) {
+      await ensureConnected();
+      const d = await collectPerf();
+      let text = formatPerfText(d);
+      if (flags.save) {
+        const p = outPath(flags.save, '');
+        ensureDir(path.dirname(p));
+        fs.writeFileSync(p, JSON.stringify(d, null, 2) + '\n');
+        d.saved = path.relative(REPO, p);
+        text += '\nSaved: ' + d.saved;
+      }
+      if (flags.compare) {
+        const bp = path.resolve(flags.compare);
+        let base;
+        try { base = JSON.parse(fs.readFileSync(bp, 'utf8')); } catch (e) { throw new Error('perf baseline not found: ' + bp); }
+        const cur = perfScalars(d), prev = perfScalars(base);
+        const threshold = Number(flags.threshold ?? 25);
+        const noise = {
+          ttfb_ms: 5, dcl_ms: 10, load_ms: 20, fcp_ms: 30, lcp_ms: 30, cls: 0.05,
+          longtask_count: 1, longtask_max_ms: 20, longtask_total_ms: 20, script_ms: 10,
+          task_ms: 10, layout_ms: 5, recalc_style_ms: 5, js_heap_used_mb: 2, nodes: 50,
+          js_event_listeners: 5, requests: 2, transfer_kb: 20,
+        };
+        const rows = [];
+        const regressions = [];
+        for (const key of Object.keys(cur)) {
+          const bv = Number(prev[key]) || 0, cv = Number(cur[key]) || 0;
+          const delta = cv - bv;
+          const pct = bv > 0 ? delta / bv * 100 : (cv > 0 ? null : 0);
+          const limitAbs = noise[key] !== undefined ? noise[key] : 1;
+          const reg = delta > limitAbs && (pct === null ? true : pct > threshold);
+          if (reg) regressions.push(key);
+          rows.push({ key, before: bv, after: cv, delta: Math.round(delta * 100) / 100, pct: pct === null ? null : Math.round(pct * 10) / 10, regression: reg });
+        }
+        d.compare = { baseline: bp, thresholdPercent: threshold, rows, regressions, pass: regressions.length === 0 };
+        d.passed = regressions.length === 0;
+        text += '\nCompare vs ' + path.relative(REPO, bp) + ' (limit +' + threshold + '%): ' + (d.passed ? 'PASS' : 'FAIL');
+        for (const r of rows) {
+          const pctTxt = r.pct === null ? 'new' : (r.pct >= 0 ? '+' : '') + r.pct + '%';
+          text += '\n  ' + (r.regression ? '! ' : '  ') + r.key + ': ' + r.before + ' -> ' + r.after + ' (' + pctTxt + ')' + (r.regression ? ' REGRESSION' : '');
+        }
+      }
+      return { text, data: d };
+    },
+    async 'expect-perf'(args, flags) {
+      const map = [
+        ['max-ttfb-ms', 'ttfb_ms'], ['max-dcl-ms', 'dcl_ms'], ['max-load-ms', 'load_ms'],
+        ['max-fcp-ms', 'fcp_ms'], ['max-lcp-ms', 'lcp_ms'], ['max-cls', 'cls'],
+        ['max-longtask-count', 'longtask_count'], ['max-longtask-ms', 'longtask_max_ms'],
+        ['max-longtask-total-ms', 'longtask_total_ms'], ['max-script-ms', 'script_ms'],
+        ['max-task-ms', 'task_ms'], ['max-layout-ms', 'layout_ms'],
+        ['max-recalc-style-ms', 'recalc_style_ms'], ['max-heap-mb', 'js_heap_used_mb'],
+        ['max-nodes', 'nodes'], ['max-listeners', 'js_event_listeners'],
+        ['max-requests', 'requests'], ['max-transfer-kb', 'transfer_kb'],
+      ];
+      const present = map.filter(([flag]) => flags[flag] !== undefined);
+      if (!present.length) throw new Error('expect-perf: pass at least one budget flag (e.g. --max-load-ms 1500 --max-lcp-ms 2000 --max-cls 0.1 --max-heap-mb 50)');
+      await ensureConnected();
+      const d = await collectPerf();
+      const s = perfScalars(d);
+      const failures = [];
+      const budgets = {};
+      for (const [flag, key] of present) {
+        const lim = Number(flags[flag]);
+        if (!isFinite(lim)) throw new Error('bad value for --' + flag);
+        budgets[key] = { limit: lim, actual: s[key] };
+        if (s[key] > lim) failures.push(key + '=' + s[key] + ' > ' + lim);
+      }
+      if (failures.length) throw new Error('expect-perf failed: ' + failures.join('; '));
+      return { text: 'ok: perf within budget (' + Object.keys(budgets).length + ' checks)', data: { pass: true, budgets, scalars: s } };
+    },
+    async profile(args, flags) {
+      await ensureConnected();
+      const startProf = async () => {
+        await state.cdp.send('Profiler.enable');
+        await state.cdp.send('Profiler.setSamplingInterval', { interval: Number(flags.interval) || 500 });
+        await state.cdp.send('Profiler.start');
+        state.profiler = { started: Date.now() };
+      };
+      const stopProf = async (outArg) => {
+        const startedAt = state.profiler ? state.profiler.started : Date.now();
+        const res = await state.cdp.send('Profiler.stop', {}, 30000);
+        state.profiler = null;
+        try { await state.cdp.send('Profiler.disable'); } catch {}
+        const analysis = analyzeCpuProfile(res.profile || {}, Number(flags.top) || 15);
+        const p = outPath(outArg || flags.out, path.join('.aidebug', 'profiles', 'cpu-' + stamp() + '.cpuprofile'));
+        ensureDir(path.dirname(p));
+        fs.writeFileSync(p, JSON.stringify(res.profile || {}));
+        const rel = path.relative(REPO, p);
+        const lines = ['CPU profile: ' + rel + ' (' + analysis.durationMs + 'ms, ' + analysis.samples + ' samples, wall ' + (Date.now() - startedAt) + 'ms)'];
+        for (const t of analysis.top) {
+          lines.push('  ' + String(t.selfMs).padStart(7) + 'ms ' + String(t.selfPct).padStart(5) + '%  ' + t.func + (t.url ? ' (' + shortUrl(t.url) + ':' + t.line + ')' : ''));
+        }
+        return { text: lines.join('\n'), data: { ...analysis, path: rel } };
+      };
+      const sub = String(args[0] || '');
+      if (sub === 'start') {
+        if (state.profiler) throw new Error('profiler already running; run "profile stop"');
+        await startProf();
+        return { text: 'profiler started', data: { started: true } };
+      }
+      if (sub === 'stop') {
+        if (!state.profiler) throw new Error('profiler is not running (run "profile start" first)');
+        return stopProf(args[1] || flags.out);
+      }
+      if (state.profiler) throw new Error('profiler already running; run "profile stop" or wait for duration mode');
+      const ms = Math.max(50, Math.min(60000, Number(args[0]) || Number(flags.duration) || 1000));
+      await startProf();
+      await sleep(ms);
+      return stopProf(args[1] || flags.out);
+    },
+    async trace(args, flags) {
+      await ensureConnected();
+      const startTrace = async () => {
+        if (state.tracer) throw new Error('trace already running; run "trace stop"');
+        state.tracer = { events: [], started: Date.now(), resolveDone: null };
+        await state.cdp.send('Tracing.start', {
+          categories: flags.categories || 'devtools.timeline,v8,blink.user_timing,loading,disabled-by-default-devtools.timeline',
+          transferMode: 'ReportEvents',
+        });
+      };
+      const stopTrace = async (outArg) => {
+        if (!state.tracer) throw new Error('trace is not active');
+        const tr = state.tracer;
+        const done = new Promise((resolve) => { tr.resolveDone = resolve; });
+        await state.cdp.send('Tracing.end');
+        await Promise.race([done, sleep(12000)]);
+        const events = tr.events;
+        const started = tr.started;
+        state.tracer = null;
+        const p = outPath(outArg || flags.out, path.join('.aidebug', 'profiles', 'trace-' + stamp() + '.json'));
+        ensureDir(path.dirname(p));
+        fs.writeFileSync(p, JSON.stringify({ traceEvents: events }));
+        const counts = {};
+        for (const e of events) if (e && e.name) counts[e.name] = (counts[e.name] || 0) + 1;
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        const rel = path.relative(REPO, p);
+        const lines = ['Trace: ' + rel + ' (' + events.length + ' events, ' + (Date.now() - started) + 'ms)'];
+        if (top.length) lines.push('Top events: ' + top.map(([n, c]) => n + '×' + c).join(', '));
+        return { text: lines.join('\n'), data: { path: rel, events: events.length, durationMs: Date.now() - started, topEvents: top.map(([name, count]) => ({ name, count })) } };
+      };
+      const sub = String(args[0] || '');
+      if (sub === 'start') { await startTrace(); return { text: 'trace started', data: { started: true } }; }
+      if (sub === 'stop') return stopTrace(args[1] || flags.out);
+      const ms = Math.max(50, Math.min(60000, Number(args[0]) || Number(flags.duration) || 1000));
+      await startTrace();
+      await sleep(ms);
+      return stopTrace(args[1] || flags.out);
+    },
+    async coverage(args, flags) {
+      await ensureConnected();
+      const sub = String(args[0] || '');
+      if (sub === 'start') {
+        await state.cdp.send('Profiler.enable');
+        await state.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+        try { await state.cdp.send('CSS.enable'); } catch {}
+        try { await state.cdp.send('CSS.startRuleUsageTracking'); } catch {}
+        await sleep(60);
+        state.coverage = { started: Date.now() };
+        return { text: 'coverage started (Profiler + CSS)', data: { started: true } };
+      }
+      if (sub !== 'stop') throw new Error('coverage: use "coverage start" then "coverage stop [out]"');
+      if (!state.coverage) throw new Error('coverage is not active (run "coverage start" first)');
+      const started = state.coverage.started;
+      state.coverage = null;
+      const covRes = await state.cdp.send('Profiler.takePreciseCoverage');
+      try { await state.cdp.send('Profiler.stopPreciseCoverage'); } catch {}
+      let ruleUsage = [];
+      try { const r = await state.cdp.send('CSS.stopRuleUsageTracking'); ruleUsage = r.ruleUsage || []; } catch {}
+      try { await state.cdp.send('CSS.disable'); } catch {}
+      const jsMap = new Map();
+      for (const s of (covRes.result || [])) {
+        if (!s.url || /^devtools:/.test(s.url)) continue;
+        let total = 0;
+        const usedRanges = [];
+        for (const fn of (s.functions || [])) {
+          for (const r of (fn.ranges || [])) {
+            if (r.endOffset > total) total = r.endOffset;
+            if (r.count > 0 && r.endOffset > r.startOffset) usedRanges.push([r.startOffset, r.endOffset]);
+          }
+        }
+        if (!total) continue;
+        usedRanges.sort((a, b) => a[0] - b[0]);
+        let used = 0, curStart = -1, curEnd = -1;
+        for (const [st, en] of usedRanges) {
+          if (st > curEnd) {
+            if (curEnd > curStart) used += curEnd - curStart;
+            curStart = st; curEnd = en;
+          } else if (en > curEnd) curEnd = en;
+        }
+        if (curEnd > curStart) used += curEnd - curStart;
+        used = Math.min(used, total);
+        const prev = jsMap.get(s.url) || { url: s.url, total: 0, used: 0 };
+        prev.total += total; prev.used += used;
+        jsMap.set(s.url, prev);
+      }
+      const js = Array.from(jsMap.values()).map((x) => ({
+        url: x.url, totalBytes: x.total, usedBytes: x.used, unusedBytes: x.total - x.used,
+        unusedPct: Math.round((1 - x.used / x.total) * 1000) / 10,
+      })).sort((a, b) => b.unusedBytes - a.unusedBytes);
+      const cssMap = new Map();
+      for (const r of ruleUsage) {
+        const meta = state.styleSheets.get(r.styleSheetId) || { sourceURL: '(inline/unknown)', length: 0 };
+        const prev = cssMap.get(r.styleSheetId) || {
+          styleSheetId: r.styleSheetId, url: meta.sourceURL || '(inline)',
+          total: meta.length || 0, used: 0,
+        };
+        if (r.used) prev.used += Math.max(0, r.endOffset - r.startOffset);
+        cssMap.set(r.styleSheetId, prev);
+      }
+      for (const [id, v] of cssMap) {
+        if (!v.total) {
+          try { const t = await state.cdp.send('CSS.getStyleSheetText', { styleSheetId: id }); v.total = (t.text || '').length; } catch {}
+        }
+      }
+      const css = Array.from(cssMap.values()).filter((x) => x.total > 0).map((x) => ({
+        ...x, used: Math.min(x.used, x.total), unusedBytes: Math.max(0, x.total - x.used),
+        unusedPct: Math.round((1 - Math.min(1, x.used / x.total)) * 1000) / 10,
+      })).sort((a, b) => b.unusedBytes - a.unusedBytes);
+      const jsTotals = js.reduce((a, x) => ({ total: a.total + x.totalBytes, used: a.used + x.usedBytes, unused: a.unused + x.unusedBytes }), { total: 0, used: 0, unused: 0 });
+      const cssTotals = css.reduce((a, x) => ({ total: a.total + x.total, used: a.used + x.used, unused: a.unused + x.unusedBytes }), { total: 0, used: 0, unused: 0 });
+      const page = await getPageState();
+      const report = {
+        url: page.url, startedAt: new Date(started).toISOString(), js, css,
+        totals: { js: jsTotals, css: cssTotals },
+      };
+      const rp = outPath(args[1] || flags.out, path.join('.aidebug', 'reports', 'coverage-' + stamp() + '.json'));
+      ensureDir(path.dirname(rp));
+      fs.writeFileSync(rp, JSON.stringify(report, null, 2));
+      report.reportPath = path.relative(REPO, rp);
+      const lines = ['Coverage: ' + report.url,
+        `JS: used ${Math.round(jsTotals.used / 1024)}KB / ${Math.round(jsTotals.total / 1024)}KB (${jsTotals.total ? Math.round(jsTotals.used / jsTotals.total * 100) : 100}%), unused ${Math.round(jsTotals.unused / 1024)}KB`];
+      for (const x of js.slice(0, 8)) lines.push(`  ${x.unusedPct}% unused (${Math.round(x.unusedBytes / 1024)}KB) ${shortUrl(x.url)}`);
+      if (css.length) {
+        lines.push(`CSS: used ${Math.round(cssTotals.used / 1024)}KB / ${Math.round(cssTotals.total / 1024)}KB, unused ${Math.round(cssTotals.unused / 1024)}KB`);
+        for (const x of css.slice(0, 5)) lines.push(`  ${x.unusedPct}% unused (${Math.round(x.unusedBytes / 1024)}KB) ${shortUrl(x.url)}`);
+      }
+      lines.push('Report: ' + report.reportPath);
+      return { text: lines.join('\n'), data: report };
+    },
+    async waterfall(args, flags) {
+      await ensureConnected();
+      const page = await callPage(pagePerfData);
+      const limit = Number(flags.limit) || 20;
+      const sort = String(flags.sort || 'duration');
+      const resources = page.resources.slice();
+      resources.sort((a, b) => sort === 'size' ? (b.transfer - a.transfer || b.decoded - a.decoded)
+        : sort === 'start' ? a.start - b.start : b.duration - a.duration);
+      const shown = limit > 0 ? resources.slice(0, limit) : resources;
+      const summary = {
+        requests: resources.length,
+        transfer_kb: Math.round(resources.reduce((a, r) => a + r.transfer, 0) / 1024 * 10) / 10,
+        decoded_kb: Math.round(resources.reduce((a, r) => a + r.decoded, 0) / 1024 * 10) / 10,
+        byType: page.resourceSummary,
+      };
+      const lines = ['Waterfall: ' + page.url, `Requests: ${summary.requests}, transfer=${summary.transfer_kb}KB decoded=${summary.decoded_kb}KB`];
+      const by = Object.entries(page.resourceSummary || {}).map(([k, v]) => `${k}:${v.count}/${Math.round(v.transfer / 1024 * 10) / 10}KB/${v.duration}ms`);
+      if (by.length) lines.push('By type: ' + by.join('  '));
+      lines.push('Top (' + sort + '):');
+      for (const r of shown) {
+        lines.push('  ' + String(r.duration + 'ms').padStart(7) + '  ' + String(r.transfer + 'B').padStart(9) + '  start=' + String(r.start + 'ms').padStart(6) + '  ' + String(r.type).padEnd(8) + '  ' + shortUrl(r.name));
+      }
+      return { text: lines.join('\n'), data: { url: page.url, summary, resources: shown } };
+    },
+    async memory(args, flags) {
+      await ensureConnected();
+      if (flags.gc) { try { await state.cdp.send('HeapProfiler.collectGarbage'); } catch {} }
+      let heap = {};
+      try { heap = await state.cdp.send('Runtime.getHeapUsage'); } catch {}
+      let counters = {};
+      try { counters = await state.cdp.send('Memory.getDOMCounters'); } catch {}
+      const page = await callPage(pagePerfData);
+      const data = {
+        url: page.url,
+        heap: {
+          used_mb: Math.round((heap.usedSize || 0) / 1048576 * 100) / 100,
+          total_mb: Math.round((heap.totalSize || 0) / 1048576 * 100) / 100,
+        },
+        dom: {
+          documents: counters.documents ?? null, nodes: counters.nodes ?? null,
+          js_event_listeners: counters.jsEventListeners ?? null, elements: page.dom.nodes,
+        },
+        timestamp: new Date().toISOString(),
+      };
+      const lines = ['Memory: ' + data.url,
+        `JS heap: used=${data.heap.used_mb}MB total=${data.heap.total_mb}MB`,
+        `DOM: documents=${data.dom.documents} nodes=${data.dom.nodes} listeners=${data.dom.js_event_listeners} elements=${data.dom.elements}`];
+      return { text: lines.join('\n'), data };
+    },
+    async fps(args, flags) {
+      await ensureConnected();
+      const ms = Number(args[0]) || Number(flags.ms) || 1000;
+      const r = await callPage(pageFps, ms);
+      const text = `FPS: ${r.fps} over ${r.duration}ms (${r.frames} frames), avg frame=${r.avgFrameMs}ms p95=${r.p95FrameMs}ms max=${r.maxFrameMs}ms janky=${r.jankyFrames} visibility=${r.visibility}`;
+      return { text, data: r };
+    },
+    async 'device-perf'(args, flags) {
+      if (!cfg.adb) throw new Error('device-perf is only available in android sessions');
+      const pkg = cfg.adb.pkg;
+      const pid = devicePid();
+      const out = { serial: cfg.adb.serial, pkg, pid: Number(pid) || 0 };
+      const run = (a) => {
+        try { return adbExec(['shell', ...a], { timeout: 12000 }).stdout || ''; } catch { return ''; }
+      };
+      const mem = run(['dumpsys', 'meminfo', pkg]);
+      let pssKb = 0, m;
+      if ((m = mem.match(/TOTAL PSS:\s*(\d+)/))) pssKb = Number(m[1]);
+      else if ((m = mem.match(/^\s*TOTAL\s+(\d+)/m))) pssKb = Number(m[1]);
+      out.pss_mb = Math.round(pssKb / 1024 * 10) / 10;
+      let cpu = null;
+      const cpuinfo = run(['dumpsys', 'cpuinfo']);
+      for (const l of cpuinfo.split(/\r?\n/)) {
+        if (l.includes(pkg)) {
+          const mm = l.match(/([\d.]+)%/);
+          if (mm) { cpu = Number(mm[1]); break; }
+        }
+      }
+      if (cpu === null && pid) {
+        const top = run(['top', '-b', '-n', '1', '-p', pid]);
+        const tl = top.split(/\r?\n/).find((l) => new RegExp('\\s' + pid + '\\s').test(l));
+        if (tl) {
+          const nums = tl.trim().split(/\s+/);
+          const idx = nums.findIndex((x) => Number(x) === Number(pid));
+          if (idx >= 0) {
+            for (let i = idx + 1; i < Math.min(nums.length, idx + 9); i++) {
+              if (/^\d+(\.\d+)?$/.test(nums[i])) { cpu = Number(nums[i]); break; }
+            }
+          }
+        }
+      }
+      out.cpu_percent = cpu;
+      const gfx = run(['dumpsys', 'gfxinfo', pkg]);
+      const g = {};
+      let g2;
+      if ((g2 = gfx.match(/Total frames rendered:\s*(\d+)/))) g.total_frames = Number(g2[1]);
+      if ((g2 = gfx.match(/Janky frames:\s*(\d+)\s*\(([\d.]+)%\)/))) { g.janky_frames = Number(g2[1]); g.janky_percent = Number(g2[2]); }
+      if ((g2 = gfx.match(/50th percentile:\s*(\d+)ms/))) g.p50_ms = Number(g2[1]);
+      if ((g2 = gfx.match(/90th percentile:\s*(\d+)ms/))) g.p90_ms = Number(g2[1]);
+      if ((g2 = gfx.match(/95th percentile:\s*(\d+)ms/))) g.p95_ms = Number(g2[1]);
+      if ((g2 = gfx.match(/99th percentile:\s*(\d+)ms/))) g.p99_ms = Number(g2[1]);
+      out.gfx = g;
+      const bat = run(['dumpsys', 'battery']);
+      let b;
+      if ((b = bat.match(/level:\s*(\d+)/))) out.battery_percent = Number(b[1]);
+      if ((b = bat.match(/temperature:\s*(\d+)/))) out.temperature_c = Number(b[1]) / 10;
+      const lines = ['Device perf: ' + out.serial + ' ' + pkg + (out.pid ? ' pid=' + out.pid : ''),
+        'PSS: ' + out.pss_mb + ' MB' + (out.cpu_percent != null ? '  CPU: ' + out.cpu_percent + '%' : ''),
+        'Battery: ' + (out.battery_percent ?? '?') + '%' + (out.temperature_c != null ? ' temp=' + out.temperature_c + '°C' : '')];
+      if (g.total_frames !== undefined) {
+        lines.push('Frames: total=' + g.total_frames + ' janky=' + (g.janky_frames ?? '?') + ' (' + (g.janky_percent ?? '?') + '%) p50=' + (g.p50_ms ?? '?') + 'ms p90=' + (g.p90_ms ?? '?') + 'ms p95=' + (g.p95_ms ?? '?') + 'ms p99=' + (g.p99_ms ?? '?') + 'ms');
+      }
+      return { text: lines.join('\n'), data: out };
+    },
     async goto(args) {
       if (!args.length) throw new Error('goto/navigate: pass URL or path');
       let cur = state.currentUrl;
@@ -2731,6 +3313,8 @@ async function runDaemon(configPath) {
   handlers.tap_coords = handlers.tap;
   handlers.navigate = handlers.goto;
   handlers.scrollto_ref = handlers.scrollto;
+  handlers['expect-budget'] = handlers['expect-perf'];
+  handlers.smooth = handlers.fps;
 
   async function handleCommand(cmd, args, flags) {
     args = args || [];
@@ -3185,6 +3769,25 @@ Automated checks:
                                 broken/lazy images, broken links, overflow, clipped text,
                                 tiny targets, unlabeled/not-focusable controls, contrast, duplicate ids, runtime errors
   explore [--max-pages 12] [--shots] [--links] [--json]   crawl same-origin links, audit each page
+
+Performance / optimization:
+  perf [--save baseline.json] [--compare baseline.json [--threshold 25]]
+                                FCP/LCP/CLS, long tasks, main-thread/script/layout/style time,
+                                JS heap, DOM nodes/listeners, resource weight; saves/compares baseline
+  expect-perf [--max-load-ms N] [--max-lcp-ms N] [--max-cls N] [--max-longtask-ms N]
+              [--max-longtask-count N] [--max-script-ms N] [--max-heap-mb N]
+              [--max-nodes N] [--max-requests N] [--max-transfer-kb N] [--json]
+                                budget assertions for scenarios (alias expect-budget)
+  profile [start|stop [path]|<ms> [path]] [--top N] [--interval US]
+                                CPU profile (.cpuprofile) + top functions by self time
+  trace [start|stop [path]|<ms> [path]] [--categories A,B]
+                                Chrome trace JSON (open in DevTools Performance)
+  coverage start | coverage stop [path]
+                                unused JS/CSS bytes (Profiler precise coverage + CSS rule usage)
+  waterfall [--limit N] [--sort duration|size|start]   resource waterfall/top slowest/largest
+  memory [--gc]                 JS heap used/total + DOM nodes/listeners/elements
+  fps [ms]                      rAF frame rate, frame time p95/max, janky frames (alias smooth)
+  device-perf [--json]          Android only: PSS, CPU%, battery/temp, gfxinfo frames/jank/percentiles
 
 Global: --json prints structured JSON for most commands. Stdlib only; Node 22+.
 `);

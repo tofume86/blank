@@ -516,6 +516,32 @@ workflow «Patch Android WebView debug»). Если WebView-отладка не�
 `text`, `fill`, `press`, `back`, `home`, `screenshot`, `logcat`, `status`.
 Для полного CDP-режима пересоберите APK через Actions → «Build Android APK».
 
+### Проверка оптимизации
+
+Команды работают для любого сайта/WebView (CDP), а `device-perf` — для
+любого Android-пакета:
+
+```sh
+node tools/ai-debug.mjs perf                         # FCP/LCP/CLS, long tasks, script/layout/style, heap, DOM, вес ресурсов
+node tools/ai-debug.mjs perf --save baseline.json    # сохранить замер
+node tools/ai-debug.mjs perf --compare baseline.json --threshold 25
+                                                      # сравнить с baseline (шумовые колебания отсекаются)
+node tools/ai-debug.mjs expect-perf --max-load-ms 1500 --max-lcp-ms 2000 --max-cls 0.1 \
+  --max-longtask-ms 50 --max-heap-mb 50 --max-nodes 3000 --max-requests 40
+node tools/ai-debug.mjs profile 1000                 # CPU-профиль (.cpuprofile) + топ функций; есть start/stop
+node tools/ai-debug.mjs trace 1000                   # Chrome trace JSON для DevTools Performance; есть start/stop
+node tools/ai-debug.mjs coverage start               # затем действия/перезагрузка
+node tools/ai-debug.mjs coverage stop                # неиспользованные JS/CSS (КБ и %)
+node tools/ai-debug.mjs waterfall --limit 20 --sort duration   # ресурсы: transfer/decoded, время, старт
+node tools/ai-debug.mjs memory --gc                  # JS heap + DOM nodes/listeners
+node tools/ai-debug.mjs fps 1000                     # FPS, avg/p95/max кадра, janky frames
+node tools/ai-debug.mjs device-perf                  # Android: PSS, CPU%, батарея/температура, gfxinfo jank/перцентили
+```
+
+`expect-perf` (он же `expect-budget`) можно вставлять в сценарии; готовый
+пример — `tools/ai-scenarios/blank-perf.json`. Отчёты `perf`, `profile`,
+`trace`, `coverage` сохраняются в `.aidebug/reports/` и `.aidebug/profiles/`.
+
 ## Что не включено
 
 - Исходные материалы, скрипты извлечения и исследования: `research/`, `ct/`, `Сборники ЦЭ,ЦТ/`.
