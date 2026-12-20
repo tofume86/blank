@@ -549,6 +549,46 @@ node tools/ai-debug.mjs export-playwright tools/ai-scenarios/blank-test-flow.jso
   рантайм-ref `eN`); Playwright ставится отдельно, только если нужен.
 - Обзор внешних AI-QA платформ и вариантов — `docs/ai-qa-options.md`.
 
+### Диагностика, доступность, сеть и состояние
+
+Добавлено к `ai-debug` (всё универсально, без привязки к blank):
+
+- **Умные ожидания**: у всех `expect-*` есть `--timeout MS` (повтор до успеха),
+  `expect-eventually <expect-*>`, `expect-storage <key> [value]`,
+  `expect-attr <target> <attr> [value]`, `expect-gone`; `change-mark` +
+  `expect-change` / `expect-stable` проверяют, изменилось ли состояние
+  (DOM/поля/URL/storage) после действия.
+- **Диагностика элемента**: `inspect <target>` (стили, aria, hit-test и кто
+  перекрывает клик, event listeners, locator), `outline <target>`,
+  `locator <target>`; `click` ждёт исчезновения временного оверлея и сообщает,
+  если цель реально перекрыта.
+- **Доступность**: `a11y` теперь объединяет axe-core и проверки по
+  `Accessibility.getFullAXTree` (пустые accessible name у контролов/картинок),
+  поддерживает `--save baseline.json` / `--compare baseline.json`, `--no-ax`.
+  `tab-order [N] [--shots]` проходит Tab-порядок со скриншотами фокуса.
+  `media prefers-reduced-motion reduce`, `media forced-colors active`,
+  `vision deuteranopia|protanopia|...`, `zoom 200` / `zoom reset` (reflow).
+- **Визуал и записи**: `visual ... --mask "sel1,sel2"` маскирует динамические
+  области; `screencast 3000 out.gif --fps 8 --width 412` пишет анимированный
+  GIF; отчёты `bugtest`/`visual`/`a11y`/`security` сохраняются в JSON, Markdown
+  и единый HTML (`htmlPath`) со встроенными скриншотами и repro-шагами.
+- **Сеть и API**: `expect-request <substr|/regex/> [--method --status --min-status
+  --count]`, `expect-no-failed-requests`, `har [path]` (HAR), `mock <pattern>
+  [--status --body --body-file --content-type --delay-ms --fail]` / `mock off`
+  (Fetch mock/fault injection), `ws [--limit --clear]` (WebSocket frames),
+  `security` (mixed content, CSP meta/header, nosniff, Referrer-Policy,
+  frame protection, cookie Secure/SameSite, `target=_blank` noopener).
+- **Состояние и PWA**: `cookies dump|clear|set name value [--secure --http-only
+  --same-site ...]`, `pwa dump|clear-caches|unregister|offline-reload
+  [--keep-offline]` (SW, Cache Storage, IndexedDB, реальная проверка offline),
+  `appstate save [name] | restore <name> [--reload] | diff <a|current> <b|current>`.
+- **Fuzz/баги**: `bugtest fuzz` поддерживает `--viewports WxH,...`,
+  `--themes light,dark`, обязательный scroll-through, `--corpus [DIR]` (сохраняет
+  сценарии для `run`), `--allowlist FILE` (известные баги не валят проверку);
+  `bugtest minimize [report] [bugId]` сокращает repro (delta debugging) и
+  сохраняет готовый сценарий; `bugtest compare <old> [new]` показывает новые /
+  исправленные / оставшиеся / известные баги.
+
 ### Проверка оптимизации
 
 Команды работают для любого сайта/WebView (CDP), а `device-perf` — для

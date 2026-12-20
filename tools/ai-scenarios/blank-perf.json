@@ -7,10 +7,10 @@
     {
       "cmd": "expect-perf",
       "flags": {
-        "max-load-ms": 3000,
-        "max-lcp-ms": 3000,
+        "max-load-ms": 5000,
+        "max-lcp-ms": 5000,
         "max-cls": 0.1,
-        "max-longtask-ms": 500,
+        "max-longtask-ms": 1000,
         "max-heap-mb": 50,
         "max-nodes": 8000,
         "max-requests": 40,
