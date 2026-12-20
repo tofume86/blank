@@ -94,13 +94,34 @@ window.BLANK_TEST_START = function () {
   }
   document.getElementById('testSub').textContent = subText;
   document.getElementById('crumbSubject').textContent = subject.name;
-  document.getElementById('crumbSubject').href = 'subject.html?subject=' + encodeURIComponent(subject.id);
   document.getElementById('crumbVariant').textContent = B.variantLabel(params.variant) + ' · ' + params.year;
   var subjectHref = 'subject.html?subject=' + encodeURIComponent(subject.id);
-  document.getElementById('headerExit').href = subjectHref;
+
+  /* Ссылки «К предмету» должны вести себя как системный Back: если пришли
+     со страницы этого предмета — history.back() (без новой записи в истории,
+     чтобы следующий Back вёл на главную), иначе заменяем текущую запись. */
+  function bindReturnToSubject(el) {
+    if (!el) return;
+    el.href = subjectHref;
+    el.addEventListener('click', function (event) {
+      var fromSubject = false;
+      try {
+        var ref = new URL(document.referrer);
+        var here = new URL(window.location.href);
+        fromSubject = ref.origin === here.origin &&
+          ref.pathname.split('/').pop() === 'subject.html' &&
+          ref.searchParams.get('subject') === subject.id;
+      } catch (error) { /* нет referrer — заменим запись */ }
+      event.preventDefault();
+      if (fromSubject && window.history.length > 1) window.history.back();
+      else window.location.replace(subjectHref);
+    });
+  }
+  bindReturnToSubject(document.getElementById('crumbSubject'));
+  bindReturnToSubject(document.getElementById('headerExit'));
   /* На телефоне шапки нет, возврат живёт в липкой строке бланка. */
   var barExit = document.getElementById('barExit');
-  if (barExit) barExit.href = subjectHref;
+  bindReturnToSubject(barExit);
   document.getElementById('sheetForm').textContent = subject.code + ' · ' + fmtLabel + '-' + params.year;
 
   /* ---------- состояние ---------- */
