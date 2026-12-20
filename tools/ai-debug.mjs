@@ -244,8 +244,9 @@ function findChrome(explicit) {
   if (process.env.CHROME_PATH) cands.push(process.env.CHROME_PATH);
   if (process.env.AIDEBUG_CHROME) cands.push(process.env.AIDEBUG_CHROME);
   if (process.platform === 'win32') {
-    const pf = process.env['PROGRAMFILES'] || 'C:\\Program Files';
-    const pf86 = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+    const sysRoot = path.parse(process.execPath).root;
+    const pf = process.env['PROGRAMFILES'] || path.join(sysRoot, 'Program Files');
+    const pf86 = process.env['PROGRAMFILES(X86)'] || path.join(sysRoot, 'Program Files (x86)');
     const local = process.env['LOCALAPPDATA'] || '';
     cands.push(
       path.join(pf, 'Google', 'Chrome', 'Application', 'chrome.exe'),
@@ -1812,7 +1813,7 @@ async function cmdAndroid(args, flags) {
   const pkg = flags.pkg || 'by.blank';
   let adb = flags.adb || process.env.ADB || 'adb';
   if (!flags.adb && process.env.ADB === undefined) {
-    const winAdb = 'C:\\Android\\Sdk\\platform-tools\\adb.exe';
+    const winAdb = 'D:\\GitHub\\_tools\\Android\\Sdk\\platform-tools\\adb.exe';
     if (process.platform === 'win32' && fs.existsSync(winAdb)) adb = winAdb;
   }
   const v = adbRun(adb, '', ['version']);
