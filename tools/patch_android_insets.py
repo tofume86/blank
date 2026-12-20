@@ -56,9 +56,9 @@ class MainActivity : TauriActivity() {{
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         bars = controller
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {{
             window.isNavigationBarContrastEnforced = false
-        }
+        }}
 
         /* Цветная подложка под системной панелью навигации: веб-слой может
            попросить окрасить её под чёрную нижнюю плашку бланка. */
