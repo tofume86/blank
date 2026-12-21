@@ -98,7 +98,7 @@
       <div class="tool-drawer" id="toolDrawer" data-open="0" aria-hidden="true">
         <div class="tool-drawer__inner">
           <div class="tools" role="group" aria-label="Инструмент">
-            <button type="button" class="tool" data-tool="pencil" aria-pressed="true" aria-label="Карандаш" title="Карандаш (B)">
+            <button type="button" class="tool" data-tool="pencil" aria-pressed="false" aria-label="Карандаш" title="Карандаш (B)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1.2L20 7l-3-3L5.2 15.8 4 20Z"/><path d="M14.5 5.5l3 3"/></svg>
               <span>Карандаш</span>
             </button>
@@ -150,7 +150,7 @@
 
   <main class="stage">
     <div class="sheet" id="sheet">
-      <div class="canvas-wrap" id="wrap" data-tool="pencil">
+      <div class="canvas-wrap" id="wrap" data-tool="">
         <canvas id="paper" width="1260" height="891" aria-hidden="true"></canvas>
         <div class="ref-picture" id="refPicture" hidden aria-hidden="true"></div>
         <canvas id="board" width="1260" height="891" aria-label="Лист для черчения"></canvas>

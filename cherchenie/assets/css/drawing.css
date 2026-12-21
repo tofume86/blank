@@ -800,3 +800,6 @@ body.is-sheet .focus{
   color:#12120E;
 }
 .ref-picture svg{width:100%;height:auto;max-height:100%;display:block}
+
+/* Пока инструмент не выбран, курсор над листом обычный. */
+.canvas-wrap[data-tool=""]{cursor:default}
