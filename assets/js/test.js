@@ -764,7 +764,14 @@ window.BLANK_TEST_START = function () {
     }).join('');
 
     return '<details class="res-details">' +
-      '<summary><span>Разбор всех заданий</span><span class="res-details__meta">' + score.rows.length + ' шт.</span></summary>' +
+      '<summary>' +
+        '<span>Разбор всех заданий</span>' +
+        '<span class="res-details__meta">' + score.rows.length + ' шт.</span>' +
+        '<span class="res-details__action">' +
+          '<span class="res-details__show">Показать</span>' +
+          '<span class="res-details__hide">Скрыть</span>' +
+        '</span>' +
+      '</summary>' +
       '<div class="res-table">' +
         '<div class="res-tr res-tr--head">' +
           '<span>№</span><span>Ваш ответ</span><span>Ответ</span><span>Балл</span>' +
