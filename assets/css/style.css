@@ -275,6 +275,7 @@ html[data-theme="dark"] .theme-toggle__moon{display:block}
   display:inline-flex;gap:8px;align-items:center;
 }
 .link-underline:hover{color:var(--pen);border-color:var(--pen)}
+button.link-underline{border:0;border-bottom:1px solid var(--ink);background:transparent;cursor:pointer;padding:0 0 4px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;border-bottom:1px solid var(--ink);overflow:hidden}
@@ -1323,7 +1324,7 @@ body.is-result .scrim{display:none !important}
 .result__score--main small{margin-top:12px}
 .result__stamp{border-color:var(--danger-text);color:var(--danger-text)}
 .res-tr.is-wrong .res-tr__no{color:var(--danger-text)}
-.result__actions .link-underline{min-height:var(--tap);align-items:center}
+.result__actions .link-underline{min-height:var(--tap);align-items:center;align-self:center}
 .res-sources a{min-height:var(--tap);align-items:center}
 
 .res-focus{margin-top:24px;padding-top:20px;border-top:1px solid var(--ink)}

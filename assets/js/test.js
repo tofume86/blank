@@ -1025,9 +1025,9 @@ window.BLANK_TEST_START = function () {
             focusSection(score) +
             (ok ? breakdown(score) : '') +
             '<div class="result__actions">' +
-              '<button class="btn" type="button" id="backToTest">Вернуться к бланку</button>' +
+              '<a class="btn" href="catalog.html">Все предметы</a>' +
               '<a class="btn btn--solid" href="subject.html?subject=' + encodeURIComponent(subject.id) + '">Другой вариант <span class="ar" aria-hidden="true">→</span></a>' +
-              '<a class="link-underline" href="catalog.html" style="align-self:center">Все предметы</a>' +
+              '<button class="link-underline" type="button" id="backToTest">Вернуться к бланку</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
