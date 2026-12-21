@@ -246,27 +246,27 @@ html[data-theme="dark"] .theme-toggle__moon{display:block}
 
 /* Билет как на официальном экзамене: белый лист с чёрной рамкой. */
 .ticket-card{
-  padding:6px 7px 7px;
+  padding:10px 11px 12px;
   border:1px solid #12120E;
   background:#fff;color:#12120E;
   font-family:Georgia,"Times New Roman",serif;
   min-width:0;
 }
 .ticket__meta{
-  font-family:var(--font-body);font-weight:700;font-size:9.5px;
+  font-family:var(--font-body);font-weight:700;font-size:13px;
   letter-spacing:.02em;text-transform:uppercase;text-align:center;
-  line-height:1.2;color:#12120E;
+  line-height:1.3;color:#12120E;
 }
 .ticket__sub{
-  font-size:8.5px;line-height:1.25;text-align:center;
-  margin-top:2px;color:#12120E;
+  font-size:11px;line-height:1.4;text-align:center;
+  margin-top:4px;color:#12120E;
 }
 .ticket__name{
-  font-weight:700;font-size:10px;line-height:1.25;text-align:center;
-  margin:3px 0 2px;
+  font-weight:700;font-size:14px;line-height:1.32;text-align:center;
+  margin:5px 0 4px;
 }
 .ticket__task p{
-  margin:4px 0 0;font-size:9.5px;line-height:1.32;color:#12120E;
+  margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#12120E;
 }
 .tt-label{font-weight:700;text-decoration:underline;margin-right:3px}
 .ticket__iso{
@@ -426,6 +426,12 @@ button:focus-visible,input:focus-visible,a:focus-visible,.ticket-card:focus-visi
   cursor:none;
 }
 .canvas-wrap[data-tool="line"]{cursor:crosshair}
+.canvas-rotor{position:absolute;inset:0;z-index:0}
+.canvas-wrap.is-rotated .canvas-rotor{
+  inset:auto;left:50%;top:50%;
+  transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center center;
+}
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 #paper{z-index:0;pointer-events:none}
 #board{z-index:1;touch-action:none}
@@ -535,7 +541,7 @@ body.is-sheet .focus{
 .install-hint{display:none !important}
 
 /* ---------- компактная боковая панель для телефона/планшета ---------- */
-@media (max-width: 900px){
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
   :root{
     --side-w:216px;
     --vis-tab:24px;--vis-chip:22px;--vis-tbtn:24px;--vis-tool:28px;
@@ -571,49 +577,8 @@ body.is-sheet .focus{
   .verdict__score b{font-size:28px}
 }
 
-@media (max-height: 520px) and (orientation: landscape){
-  :root{
-    --vis-dback:24px;--vis-src:20px;--vis-tab:22px;--vis-chip:20px;
-    --vis-tbtn:22px;--vis-tool:26px;--vis-grade:19px;--vis-size:21px;
-    --vis-clear:22px;--vis-swatch:16px;--vis-water:18px;--vis-close:22px;
-  }
-  .side{padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:4px}
-  .side__title h1{font-size:13px}
-  .tabs{gap:2px}
-  .tab{font-size:6.5px}
-  .ticket-chip{font-size:7px}
-  .ticket-card{max-height:128px;overflow-y:auto;padding:3px 5px 4px}
-  .ticket__meta{font-size:7px}
-  .ticket__sub{font-size:6px;margin-top:1px;line-height:1.2}
-  .ticket__name{font-size:7.5px;margin:1px 0}
-  .ticket__task p{font-size:7px;line-height:1.24;margin-top:2px}
-  .ticket__iso{height:46px;margin-top:2px;padding-top:2px}
-  .actions{gap:3px;margin-top:0}
-  .side__tools{margin-top:0;padding-top:3px;gap:3px}
-  .tbtn{padding:0 5px;font-size:6.5px}
-  .soon{font-size:6px}
-  .side__tools{padding-top:4px;gap:4px}
-  .tool svg{width:13px;height:13px}
-  .grades button{font-size:6.5px}
-  .size-preview{width:18px;height:18px}
-  .size-presets button{font-size:7px}
-  .clear{font-size:7px;padding:0 5px}
-  .colors{gap:3px;padding-top:4px}
-  .water button{padding:0 3px;font-size:6px}
-  .stage{padding:3px}
-  .focus{padding:0 5px;top:3px;right:3px}
-  .focus__label{display:none}
-  .verdict{padding:7px 9px;bottom:3px}
-  .verdict__score b{font-size:24px}
-  .verdict__text{font-size:10px}
-  .verdict__break{margin-top:5px}
-  .verdict__break div{padding-top:4px}
-  .verdict__views{margin-top:4px}
-  .vchip{font-size:6.5px;padding:2px 4px}
-}
-
-/* Портретный телефон/планшет: панель сверху, лист снизу и подстраивается под формат. */
-@media (max-width: 900px) and (orientation: portrait){
+/* Телефон/планшет: панель всегда сверху, лист снизу, независимо от поворота экрана. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
   .workbench{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
   .side{
     width:auto;max-height:48vh;
@@ -634,11 +599,6 @@ body.is-sheet .focus{
   }
   .tools{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
   .stage{padding:6px}
-}
-
-@media (max-width: 380px) and (orientation: landscape){
-  :root{--side-w:190px}
-  .side__title h1{font-size:12px}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -803,3 +763,443 @@ body.is-sheet .focus{
 
 /* Пока инструмент не выбран, курсор над листом обычный. */
 .canvas-wrap[data-tool=""]{cursor:default}
+
+/* ---------- «Живопись»: плавающая палитра со смешиванием красок ---------- */
+.paint-palette{
+  position:absolute;z-index:7;left:12px;top:56px;
+  width:232px;max-width:calc(100vw - 24px);
+  background:var(--card);color:var(--ink);
+  border:1px solid var(--ink);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  user-select:none;-webkit-user-select:none;
+  touch-action:none;
+}
+.paint-palette__head{
+  display:flex;align-items:center;gap:6px;
+  min-height:32px;padding:5px 8px;
+  border-bottom:1px solid var(--rule-soft);
+  cursor:grab;touch-action:none;
+}
+.paint-palette__head:active{cursor:grabbing}
+.paint-palette__grip{
+  font-size:13px;line-height:1;color:var(--ink-3);
+}
+.paint-palette__title{
+  font-family:var(--font-mono);font-size:9px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+.paint-palette__cur{
+  margin-left:auto;width:16px;height:16px;border-radius:50%;flex:none;
+  border:1px solid var(--ink);background:var(--c,var(--ink));
+  box-shadow:0 0 0 2px var(--card) inset;
+}
+.paint-palette__body{
+  display:flex;flex-direction:column;gap:7px;
+  padding:8px;min-width:0;
+}
+.paint-base{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+}
+.paint-base .swatch{
+  width:100%;height:42px;min-width:0;
+  --vis-swatch:28px;
+  touch-action:none;
+}
+.paint-base .swatch.is-dragging{opacity:.45}
+.paint-base .swatch:active{transform:scale(.96)}
+.paint-mix-row{display:flex;align-items:center;gap:5px;min-width:0}
+.paint-mix-well{
+  flex:1;min-width:0;min-height:44px;
+  display:flex;align-items:center;gap:8px;
+  padding:4px 8px;
+  border:1px dashed var(--rule);border-radius:var(--radius);
+  background:var(--card);color:var(--ink);
+  font-family:var(--font-mono);font-size:8px;letter-spacing:.06em;
+  text-transform:uppercase;text-align:left;cursor:pointer;
+  transition:border-color .14s ease,background .14s ease,box-shadow .14s ease;
+}
+.paint-mix-well:hover{border-color:var(--ink-3)}
+.paint-mix-well.is-drop{border-color:var(--ink);background:var(--hover);box-shadow:0 0 0 2px var(--ink) inset}
+.paint-mix-well.is-on{border-style:solid;border-color:var(--ink)}
+.paint-mix-well__dot{
+  width:24px;height:24px;border-radius:50%;flex:none;
+  border:1px solid var(--rule);
+  background:repeating-linear-gradient(45deg,var(--rule-soft) 0 4px,transparent 4px 8px);
+}
+.paint-mix-well.has-mix .paint-mix-well__dot{border-color:var(--ink);background:var(--c,var(--ink))}
+.paint-mix-well__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paint-mix-clear{
+  flex:none;min-width:44px;min-height:44px;padding:0 7px;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--card);color:var(--ink);
+  font-family:var(--font-mono);font-size:8px;letter-spacing:.06em;
+  text-transform:uppercase;cursor:pointer;
+  transition:background .14s ease,color .14s ease,border-color .14s ease;
+}
+.paint-mix-clear:hover{background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse)}
+.paint-palette__hint{
+  margin:0;font-family:var(--font-mono);font-size:7px;line-height:1.35;
+  letter-spacing:.03em;color:var(--ink-3);
+}
+/* В настройках кисти остаётся только влажность — краски живут в плавающей палитре. */
+.colors .water{margin-left:0;width:100%;justify-content:space-between}
+
+/* Базовые краски: чуть заметнее рамка, чтобы белила не терялись на белой карточке. */
+.paint-base .swatch::before{border-color:var(--ink-3)}
+
+/* Телефон/планшет и ручное смешивание: кнопка «Смешивать», сворачивание палитры, крупные зоны нажатия. */
+.paint-palette__head{min-height:38px}
+.paint-palette__fold{
+  all:unset;box-sizing:border-box;
+  width:34px;height:34px;flex:none;
+  display:grid;place-items:center;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  font-size:12px;line-height:1;color:var(--ink-2);cursor:pointer;
+  transition:background .14s ease,color .14s ease,border-color .14s ease,transform .18s ease;
+}
+.paint-palette__fold:hover{background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse)}
+.paint-palette.is-collapsed{width:auto;min-width:176px}
+.paint-palette.is-collapsed .paint-palette__body{display:none}
+.paint-palette.is-collapsed .paint-palette__head{border-bottom:0}
+.paint-palette.is-collapsed .paint-palette__fold{transform:rotate(-90deg)}
+.paint-palette__cur{margin-left:auto}
+.paint-palette__fold+.paint-palette__cur,
+.paint-palette__cur+.paint-palette__fold{margin-left:0}
+.paint-mix-mode{
+  width:100%;min-height:44px;padding:0 10px;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--card);color:var(--ink);
+  font-family:var(--font-mono);font-size:9px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:background .14s ease,color .14s ease,border-color .14s ease;
+}
+.paint-mix-mode:hover{border-color:var(--ink)}
+.paint-mix-mode[aria-pressed="true"]{background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse)}
+.paint-palette.is-mixing .paint-base .swatch::before{border-style:dashed;border-color:var(--ink)}
+.paint-palette.is-mixing .paint-mix-well{border-color:var(--ink-3)}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  .paint-palette{width:min(260px,calc(100vw - 24px));left:10px;top:50px}
+  .paint-palette__head{min-height:44px;padding:5px 8px}
+  .paint-palette__fold{width:38px;height:38px}
+  .paint-palette__body{padding:8px;gap:7px}
+  .paint-base{gap:2px}
+  .paint-base .swatch{--vis-swatch:32px;height:48px}
+  .paint-mix-well,.paint-mix-clear,.paint-mix-mode{min-height:48px}
+  .paint-palette__hint{display:block;font-size:8px}
+}
+/* ---------- телефон: билет открывается крупным окном поверх всего ---------- */
+.ticket-close{display:none}
+.ticket-backdrop{display:none}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  .ticket-backdrop{
+    display:block;position:fixed;inset:0;z-index:40;
+    background:rgba(18,18,14,.58);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    animation:ticket-backdrop-in .2s ease;
+  }
+  .ticket-card{
+    position:fixed;z-index:41;left:50%;top:50%;
+    width:min(560px,calc(100vw - 24px));
+    max-height:min(84vh,84dvh,760px);
+    margin:0;padding:48px 18px 20px;
+    overflow-y:auto;overscroll-behavior:contain;
+    transform:translate(-50%,-50%);
+    box-shadow:0 24px 70px rgba(0,0,0,.42);
+    animation:ticket-modal-in .22s cubic-bezier(.22,1,.36,1);
+  }
+  .ticket-close{
+    display:inline-flex;align-items:center;justify-content:center;
+    position:absolute;top:9px;right:9px;z-index:2;
+    width:38px;height:38px;padding:0;
+    border:1px solid #12120E;border-radius:var(--radius);
+    background:#fff;color:#12120E;font-size:21px;line-height:1;cursor:pointer;
+  }
+  .ticket-close:hover{background:#12120E;color:#fff}
+  .ticket-card .ticket__meta{font-size:12px}
+  .ticket-card .ticket__sub{font-size:11px;line-height:1.35;margin-top:4px}
+  .ticket-card .ticket__name{font-size:15px;line-height:1.3;margin:6px 0 4px}
+  .ticket-card .ticket__task p{font-size:12px;line-height:1.5;margin-top:7px}
+}
+@keyframes ticket-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes ticket-modal-in{
+  from{opacity:0;transform:translate(-50%,-47%) scale(.97)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+
+/* ---------- телефон: лист на весь экран, боковая панель с кнопками выдвигается ---------- */
+.side__close{display:none}
+.sheet-tools-backdrop{display:none}
+.sheet-dock{display:none}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .focus{display:none}
+  body.is-sheet .side{
+    display:flex;
+    position:fixed;top:0;right:0;bottom:0;left:auto;
+    width:min(320px,86vw);max-height:none;
+    border-right:0;border-left:1px solid var(--ink);border-bottom:0;
+    padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));
+    padding-right:calc(10px + env(safe-area-inset-right,0px));
+    z-index:30;
+    transform:translateX(105%);
+    transition:transform .3s cubic-bezier(.22,1,.36,1);
+    box-shadow:-14px 0 40px rgba(18,18,14,.28);
+    pointer-events:none;
+    overflow:auto;
+  }
+  body.is-sheet.is-sheet-tools .side{transform:translateX(0);pointer-events:auto}
+  body.is-sheet .side__close{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;flex:none;padding:0;
+    border:1px solid var(--ink);border-radius:var(--radius);
+    background:transparent;color:var(--ink);
+    font-size:20px;line-height:1;cursor:pointer;
+  }
+  body.is-sheet .side__close:hover{background:var(--inverse);color:var(--on-inverse)}
+  .sheet-tools-backdrop{
+    position:fixed;inset:0;z-index:29;
+    background:rgba(18,18,14,.45);
+  }
+  body.is-sheet .sheet-dock{
+    display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+    position:fixed;right:calc(8px + env(safe-area-inset-right));top:50%;
+    transform:translateY(-50%);z-index:35;
+    transition:opacity .18s ease;
+  }
+  body.is-sheet.is-sheet-tools .sheet-dock{opacity:0;pointer-events:none}
+  .sheet-dock__btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:46px;padding:0 10px;
+    border:1px solid var(--ink);border-radius:var(--radius);
+    background:var(--card);color:var(--ink);
+    box-shadow:var(--shadow-sm);
+    font-family:var(--font-mono);font-size:9px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  }
+  .sheet-dock__btn svg{width:16px;height:16px;flex:none}
+  .sheet-dock__btn:hover{background:var(--inverse);color:var(--on-inverse)}
+  .sheet-dock__x{font-size:16px;line-height:1}
+}
+
+/* В режиме «Только лист» на телефоне сцена занимает весь экран. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .workbench{grid-template-columns:1fr;grid-template-rows:1fr}
+  body.is-sheet .stage{width:100%;height:100%}
+}
+
+/* Фокус-режим на телефоне: панель «Пенал» показывает только инструменты,
+   кнопки на боку поворачиваются вместе с повёрнутым листом. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .side{width:min(300px,84vw)}
+  body.is-sheet .side__head{justify-content:flex-end;min-height:0;padding-bottom:4px;gap:0}
+  body.is-sheet .side__head > :not(.side__close){display:none !important}
+  body.is-sheet .side__task{display:none !important}
+  body.is-sheet .toolcase-btn{display:none !important}
+  body.is-sheet .side__tools{border-top:0;padding-top:0;padding-bottom:0}
+  body.is-sheet .side__tools .tool-drawer__inner{padding-top:0}
+  body.is-sheet.sheet-rotated .sheet-dock__btn{
+    writing-mode:vertical-rl;
+    min-height:0;min-width:46px;
+    padding:10px 0;
+    flex-direction:row;
+    gap:6px;
+  }
+  body.is-sheet.sheet-rotated .sheet-dock__btn svg,
+  body.is-sheet.sheet-rotated .sheet-dock__x{transform:rotate(90deg)}
+}
+
+/* «Пенал» и «Выйти» внизу справа под рисунком; панель раскрывается от кнопки как ветка. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .sheet-dock{
+    top:auto;bottom:calc(8px + env(safe-area-inset-bottom));
+    right:calc(8px + env(safe-area-inset-right));
+    transform:none;
+    flex-direction:column;align-items:flex-end;gap:8px;
+  }
+  body.is-sheet .sheet-dock::before{
+    content:"";display:none;position:absolute;
+    right:100%;bottom:125px;width:12px;height:2px;
+    background:var(--ink);
+  }
+  body.is-sheet.is-sheet-tools .sheet-dock::before{display:block}
+  body.is-sheet .side{
+    top:auto;right:calc(66px + env(safe-area-inset-right));
+    bottom:calc(8px + env(safe-area-inset-bottom));left:auto;
+    width:min(290px,calc(100vw - 86px));
+    min-height:160px;max-height:min(72vh,72dvh,560px);
+    border:1px solid var(--ink);border-radius:var(--radius);
+    padding:8px 10px 10px;
+    box-shadow:0 18px 50px rgba(18,18,14,.32);
+    transform:translateX(26px) scale(.72);
+    transform-origin:right bottom;
+    opacity:0;
+    transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+    overflow:auto;
+  }
+  body.is-sheet.is-sheet-tools .side{
+    transform:translateX(0) scale(1);
+    opacity:1;
+    pointer-events:auto;
+  }
+  body.is-sheet.is-sheet-tools .sheet-dock{opacity:1;pointer-events:auto}
+  body.is-sheet #sheetToolsBtn[aria-expanded="true"]{
+    background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse);
+  }
+}
+
+/* Ручка изменения размера фокус-панели «Пенал» на телефоне. */
+.side__resize{display:none}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .side{
+    width:var(--focus-side-w,min(290px,calc(100vw - 86px)));
+    height:var(--focus-side-h,auto);
+    max-height:var(--focus-side-max-h,min(72vh,72dvh,560px));
+  }
+  body.is-sheet .side.is-resized{max-height:none;min-height:0}
+  body.is-sheet .side__resize{
+    display:block;position:absolute;left:0;top:0;z-index:6;
+    width:38px;height:38px;cursor:nwse-resize;touch-action:none;
+  }
+  body.is-sheet .side__resize::before,
+  body.is-sheet .side__resize::after{
+    content:"";position:absolute;left:7px;top:7px;
+    width:14px;height:14px;border-left:2px solid var(--ink-3);border-top:2px solid var(--ink-3);
+    opacity:.75;
+  }
+  body.is-sheet .side__resize::after{left:12px;top:12px;width:7px;height:7px;opacity:.5}
+  body.is-sheet .side__head{padding-left:34px}
+}
+
+/* Панель «Пенал»: можно и сжать, и развернуть. */
+.side__expand{display:none}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .side{min-height:0}
+  body.is-sheet .side__head{justify-content:flex-end;padding-left:44px;gap:6px}
+  body.is-sheet .side__head > :not(.side__close):not(.side__expand){display:none !important}
+  body.is-sheet .side__expand,
+  body.is-sheet .side__close{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;flex:none;padding:0;
+    border:1px solid var(--ink);border-radius:var(--radius);
+    background:transparent;color:var(--ink);
+    font-size:18px;line-height:1;cursor:pointer;
+  }
+  body.is-sheet .side__expand:hover,
+  body.is-sheet .side__close:hover{background:var(--inverse);color:var(--on-inverse)}
+  body.is-sheet .side__resize{width:46px;height:46px}
+}
+
+/* Открытый «Пенал» и режим визуального редактора не обрезают перемещённые кнопки. */
+.tool-drawer[data-open="1"],
+.tool-drawer[data-open="1"] .tool-drawer__inner{overflow:visible}
+html:has(#__ve_host) .side,
+html:has(#__ve_host) .tool-drawer,
+html:has(#__ve_host) .tool-drawer__inner{overflow:visible}
+
+/* Кнопки «Пенал» и «Выйти» снова горизонтальные (не повёрнуты), лист остаётся книжным. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet.sheet-rotated .sheet-dock__btn{
+    writing-mode:horizontal-tb;
+    min-height:46px;min-width:0;
+    padding:0 10px;
+    flex-direction:row;
+    gap:6px;
+  }
+  body.is-sheet.sheet-rotated .sheet-dock__btn svg,
+  body.is-sheet.sheet-rotated .sheet-dock__x{transform:none}
+  body.is-sheet .side{
+    right:calc(110px + env(safe-area-inset-right));
+    width:min(290px,calc(100vw - 130px));
+  }
+  body.is-sheet .sheet-dock::before{bottom:77px}
+}
+
+/* Полноэкранный портретный режим: кнопки и панель ориентированы под альбомный лист. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet.sheet-rotated .sheet-dock__btn{
+    writing-mode:vertical-rl;
+    min-height:0;min-width:46px;
+    padding:10px 0;
+    flex-direction:row;
+    gap:6px;
+  }
+  body.is-sheet.sheet-rotated .sheet-dock__btn svg,
+  body.is-sheet.sheet-rotated .sheet-dock__x{transform:rotate(90deg)}
+  body.is-sheet.sheet-rotated .side{
+    right:calc(66px + env(safe-area-inset-right));
+    width:min(290px,calc(100vw - 86px));
+    padding:6px 8px 8px;
+  }
+  body.is-sheet.sheet-rotated .sheet-dock::before{bottom:125px}
+  body.is-sheet .side__tools .tools{gap:2px}
+  body.is-sheet .side__tools .tool{width:100%;min-height:44px;height:44px}
+}
+
+/* В повёрнутом полноэкранном режиме иконки инструментов (карандаш, ластик, линейка)
+   поворачиваются на 90° так же, как вертикальная надпись «Пенал». */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet.sheet-rotated .side__tools .tool svg{
+    transform:rotate(90deg);
+    transform-origin:center center;
+  }
+}
+
+/* Компактная зона «Пенала»: бежевый фон заканчивается по строке инструментов. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet .side{
+    padding:4px;
+    width:min(270px,calc(100vw - 86px));
+    overflow:visible;
+  }
+  body.is-sheet .side__head{
+    position:absolute;right:0;top:-40px;
+    min-height:0;padding:0;gap:4px;background:transparent;z-index:8;
+  }
+  body.is-sheet .side__expand,
+  body.is-sheet .side__close{
+    width:34px;height:34px;
+    background:var(--card);
+    box-shadow:var(--shadow-sm);
+  }
+  body.is-sheet .side__resize{width:28px;height:28px}
+  body.is-sheet .side__tools .tool{min-height:42px;height:42px}
+  body.is-sheet .side__tools .tool-drawer__inner{padding-top:0}
+  body.is-sheet .side__tools .tools{gap:6px}
+}
+
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet.sheet-rotated .side{
+    width:min(280px,calc(100vw - 86px));
+    padding:4px;
+  }
+  body.is-sheet.sheet-rotated .side__tools .tools{width:270px;max-width:100%}
+}
+
+/* Повёрнутый полноэкранный режим: вся панель «Пенал» (кнопки и надписи) повёрнута на 90°
+   вслед за листом и вертикальной надписью «Пенал». */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  body.is-sheet.sheet-rotated .side{
+    left:calc(100vw - 66px - env(safe-area-inset-right));
+    right:auto;
+    top:calc(100vh - 8px - env(safe-area-inset-bottom) - var(--focus-side-w,280px));
+    bottom:auto;
+    width:var(--focus-side-w,280px);
+    height:auto;
+    max-height:none;
+    min-height:0;
+    padding:4px;
+    transform-origin:left top;
+    transform:rotate(90deg);
+    opacity:0;
+    pointer-events:none;
+    overflow:auto;
+  }
+  body.is-sheet.sheet-rotated.is-sheet-tools .side{
+    transform:rotate(90deg);
+    opacity:1;
+    pointer-events:auto;
+  }
+  body.is-sheet.sheet-rotated .side__head,
+  body.is-sheet.sheet-rotated .side__resize{display:none !important}
+  body.is-sheet.sheet-rotated .side__tools .tool svg{transform:none}
+  body.is-sheet.sheet-rotated .side__tools .tools{width:auto}
+}

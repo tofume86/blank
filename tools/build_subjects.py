@@ -61,9 +61,10 @@ def validate(subjects):
     ids, codes, indexes = set(), set(), set()
     for subject in subjects:
         sid = subject.get("id", "?")
-        for key in ("id", "code", "index", "name", "parts", "status", "import"):
+        for key in ("id", "code", "index", "name", "parts", "status"):
             if key not in subject:
                 errors.append(f"{sid}: нет поля {key}")
+        external = bool(subject.get("url"))
         if not re.fullmatch(r"[a-z]+", str(subject.get("id", ""))):
             errors.append(f"{sid}: id должен состоять из строчных латинских букв")
         for key, seen in (("id", ids), ("code", codes), ("index", indexes)):
@@ -82,15 +83,16 @@ def validate(subjects):
             errors.append(f"{sid}: options должен быть числом")
 
         source = subject.get("import") or {}
-        if not isinstance(source.get("partA"), int):
-            errors.append(f"{sid}: import.partA должен быть числом")
-        for fmt in ("ct", "ce"):
-            url = source.get(fmt)
-            if not isinstance(url, str) or not url.startswith("https://"):
-                errors.append(f"{sid}: import.{fmt} должен быть https-адресом")
+        if not external:
+            if not isinstance(source.get("partA"), int):
+                errors.append(f"{sid}: import.partA должен быть числом")
+            for fmt in ("ct", "ce"):
+                url = source.get(fmt)
+                if not isinstance(url, str) or not url.startswith("https://"):
+                    errors.append(f"{sid}: import.{fmt} должен быть https-адресом")
 
         info = content_info(sid)
-        if subject.get("status") == "ready" and info is None:
+        if not external and subject.get("status") == "ready" and info is None:
             errors.append(f"{sid}: статус ready, но нет content/{sid}.json")
         if subject.get("status") == "soon" and info is not None:
             print(

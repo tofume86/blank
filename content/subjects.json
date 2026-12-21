@@ -155,6 +155,21 @@
         "ct": "https://by-ct.sdamgia.ru",
         "ce": "https://by-ce.sdamgia.ru"
       }
+    },
+    {
+      "id": "cherchenie",
+      "code": "ЧЕР",
+      "index": "10",
+      "name": "Черчение",
+      "short": "Черчение",
+      "desc": "Творческое испытание: рисунок, композиция, черчение и живопись.",
+      "icon": "pencil",
+      "parts": { "a": 4, "b": 3 },
+      "options": 1,
+      "status": "ready",
+      "url": "cherchenie/index.html",
+      "sections": 4,
+      "variants": 3
     }
   ]
 }

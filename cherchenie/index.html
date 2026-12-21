@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="blank">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/drawing.css">
-<link rel="stylesheet" href="editor-overrides.css">
+<link rel="stylesheet" href="assets/css/drawing.css?v=20261221-23">
+<link rel="stylesheet" href="editor-overrides.css?v=20261221-23">
 <script src="assets/js/theme.js"></script>
 </head>
 <body data-page="drawing">
@@ -59,7 +59,7 @@
 </section>
 
 <div class="workbench" id="workbench" hidden>
-  <aside class="side" aria-label="Предмет, задание и инструменты">
+  <aside class="side" id="sidePanel" aria-label="Предмет, задание и инструменты">
 
     <div class="side__head header__in">
       <a class="dback" href="../catalog.html" id="backLink" aria-label="Назад к предметам" title="Назад к предметам">←</a>
@@ -68,11 +68,14 @@
         <span id="sideSub">ЧЕР · билет 1</span>
       </div>
       <button type="button" class="header__src side__src" id="changePick" title="Выбрать другой предмет или вариант">Сменить</button>
+      <button type="button" class="side__expand" id="sideExpand" aria-label="Развернуть панель" title="Развернуть панель">⤢</button>
+      <button type="button" class="side__close" id="sheetToolsClose" aria-label="Закрыть панель" title="Закрыть">×</button>
     </div>
 
     <div class="side__block side__task">
       <button type="button" class="draw-ticket-btn" id="drawTicketBtn" aria-expanded="false" aria-controls="ticketCard">Вытянуть билет</button>
       <article class="ticket-card" id="ticketCard" tabindex="0" aria-label="Экзаменационный билет" hidden>
+        <button type="button" class="ticket-close" id="ticketClose" aria-label="Закрыть билет" title="Закрыть билет">×</button>
         <div class="ticket__meta" id="ticketMeta">Загрузка…</div>
         <div class="ticket__task" id="ticketTask">Загрузка…</div>
       </article>
@@ -125,7 +128,6 @@
           </div>
 
           <div class="colors" id="colorGroup" hidden>
-            <div class="palette" id="palette" role="group" aria-label="Акварельные краски"></div>
             <div class="water" id="waterGroup" role="group" aria-label="Влажность кисти">
               <button type="button" data-water="dry" aria-pressed="false" aria-label="Сухая кисть" title="Сухая кисть">Сухо</button>
               <button type="button" data-water="normal" aria-pressed="true" aria-label="Обычный мазок" title="Обычный мазок">Норм</button>
@@ -145,17 +147,20 @@
         </div>
       </div>
     </div>
+    <span class="side__resize" id="sideResize" title="Потяните, чтобы изменить размер панели" aria-hidden="true"></span>
 
   </aside>
 
   <main class="stage">
     <div class="sheet" id="sheet">
       <div class="canvas-wrap" id="wrap" data-tool="">
-        <canvas id="paper" width="1260" height="891" aria-hidden="true"></canvas>
-        <div class="ref-picture" id="refPicture" hidden aria-hidden="true"></div>
-        <canvas id="board" width="1260" height="891" aria-label="Лист для черчения"></canvas>
-        <canvas id="preview" width="1260" height="891" aria-hidden="true"></canvas>
-        <canvas id="overlay" width="1260" height="891" aria-hidden="true"></canvas>
+        <div class="canvas-rotor" id="canvasRotor">
+          <canvas id="paper" width="1260" height="891" aria-hidden="true"></canvas>
+          <div class="ref-picture" id="refPicture" hidden aria-hidden="true"></div>
+          <canvas id="board" width="1260" height="891" aria-label="Лист для черчения"></canvas>
+          <canvas id="preview" width="1260" height="891" aria-hidden="true"></canvas>
+          <canvas id="overlay" width="1260" height="891" aria-hidden="true"></canvas>
+        </div>
         <span class="ring" id="ring" hidden aria-hidden="true"></span>
         <button type="button" class="focus" id="focus" aria-pressed="false" aria-label="Только лист" title="Только лист (F)">
           <svg class="focus__ico focus__ico--in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -175,6 +180,29 @@
       <button type="button" class="zoom__btn" id="zoomIn" aria-label="Увеличить лист" title="Увеличить (+)">+</button>
     </div>
 
+    <div class="paint-palette" id="paintPalette" hidden aria-label="Палитра и смешивание красок">
+      <div class="paint-palette__head" id="paletteHead" title="Перетащите палитру">
+        <span class="paint-palette__grip" aria-hidden="true">⠿</span>
+        <span class="paint-palette__title">Палитра</span>
+        <span class="paint-palette__cur" id="paletteCurrent" aria-hidden="true"></span>
+        <button type="button" class="paint-palette__fold" id="paletteFold" aria-label="Свернуть палитру" title="Свернуть/развернуть">▾</button>
+      </div>
+      <div class="paint-palette__body" id="paletteBody">
+        <div class="paint-base" id="basePalette" role="group" aria-label="Базовые краски"></div>
+        <div class="paint-mix-row">
+          <button type="button" class="paint-mix-well" id="mixWell" aria-label="Смесь красок" title="Смесь: нажмите, чтобы взять цвет; перетащите краску сюда">
+            <span class="paint-mix-well__dot" id="mixWellDot" aria-hidden="true"></span>
+            <span class="paint-mix-well__label" id="mixWellLabel">Смесь</span>
+          </button>
+          <button type="button" class="paint-mix-clear" id="mixClear" aria-label="Смыть смесь" title="Смыть смесь">Смыть</button>
+        </div>
+        <button type="button" class="paint-mix-mode" id="mixModeBtn" aria-pressed="false" title="Нажимайте краски, чтобы добавлять их в смесь">
+          <span>Смешивать</span>
+        </button>
+        <p class="paint-palette__hint" id="paletteHint">Клик — чистая краска. Перетащите краску в лужу или включите «Смешивать».</p>
+      </div>
+    </div>
+
     <section class="verdict" id="verdict" hidden aria-live="polite" aria-label="Результат проверки">
       <button type="button" class="verdict__close" id="verdictClose" aria-label="Закрыть результат">×</button>
       <div class="verdict__top">
@@ -188,11 +216,29 @@
       <div class="verdict__views" id="verdictViews"></div>
     </section>
   </main>
+  <div class="ticket-backdrop" id="ticketBackdrop" hidden></div>
+  <div class="sheet-tools-backdrop" id="sheetToolsBackdrop" hidden></div>
+  <div class="sheet-dock" id="sheetDock" aria-label="Управление листом">
+    <button type="button" class="sheet-dock__btn" id="sheetToolsBtn" aria-expanded="false" aria-controls="sidePanel" title="Открыть/закрыть инструменты">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="9.5" width="19" height="10" rx="3"/>
+        <path d="M7 9.5V6.8A1.8 1.8 0 0 1 8.8 5h6.4A1.8 1.8 0 0 1 17 6.8v2.7"/>
+        <path d="M2.5 13.5h19"/>
+        <path d="M7.5 13.5v3M12 13.5v3M16.5 13.5v3"/>
+        <path d="M7 9.5 8 5.5M12 9.5V5M17 9.5l-1-4"/>
+      </svg>
+      <span id="sheetToolsLabel">Пенал</span>
+    </button>
+    <button type="button" class="sheet-dock__btn sheet-dock__btn--exit" id="sheetExitBtn" title="Выйти из режима только лист">
+      <span class="sheet-dock__x" aria-hidden="true">×</span>
+      <span>Выйти</span>
+    </button>
+  </div>
 </div>
 
 <p class="sr-only" id="status" role="status" aria-live="polite"></p>
-<script src="assets/vendor/perfect-freehand.js"></script>
-<script src="assets/js/drawing.js"></script>
-<script src="assets/js/boot.js"></script>
+<script src="assets/vendor/perfect-freehand.js?v=20261221-23"></script>
+<script src="assets/js/drawing.js?v=20261221-23"></script>
+<script src="assets/js/boot.js?v=20261221-23"></script>
 </body>
 </html>

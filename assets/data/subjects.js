@@ -3,7 +3,7 @@ window.BLANK_SUBJECTS = {
   "meta": {
     "generated": "tools/build_subjects.py",
     "version": 1,
-    "count": 9
+    "count": 10
   },
   "subjects": [
     {
@@ -145,6 +145,24 @@ window.BLANK_SUBJECTS = {
       },
       "options": 5,
       "status": "soon"
+    },
+    {
+      "id": "cherchenie",
+      "code": "ЧЕР",
+      "index": "10",
+      "name": "Черчение",
+      "short": "Черчение",
+      "desc": "Творческое испытание: рисунок, композиция, черчение и живопись.",
+      "icon": "pencil",
+      "parts": {
+        "a": 4,
+        "b": 3
+      },
+      "options": 1,
+      "status": "ready",
+      "url": "cherchenie/index.html",
+      "sections": 4,
+      "variants": 3
     }
   ]
 };

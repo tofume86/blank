@@ -513,6 +513,7 @@
   var paper = document.getElementById('paper');
   var overlay = document.getElementById('overlay');
   var wrap = document.getElementById('wrap');
+  var canvasRotor = document.getElementById('canvasRotor');
   var sheet = document.getElementById('sheet');
   var ring = document.getElementById('ring');
   var stage = document.querySelector('.stage');
@@ -1459,23 +1460,29 @@
     var tones = paintTonesHist(m);
     var tonesN = toneCount(tones);
     var actualHues = m.hueCount || 0;
-    var comp = 0.70 * ramp(m.coverage, 0.015, 0.22) +
-      0.65 * rangeScore(m.maxDim, 0.40, 0.95, 0.30) +
-      0.40 * clamp01(1 - ramp(m.centerOffset, 0.12, 0.55)) +
+    /* Живопись оцениваем строже: мало покрытия и 1–2 цвета — это ещё не натюрморт. */
+    var comp = 0.85 * ramp(m.coverage, 0.03, 0.38) +
+      0.55 * rangeScore(m.maxDim, 0.55, 0.96, 0.25) +
+      0.35 * clamp01(1 - ramp(m.centerOffset, 0.10, 0.50)) +
       0.25 * balanceOf(m.quadrants);
-    var color = 1.15 * clamp01(actualHues / 6) +
-      0.75 * clamp01((m.saturation || 0) / 0.45) +
-      0.60 * ramp(tonesN, 0, 3) +
-      0.50 * clamp01(Math.min(colorCount, 5) / 5);
-    var tech = 0.80 * ramp(s.brushStrokes, 2, 28) +
-      0.65 * ramp(s.brushLength / W, 0.3, 2.5) +
-      0.55 * clamp01(modesCount / 3) +
-      0.55 * ramp(m.semiShare, 0.08, 0.38) +
-      0.45 * ramp(m.edgeDensity, 0.02, 0.16);
-    var finish = 0.95 * ramp(m.coverage, 0.025, 0.32) +
-      0.65 * ramp(m.activeCells, 4, 32) +
-      0.40 * ramp(s.brushStrokes, 4, 14);
-    var score = Math.max(1, Math.min(10, Math.round(comp + color + tech + finish)));
+    var color = 1.20 * clamp01((actualHues - 1) / 6) +
+      0.60 * ramp(m.saturation || 0, 0.12, 0.55) +
+      0.65 * ramp(tonesN, 1, 3) +
+      0.55 * ramp(colorCount, 1, 5) +
+      0.40 * ramp(m.tonesUsed, 2, 8);
+    var tech = 0.85 * ramp(s.brushStrokes, 6, 45) +
+      0.55 * ramp(s.brushLength / W, 1.0, 5.0) +
+      0.50 * ramp(modesCount, 0, 3) +
+      0.55 * ramp(m.semiShare, 0.10, 0.40) +
+      0.45 * ramp(m.edgeDensity, 0.03, 0.18);
+    var finish = 0.95 * ramp(m.coverage, 0.05, 0.42) +
+      0.65 * ramp(m.activeCells, 8, 42) +
+      0.40 * ramp(s.brushStrokes, 8, 30);
+    var total = comp + color + tech + finish;
+    if (m.coverage < 0.05) total = Math.min(total, 2);
+    else if (m.coverage < 0.14 && actualHues < 3) total = Math.min(total, 4);
+    if (s.brushStrokes < 5) total = Math.min(total, 3);
+    var score = Math.max(1, Math.min(10, Math.round(total)));
     return {
       score: score,
       empty: false,
@@ -1560,6 +1567,8 @@
   var ticketTask = document.getElementById('ticketTask');
   var drawTicketBtn = document.getElementById('drawTicketBtn');
   var ticketCard = document.getElementById('ticketCard');
+  var ticketClose = document.getElementById('ticketClose');
+  var ticketBackdrop = document.getElementById('ticketBackdrop');
   var toolDrawer = document.getElementById('toolDrawer');
   var toolcaseBtn = document.getElementById('toolcaseBtn');
   var sizeRow = document.getElementById('sizeRow');
@@ -1660,8 +1669,19 @@
     if (!ticketCard || !drawTicketBtn) return;
     var show = Boolean(open);
     ticketCard.hidden = !show;
+    if (ticketBackdrop) ticketBackdrop.hidden = !show;
+    document.body.classList.toggle('is-ticket-open', show);
+    if (show) {
+      try { ticketCard.scrollTop = 0; } catch (error) { /* ок */ }
+    }
     drawTicketBtn.setAttribute('aria-expanded', String(show));
     drawTicketBtn.textContent = show ? 'Скрыть билет' : 'Вытянуть билет';
+  }
+
+  function closeTicket() {
+    if (!ticketCard || ticketCard.hidden) return;
+    setTicketOpen(false);
+    announce('Билет скрыт');
   }
 
   if (drawTicketBtn && !drawTicketBtn.__bound) {
@@ -1671,6 +1691,14 @@
       setTicketOpen(open);
       announce(open ? 'Билет открыт' : 'Билет скрыт');
     });
+  }
+  if (ticketClose && !ticketClose.__bound) {
+    ticketClose.__bound = true;
+    ticketClose.addEventListener('click', closeTicket);
+  }
+  if (ticketBackdrop && !ticketBackdrop.__bound) {
+    ticketBackdrop.__bound = true;
+    ticketBackdrop.addEventListener('click', closeTicket);
   }
 
   function boardHasInk() {
@@ -1844,17 +1872,15 @@
      ============================================================ */
 
   var CONFIG = {
+    /* Только базовые краски: остальные цвета получаются смешиванием. */
     palette: [
-      { hex: '#235386', name: 'Кобальт' },
-      { hex: '#A83226', name: 'Краплак' },
-      { hex: '#C97B22', name: 'Охра' },
-      { hex: '#E0B32C', name: 'Кадмий' },
-      { hex: '#2F6E48', name: 'Зелень' },
-      { hex: '#5C4191', name: 'Фиолет' },
-      { hex: '#7A4B26', name: 'Умбра' },
-      { hex: '#1A2026', name: 'Сажа' }
+      { hex: '#F7F5EC', name: 'Белила' },
+      { hex: '#E6BE2E', name: 'Жёлтая' },
+      { hex: '#C0392B', name: 'Красная' },
+      { hex: '#2B5F9E', name: 'Синяя' },
+      { hex: '#23231F', name: 'Сажа' }
     ],
-    defaultColor: '#235386',
+    defaultColor: '#2B5F9E',
     sizes: {
       pencil: { value: 3, min: 1, max: 24, presets: [2, 3, 5] },
       eraser: { value: 14, min: 4, max: 50, presets: [8, 14, 22] },
@@ -1924,7 +1950,13 @@
       data = null;
     }
     if (!data || typeof data !== 'object') return;
-    if (isHex(data.color)) state.color = String(data.color).toLowerCase();
+    if (isHex(data.color)) {
+      var savedColor = String(data.color).toLowerCase();
+      var isBaseColor = CONFIG.palette.some(function (item) {
+        return item.hex.toLowerCase() === savedColor;
+      });
+      if (isBaseColor) state.color = savedColor;
+    }
     if (data.water === 'dry' || data.water === 'normal' || data.water === 'wet') {
       state.water = data.water;
     }
@@ -1964,13 +1996,38 @@
     }
   }
 
+  function isPhoneLayout() {
+    try {
+      return window.matchMedia('(max-width: 900px), (max-height: 520px) and (pointer: coarse)').matches;
+    } catch (error) {
+      return window.innerWidth <= 900;
+    }
+  }
+
+  function shouldRotateSheet() {
+    /* Обычный режим не трогаем: там лист всегда альбомный и без поворота.
+       В полноэкранном режиме на телефоне лист поворачивается в книжный,
+       пока телефон держат вертикально, и остаётся альбомным в горизонтали. */
+    if (!focusOn() || !isPhoneLayout()) return false;
+    return W > H && window.innerHeight > window.innerWidth;
+  }
+
   function pxScale() {
     var rect = board.getBoundingClientRect();
+    if (shouldRotateSheet()) return rect.height > 0 ? W / rect.height : 1;
     return rect.width > 0 ? W / rect.width : 1;
   }
 
   function pointOf(event) {
     var rect = board.getBoundingClientRect();
+    if (shouldRotateSheet()) {
+      var sx = event.clientX - rect.left;
+      var sy = event.clientY - rect.top;
+      return {
+        x: rect.height > 0 ? (sy / rect.height) * W : 0,
+        y: rect.width > 0 ? H - (sx / rect.width) * H : 0
+      };
+    }
     var kx = rect.width > 0 ? W / rect.width : 1;
     var ky = rect.height > 0 ? H / rect.height : 1;
     return {
@@ -2788,6 +2845,7 @@
 
   function applyModeTools(quiet) {
     var mode = activeMode();
+    var brushOnly = mode.tools.length === 1 && mode.tools[0] === 'brush';
     toolButtons.forEach(function (button) {
       var tool = button.getAttribute('data-tool');
       button.hidden = mode.tools.indexOf(tool) === -1;
@@ -2797,7 +2855,18 @@
     wrap.setAttribute('data-tool', '');
     hideRing();
     setToolSettings(null, false);
-    setToolDrawer(false);
+    if (toolcaseBtn) toolcaseBtn.hidden = brushOnly;
+    if (brushOnly) {
+      if (toolDrawer) {
+        toolDrawer.setAttribute('data-open', '1');
+        toolDrawer.setAttribute('aria-hidden', 'false');
+      }
+      if (toolcaseBtn) toolcaseBtn.setAttribute('aria-expanded', 'true');
+    } else {
+      setToolDrawer(false);
+    }
+    setPaletteVisible(brushOnly);
+    if (sheetToolsLabel) sheetToolsLabel.textContent = brushOnly ? 'Кисть' : 'Пенал';
     syncSizeUI();
     syncGradesUI();
     markSwatch();
@@ -2889,39 +2958,258 @@
     });
   });
 
-  /* ---------- акварельные краски (только «Живопись») ---------- */
+  /* ---------- акварельные краски: базовая палитра и смешивание ---------- */
 
-  var palette = document.getElementById('palette');
+  var basePalette = document.getElementById('basePalette');
+  var paintPalette = document.getElementById('paintPalette');
+  var paletteHead = document.getElementById('paletteHead');
+  var paletteCurrent = document.getElementById('paletteCurrent');
+  var paletteFold = document.getElementById('paletteFold');
+  var paletteHint = document.getElementById('paletteHint');
+  var mixWell = document.getElementById('mixWell');
+  var mixWellDot = document.getElementById('mixWellDot');
+  var mixWellLabel = document.getElementById('mixWellLabel');
+  var mixClear = document.getElementById('mixClear');
+  var mixModeBtn = document.getElementById('mixModeBtn');
   var swatches = [];
+  var mixParts = [];
+  var mixSelected = false;
+  var mixMode = false;
+  var lastPureColor = CONFIG.defaultColor;
+
+  function hexToHsl(hex) {
+    var value = String(hex || '').replace('#', '');
+    if (value.length === 3) value = value[0] + value[0] + value[1] + value[1] + value[2] + value[2];
+    var r = parseInt(value.slice(0, 2), 16) / 255;
+    var g = parseInt(value.slice(2, 4), 16) / 255;
+    var b = parseInt(value.slice(4, 6), 16) / 255;
+    if (!isFinite(r) || !isFinite(g) || !isFinite(b)) return { h: 0, s: 0, l: 0.5 };
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    var d = max - min;
+    if (d > 0.0001) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: s, l: l, chroma: d };
+  }
+
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.max(0, Math.min(1, s));
+    l = Math.max(0, Math.min(1, l));
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    function toHex(v) {
+      var n = Math.round((v + m) * 255);
+      return (n < 16 ? '0' : '') + Math.max(0, Math.min(255, n)).toString(16);
+    }
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function mixPaintColor(parts) {
+    if (!parts.length) return null;
+    var total = 0, x = 0, y = 0, chromaSum = 0, lSum = 0;
+    parts.forEach(function (part) {
+      var w = part.weight || 1;
+      var hsl = hexToHsl(part.hex);
+      total += w;
+      var hueWeight = w * Math.min(1, hsl.chroma * 3.2);
+      var rad = hsl.h * Math.PI / 180;
+      x += Math.cos(rad) * hueWeight;
+      y += Math.sin(rad) * hueWeight;
+      chromaSum += hsl.chroma * w;
+      lSum += hsl.l * w;
+    });
+    if (!total) return null;
+    var avgChroma = chromaSum / total;
+    var avgL = lSum / total;
+    var mag = Math.hypot(x, y);
+    var hue = mag > 0.0001 ? Math.atan2(y, x) * 180 / Math.PI : 40;
+    if (hue < 0) hue += 360;
+    var maxChroma = avgL <= 0.5 ? 2 * avgL : 2 * (1 - avgL);
+    var sat = maxChroma > 0.001 ? Math.min(1, avgChroma / maxChroma) : 0;
+    /* Почти взаимно нейтрализующие цвета дают приглушённый оттенок. */
+    var chromaWeight = 0;
+    parts.forEach(function (part) {
+      var hsl = hexToHsl(part.hex);
+      chromaWeight += Math.min(1, hsl.chroma * 3.2) * (part.weight || 1);
+    });
+    var cancel = chromaWeight > 0 ? mag / chromaWeight : 0;
+    if (cancel < 0.12) sat *= 0.4 + 0.6 * (cancel / 0.12);
+    return hslToHex(hue, sat, avgL);
+  }
+
+  function currentMixColor() {
+    return mixPaintColor(mixParts);
+  }
+
+  function setMixMode(on) {
+    mixMode = Boolean(on);
+    if (mixModeBtn) mixModeBtn.setAttribute('aria-pressed', String(mixMode));
+    if (paintPalette) paintPalette.classList.toggle('is-mixing', mixMode);
+    if (paletteHint) {
+      paletteHint.textContent = mixMode
+        ? 'Нажимайте краски — они добавятся в смесь. Потом нажмите «Смесь».'
+        : 'Клик — чистая краска. Перетащите краску в лужу или включите «Смешивать».';
+    }
+  }
+
+  function syncMixUI() {
+    var color = currentMixColor();
+    if (mixWellDot) mixWellDot.style.setProperty('--c', color || 'transparent');
+    if (mixWell) {
+      mixWell.classList.toggle('has-mix', Boolean(color));
+      mixWell.classList.toggle('is-on', Boolean(color) && mixSelected);
+    }
+    if (mixWellLabel) mixWellLabel.textContent = color ? ('Смесь · ' + mixParts.length) : 'Смесь';
+    if (paletteCurrent) paletteCurrent.style.setProperty('--c', state.color);
+  }
 
   function buildPalette() {
-    if (!palette) return;
+    if (!basePalette) return;
+    basePalette.innerHTML = '';
     CONFIG.palette.forEach(function (item, index) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'swatch';
       button.setAttribute('data-color', item.hex);
+      button.setAttribute('data-paint', String(index));
       button.setAttribute('style', '--c:' + item.hex);
       button.setAttribute('aria-label', item.name);
       button.title = item.name + ' (' + (index + 1) + ')';
       button.addEventListener('click', function () {
+        if (button.__suppressClick) { button.__suppressClick = false; return; }
+        if (mixMode) {
+          addPaintToMix(item);
+          return;
+        }
         state.color = item.hex;
+        mixSelected = false;
+        lastPureColor = item.hex;
         markSwatch();
         syncSizeUI();
         commit();
         announce(item.name);
         setToolSettings(null, false);
       });
-      palette.appendChild(button);
+      bindPaletteDrag(button, item);
+      basePalette.appendChild(button);
     });
-    swatches = Array.prototype.slice.call(palette.querySelectorAll('.swatch'));
+    swatches = Array.prototype.slice.call(basePalette.querySelectorAll('.swatch'));
+  }
+
+  function addPaintToMix(item) {
+    if (!item) return;
+    mixParts.push({ hex: item.hex, name: item.name, weight: 1 });
+    if (mixParts.length > 12) mixParts.shift();
+    mixSelected = true;
+    state.color = currentMixColor();
+    markSwatch();
+    syncSizeUI();
+    commit();
+    announce('Смесь: ' + item.name);
+  }
+
+  function bindPaletteDrag(button, item) {
+    var drag = null;
+
+    function onMove(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var dx = event.clientX - drag.x;
+      var dy = event.clientY - drag.y;
+      if (!drag.active && Math.hypot(dx, dy) > 8) {
+        drag.active = true;
+        button.classList.add('is-dragging');
+      }
+      if (!drag.active) return;
+      event.preventDefault();
+      var rect = mixWell ? mixWell.getBoundingClientRect() : null;
+      var over = rect && event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (mixWell) mixWell.classList.toggle('is-drop', Boolean(over));
+    }
+
+    function onUp(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var rect = mixWell ? mixWell.getBoundingClientRect() : null;
+      var over = drag.active && rect && event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      button.classList.remove('is-dragging');
+      if (mixWell) mixWell.classList.remove('is-drop');
+      if (drag.active) {
+        button.__suppressClick = true;
+        window.setTimeout(function () { button.__suppressClick = false; }, 0);
+      }
+      if (over) addPaintToMix(item);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      drag = null;
+    }
+
+    button.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (drag) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  if (mixWell) {
+    mixWell.addEventListener('click', function () {
+      var color = currentMixColor();
+      if (!color) { announce('Лужа пуста: перетащите в неё краску или включите «Смешивать»'); return; }
+      state.color = color;
+      mixSelected = true;
+      setMixMode(false);
+      markSwatch();
+      syncSizeUI();
+      commit();
+      announce('Смесь выбрана');
+    });
+  }
+
+  if (mixModeBtn) {
+    mixModeBtn.addEventListener('click', function () {
+      setMixMode(!mixMode);
+      announce(mixMode ? 'Режим смешивания: нажимайте краски' : 'Режим чистой краски');
+    });
+  }
+
+  if (mixClear) {
+    mixClear.addEventListener('click', function () {
+      mixParts = [];
+      if (mixSelected) {
+        mixSelected = false;
+        state.color = lastPureColor || CONFIG.defaultColor;
+        syncSizeUI();
+        commit();
+      }
+      markSwatch();
+      announce('Смесь смыта');
+    });
   }
 
   function markSwatch() {
     swatches.forEach(function (swatch) {
-      var same = swatch.getAttribute('data-color').toLowerCase() === state.color.toLowerCase();
+      var same = !mixSelected && swatch.getAttribute('data-color').toLowerCase() === state.color.toLowerCase();
       swatch.classList.toggle('is-on', same);
     });
+    syncMixUI();
   }
 
   var waterButtons = Array.prototype.slice.call(document.querySelectorAll('.water button'));
@@ -2943,6 +3231,127 @@
       setToolSettings(null, false);
     });
   });
+
+  /* ---------- плавающая палитра: показ в «Живописи» и перетаскивание ---------- */
+
+  var PALETTE_POS_KEY = 'blank:v1:drawing:palettePos';
+  var PALETTE_FOLD_KEY = 'blank:v1:drawing:paletteFold';
+
+  function setPalettePos(left, top) {
+    if (!paintPalette || !stage) return;
+    var maxX = Math.max(0, stage.clientWidth - paintPalette.offsetWidth);
+    var maxY = Math.max(0, stage.clientHeight - paintPalette.offsetHeight);
+    var x = Math.max(0, Math.min(maxX, left));
+    var y = Math.max(0, Math.min(maxY, top));
+    paintPalette.style.left = Math.round(x) + 'px';
+    paintPalette.style.top = Math.round(y) + 'px';
+  }
+
+  function clampPalette() {
+    if (!paintPalette || paintPalette.hidden || !stage) return;
+    var left = parseFloat(paintPalette.style.left);
+    var top = parseFloat(paintPalette.style.top);
+    if (!isFinite(left)) left = 12;
+    if (!isFinite(top)) top = 56;
+    setPalettePos(left, top);
+  }
+
+  function savePalettePos() {
+    if (!paintPalette) return;
+    try {
+      window.localStorage.setItem(PALETTE_POS_KEY, JSON.stringify({
+        left: paintPalette.offsetLeft,
+        top: paintPalette.offsetTop
+      }));
+    } catch (error) { /* ок */ }
+  }
+
+  function restorePalettePos() {
+    if (!paintPalette) return;
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(PALETTE_POS_KEY) || 'null');
+      if (saved && isFinite(saved.left) && isFinite(saved.top)) {
+        paintPalette.style.left = Math.round(saved.left) + 'px';
+        paintPalette.style.top = Math.round(saved.top) + 'px';
+      }
+    } catch (error) { /* ок */ }
+  }
+
+  function setPaletteVisible(show) {
+    if (!paintPalette) return;
+    var visible = Boolean(show);
+    paintPalette.hidden = !visible;
+    if (visible) {
+      clampPalette();
+      if (window.requestAnimationFrame) window.requestAnimationFrame(clampPalette);
+    }
+  }
+
+  function setPaletteCollapsed(collapsed, save) {
+    if (!paintPalette) return;
+    var folded = Boolean(collapsed);
+    paintPalette.classList.toggle('is-collapsed', folded);
+    if (paletteFold) {
+      paletteFold.setAttribute('aria-label', folded ? 'Развернуть палитру' : 'Свернуть палитру');
+      paletteFold.title = folded ? 'Развернуть палитру' : 'Свернуть палитру';
+    }
+    if (save) {
+      try { window.localStorage.setItem(PALETTE_FOLD_KEY, folded ? '1' : '0'); } catch (error) { /* ок */ }
+    }
+    clampPalette();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(clampPalette);
+  }
+
+  function restorePaletteFold() {
+    if (!paintPalette) return;
+    var saved = null;
+    try { saved = window.localStorage.getItem(PALETTE_FOLD_KEY); } catch (error) { /* ок */ }
+    var narrow = false;
+    try {
+      narrow = Boolean(window.matchMedia && window.matchMedia('(max-width: 900px)').matches);
+    } catch (error) { narrow = false; }
+    setPaletteCollapsed(saved == null ? narrow : saved === '1', false);
+  }
+
+  if (paletteFold) {
+    paletteFold.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+    paletteFold.addEventListener('click', function () {
+      if (!paintPalette) return;
+      setPaletteCollapsed(!paintPalette.classList.contains('is-collapsed'), true);
+    });
+  }
+
+  if (paletteHead && paintPalette && stage) {
+    paletteHead.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      var pid = event.pointerId;
+      var stageRect = stage.getBoundingClientRect();
+      var palRect = paintPalette.getBoundingClientRect();
+      var offsetX = event.clientX - palRect.left;
+      var offsetY = event.clientY - palRect.top;
+      event.preventDefault();
+      try { paletteHead.setPointerCapture(pid); } catch (error) { /* ок */ }
+
+      function onMove(ev) {
+        if (ev.pointerId !== pid) return;
+        ev.preventDefault();
+        setPalettePos(ev.clientX - stageRect.left - offsetX, ev.clientY - stageRect.top - offsetY);
+      }
+      function onUp(ev) {
+        if (ev.pointerId !== pid) return;
+        paletteHead.removeEventListener('pointermove', onMove);
+        paletteHead.removeEventListener('pointerup', onUp);
+        paletteHead.removeEventListener('pointercancel', onUp);
+        savePalettePos();
+      }
+      paletteHead.addEventListener('pointermove', onMove, { passive: false });
+      paletteHead.addEventListener('pointerup', onUp);
+      paletteHead.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  restorePalettePos();
+  restorePaletteFold();
 
   /* ---------- очистка листа ---------- */
 
@@ -2986,13 +3395,146 @@
 
   var focusButton = document.getElementById('focus');
   var focusLabel = document.getElementById('focusLabel');
+  var sheetToolsBtn = document.getElementById('sheetToolsBtn');
+  var sheetToolsLabel = document.getElementById('sheetToolsLabel');
+  var sheetExitBtn = document.getElementById('sheetExitBtn');
+  var sheetToolsClose = document.getElementById('sheetToolsClose');
+  var sheetToolsBackdrop = document.getElementById('sheetToolsBackdrop');
+  var sidePanel = document.getElementById('sidePanel');
+  var sideResize = document.getElementById('sideResize');
+  var sideExpand = document.getElementById('sideExpand');
+  var SIDE_SIZE_KEY = 'blank:v1:drawing:sidePanelSize';
+
+  function applySideSize(size) {
+    if (!sidePanel || !size) return;
+    var maxW = Math.max(160, window.innerWidth - 74);
+    var maxH = Math.max(110, window.innerHeight - 16);
+    var w = Math.max(140, Math.min(maxW, Number(size.w) || 0));
+    var h = Math.max(90, Math.min(maxH, Number(size.h) || 0));
+    sidePanel.classList.add('is-resized');
+    sidePanel.style.setProperty('--focus-side-w', Math.round(w) + 'px');
+    sidePanel.style.setProperty('--focus-side-h', Math.round(h) + 'px');
+    sidePanel.style.setProperty('--focus-side-max-h', 'none');
+  }
+
+  function restoreSideSize() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(SIDE_SIZE_KEY) || 'null');
+      if (saved && isFinite(saved.w) && isFinite(saved.h)) applySideSize(saved);
+    } catch (error) { /* ок */ }
+  }
+
+  function saveSideSize() {
+    if (!sidePanel || !sidePanel.classList.contains('is-resized')) return;
+    try {
+      window.localStorage.setItem(SIDE_SIZE_KEY, JSON.stringify({
+        w: sidePanel.offsetWidth,
+        h: sidePanel.offsetHeight
+      }));
+    } catch (error) { /* ок */ }
+  }
+
+  if (sideResize && sidePanel) {
+    sideResize.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      sidePanel.classList.remove('is-expanded');
+      if (sideExpand) {
+        sideExpand.setAttribute('aria-label', 'Развернуть панель');
+        sideExpand.title = 'Развернуть панель';
+      }
+      var pid = event.pointerId;
+      var startX = event.clientX;
+      var startY = event.clientY;
+      var startW = sidePanel.offsetWidth;
+      var startH = sidePanel.offsetHeight;
+      event.preventDefault();
+      event.stopPropagation();
+      try { sideResize.setPointerCapture(pid); } catch (error) { /* ок */ }
+
+      function onMove(ev) {
+        if (ev.pointerId !== pid) return;
+        ev.preventDefault();
+        applySideSize({
+          w: startW - (ev.clientX - startX),
+          h: startH - (ev.clientY - startY)
+        });
+      }
+      function onUp(ev) {
+        if (ev.pointerId !== pid) return;
+        sideResize.removeEventListener('pointermove', onMove);
+        sideResize.removeEventListener('pointerup', onUp);
+        sideResize.removeEventListener('pointercancel', onUp);
+        saveSideSize();
+      }
+      sideResize.addEventListener('pointermove', onMove, { passive: false });
+      sideResize.addEventListener('pointerup', onUp);
+      sideResize.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  restoreSideSize();
+
+  if (sideExpand && sidePanel) {
+    sideExpand.addEventListener('click', function () {
+      if (sidePanel.classList.contains('is-expanded')) {
+        sidePanel.classList.remove('is-expanded');
+        sideExpand.setAttribute('aria-label', 'Развернуть панель');
+        sideExpand.title = 'Развернуть панель';
+        var prev = sidePanel.__prevSize;
+        if (prev) applySideSize(prev);
+        else {
+          sidePanel.classList.remove('is-resized');
+          sidePanel.style.removeProperty('--focus-side-w');
+          sidePanel.style.removeProperty('--focus-side-h');
+          sidePanel.style.removeProperty('--focus-side-max-h');
+        }
+      } else {
+        sidePanel.__prevSize = { w: sidePanel.offsetWidth, h: sidePanel.offsetHeight };
+        sidePanel.classList.add('is-expanded');
+        sideExpand.setAttribute('aria-label', 'Свернуть панель');
+        sideExpand.title = 'Свернуть панель';
+        applySideSize({ w: window.innerWidth - 74, h: window.innerHeight - 16 });
+      }
+    });
+  }
 
   function focusOn() {
     return document.body.classList.contains('is-sheet');
   }
 
+  function setSheetToolsOpen(open) {
+    var show = Boolean(open) && focusOn() && isPhoneLayout();
+    document.body.classList.toggle('is-sheet-tools', show);
+    if (sheetToolsBackdrop) sheetToolsBackdrop.hidden = !show;
+    if (sheetToolsBtn) sheetToolsBtn.setAttribute('aria-expanded', String(show));
+    if (show) setToolDrawer(true);
+  }
+
+  if (sheetToolsBtn && !sheetToolsBtn.__bound) {
+    sheetToolsBtn.__bound = true;
+    sheetToolsBtn.addEventListener('click', function () {
+      setSheetToolsOpen(!document.body.classList.contains('is-sheet-tools'));
+    });
+  }
+  if (sheetExitBtn && !sheetExitBtn.__bound) {
+    sheetExitBtn.__bound = true;
+    sheetExitBtn.addEventListener('click', function () {
+      setSheetToolsOpen(false);
+      setFocus(false);
+    });
+  }
+  if (sheetToolsClose && !sheetToolsClose.__bound) {
+    sheetToolsClose.__bound = true;
+    sheetToolsClose.addEventListener('click', function () { setSheetToolsOpen(false); });
+  }
+  if (sheetToolsBackdrop && !sheetToolsBackdrop.__bound) {
+    sheetToolsBackdrop.__bound = true;
+    sheetToolsBackdrop.addEventListener('click', function () { setSheetToolsOpen(false); });
+  }
+
   function setFocus(on) {
     document.body.classList.toggle('is-sheet', on);
+    setSheetToolsOpen(false);
     focusButton.setAttribute('aria-pressed', String(on));
     focusButton.setAttribute('aria-label', on ? 'Выйти из режима только лист' : 'Только лист');
     focusButton.title = on ? 'Выйти (Esc)' : 'Только лист (F)';
@@ -3024,6 +3566,18 @@
     var h = Math.max(60, Math.floor(fitH * zoom));
     wrap.style.width = w + 'px';
     wrap.style.height = h + 'px';
+    var rotated = shouldRotateSheet();
+    wrap.classList.toggle('is-rotated', rotated);
+    document.body.classList.toggle('sheet-rotated', rotated);
+    if (canvasRotor) {
+      if (rotated) {
+        canvasRotor.style.width = Math.max(1, wrap.clientHeight) + 'px';
+        canvasRotor.style.height = Math.max(1, wrap.clientWidth) + 'px';
+      } else {
+        canvasRotor.style.width = '';
+        canvasRotor.style.height = '';
+      }
+    }
     if (sheet) sheet.classList.toggle('is-zoomed', zoom > 1.001);
     if (zoomResetBtn) zoomResetBtn.textContent = Math.round(zoom * 100) + '%';
     if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM + 0.001;
@@ -3072,9 +3626,15 @@
       var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       var availW = Math.max(120, rect.width - padX);
       var availH = Math.max(85, rect.height - padY);
-      var ratio = W / H;
-      fitW = Math.min(availW, availH * ratio);
-      fitH = fitW / ratio;
+      if (focusOn() && isPhoneLayout()) {
+        /* В полноэкранном режиме на телефоне лист растягивается на весь экран. */
+        fitW = availW;
+        fitH = availH;
+      } else {
+        var ratio = shouldRotateSheet() ? H / W : W / H;
+        fitW = Math.min(availW, availH * ratio);
+        fitH = fitW / ratio;
+      }
       applyZoom();
     });
   }
@@ -3169,8 +3729,16 @@
     }
     if (key === 'escape') {
       disarmClear();
+      if (ticketCard && !ticketCard.hidden) {
+        closeTicket();
+        return;
+      }
       if (verdict && !verdict.hidden) {
         hideVerdict();
+        return;
+      }
+      if (focusOn() && document.body.classList.contains('is-sheet-tools')) {
+        setSheetToolsOpen(false);
         return;
       }
       if (focusOn()) {
@@ -3183,6 +3751,7 @@
   /* ---------- запуск ---------- */
 
   restoreSettings();
+  lastPureColor = state.color;
   buildPalette();
   syncWaterUI();
 
@@ -3210,12 +3779,12 @@
   fitSheet();
 
   if (window.ResizeObserver) {
-    new ResizeObserver(fitSheet).observe(stage);
+    new ResizeObserver(function () { fitSheet(); clampPalette(); }).observe(stage);
   }
-  window.addEventListener('resize', fitSheet);
+  window.addEventListener('resize', function () { fitSheet(); clampPalette(); });
   window.addEventListener('orientationchange', function () {
     abortStroke();
-    window.setTimeout(fitSheet, 140);
+    window.setTimeout(function () { fitSheet(); clampPalette(); }, 140);
   });
 
   /* Подписи на canvas используют локальные шрифты — перерисуем после загрузки. */

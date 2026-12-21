@@ -16,3 +16,6 @@ media/
 .DS_Store
 *.swp
 __pycache__/
+
+# Visual editor (web-visual-editor) state: backups, overrides.json, uploads
+.ve-data/

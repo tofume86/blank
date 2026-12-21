@@ -175,7 +175,9 @@
     var parts = subject.parts || {};
     var total = (parts.a || 0) + (parts.b || 0);
     var progress = ready ? progressFor(subject.id) : null;
-    var meta = ready
+    var meta = subject.url
+      ? (subject.sections || 4) + ' раздела · ' + (subject.variants || 3) + ' варианта'
+      : ready
       ? total + ' ' + plural(total, 'задание', 'задания', 'заданий') +
         (progress ? ' · лучший ' + progress.best : '')
       : 'Скоро';
@@ -188,8 +190,9 @@
       '<span class="app-subject__meta">' + esc(meta) + '</span>' +
       (ready ? '<span class="app-subject__arrow" aria-hidden="true">→</span>' : '');
 
+    var href = subject.url || ('subject.html?subject=' + encodeURIComponent(subject.id));
     return ready
-      ? '<a class="app-subject" href="subject.html?subject=' + encodeURIComponent(subject.id) + '">' + inner + '</a>'
+      ? '<a class="app-subject" href="' + esc(href) + '">' + inner + '</a>'
       : '<div class="app-subject is-soon" aria-disabled="true">' + inner + '</div>';
   }).join('');
 

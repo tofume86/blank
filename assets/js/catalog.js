@@ -17,7 +17,8 @@
     flask: '<path d="M9 3h6M10 3v6l-5 8a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-8V3"/><path d="M7.5 15h9"/>',
     leaf: '<path d="M12 21c0-6 3-10 8-11-1 6-4 9-8 11Z"/><path d="M12 21C9 17 6 15 4 9c5 0 8 3 8 12Z"/>',
     people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M14.5 15.5c2.5.4 4.5 2.1 4.5 4.5"/>',
-    columns: '<path d="M4 21h16M6 21V9m4 12V9m4 12V9m4 12V9M3 9l9-5 9 5Z"/>'
+    columns: '<path d="M4 21h16M6 21V9m4 12V9m4 12V9m4 12V9M3 9l9-5 9 5Z"/>',
+    pencil: '<path d="M4 20l4.2-1.2L20 7l-3-3L5.2 15.8 4 20Z"/><path d="M14.5 5.5l3 3"/>'
   };
   /* Тем же набором пользуется главный экран APK (app-home.js). */
   window.BLANK_ICONS = ICONS;
@@ -41,9 +42,14 @@
     var ready = subject.status === 'ready';
     var parts = subject.parts || {};
     var total = (parts.a || 0) + (parts.b || 0);
-    var open = ready ? '<a class="card" href="subject.html?subject=' + encodeURIComponent(subject.id) + '">' : '<div class="card card--soon">';
+    var href = subject.url || ('subject.html?subject=' + encodeURIComponent(subject.id));
+    var open = ready ? '<a class="card" href="' + esc(href) + '">' : '<div class="card card--soon">';
     var close = ready ? '</a>' : '</div>';
-    var stats = ready
+    var stats = subject.url
+      ? '<div><dt>Разделов</dt><dd>' + esc(subject.sections || 4) + '</dd></div>' +
+        '<div><dt>Вариантов</dt><dd>' + esc(subject.variants || 3) + '</dd></div>' +
+        '<div><dt>Формат</dt><dd>лист</dd></div>'
+      : ready
       ? '<div><dt>Заданий</dt><dd>' + total + '</dd></div>' +
         '<div><dt>Часть А</dt><dd>' + (parts.a || '—') + '</dd></div>' +
         '<div><dt>Часть В</dt><dd>' + (parts.b || '—') + '</dd></div>'
