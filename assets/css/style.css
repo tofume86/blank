@@ -1095,6 +1095,28 @@ body.is-result .scrim{display:none !important}
   .header__src{padding:8px 10px;font-size:9px}
 }
 
+/* ---------- масштаб десктопной версии ----------
+   На широком экране главная и каталог выглядят как при 80% масштабе
+   браузера, страница предмета и бланк — как при 90%. Это именно
+   уменьшение всей страницы, а не отдельная мобильная вёрстка. */
+@media (min-width:1240px){
+  body[data-page="home"]:not(.is-app),
+  body[data-page="catalog"]:not(.is-app){zoom:.8}
+  body[data-page="subject"]:not(.is-app),
+  body[data-page="test"]:not(.is-app){zoom:.9}
+
+  /* Высоты в vh внутри zoom-контейнера тоже масштабируются: компенсируем
+     1/0.9, чтобы боковой бланк и пустые состояния занимали весь экран. */
+  body[data-page="subject"]:not(.is-app) .test-aside,
+  body[data-page="test"]:not(.is-app) .test-aside{
+    max-height:calc(100vh * 1.111111 - var(--header-h) - 48px);
+  }
+  body[data-page="subject"]:not(.is-app) .empty-state-screen,
+  body[data-page="test"]:not(.is-app) .empty-state-screen{
+    min-height:calc(100dvh * 1.111111 - 160px);
+  }
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
 }
