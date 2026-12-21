@@ -33,7 +33,7 @@ import build_data as bd  # noqa: E402
 
 CONTENT_DIR = os.path.join(ROOT, "content")
 SITE_PAGES = ["index.html", "catalog.html", "subject.html", "test.html", "offline.html"]
-EXAM_FORMAT = {"ct": "ЦТ", "ce": "ЦЭ"}
+EXAM_FORMAT = {"ct": "ЦТ", "ce": "ЦЭ", "rt": "РТ"}
 
 
 def load_json(path):
@@ -62,6 +62,14 @@ def load_scoring():
 
 def walk_tasks(payload):
     for year, formats in payload.items():
+        if year == "rt":
+            for academic_year, stages in formats.items():
+                for stage, variants in stages.items():
+                    for variant, tasks in variants.items():
+                        for task in tasks:
+                            if isinstance(task, dict):
+                                yield "%s э.%s" % (academic_year, stage), "rt", variant, task
+            continue
         for fmt, variants in formats.items():
             for variant, tasks in variants.items():
                 for task in tasks:
@@ -100,37 +108,56 @@ def check_structure(sid, payload, keys, registry, scoring, problems, stats):
     subject = next((s for s in registry if s.get("id") == sid), None)
     parts = (subject or {}).get("parts") or {}
     profiles = (scoring.get("profiles") or {}).get(sid, {})
+
+    def check_one(where, fmt, profile, expected, actual, entry):
+        if expected:
+            exp_a = expected.get("partA")
+            exp_b = expected.get("partB")
+        else:
+            # Старые годы (до профилей 2023+) могут иметь другую
+            # структуру частей; её задают сами задания варианта.
+            exp_a = None
+            exp_b = None
+        if expected and (actual["a"] != exp_a or actual["b"] != exp_b):
+            problems.append("%s: заданий А%s В%s, ожидалось А%s В%s" % (
+                where, actual["a"], actual["b"], exp_a, exp_b))
+        if not entry:
+            problems.append("%s: нет записи ключей" % where)
+        else:
+            stats["keys_by_status"][entry.get("status", "?")] = \
+                stats["keys_by_status"].get(entry.get("status", "?"), 0) + 1
+        stats["variants"] += 1
+
     for year, formats in payload.items():
+        if year == "rt":
+            for academic_year, stages in formats.items():
+                for stage, variants in stages.items():
+                    for variant, tasks in variants.items():
+                        actual = bd.structure(tasks)
+                        if not actual:
+                            continue
+                        where = "%s rt %s э.%s в.%s" % (sid, academic_year, stage, variant)
+                        profile = profiles.get("rt:%s:%s" % (academic_year, stage)) or \
+                            profiles.get("rt:%s" % academic_year)
+                        expected = profile.get("structure") if profile else None
+                        entry = (((keys.get("rt") or {}).get(str(academic_year)) or {})
+                                 .get(str(stage)) or {}).get(str(variant))
+                        check_one(where, "rt", profile, expected, actual, entry)
+            continue
         profile = profiles.get(str(year))
         for fmt, variants in formats.items():
             for variant, tasks in variants.items():
-                where = "%s %s %s в.%s" % (sid, fmt, year, variant)
                 actual = bd.structure(tasks)
                 if not actual:
                     continue
+                where = "%s %s %s в.%s" % (sid, fmt, year, variant)
                 expected = None
                 if profile and profile.get("structure"):
                     exam = profile.get("exam") or "ЦТ"
                     if EXAM_FORMAT.get(fmt, "").upper() in exam.upper():
                         expected = profile["structure"]
-                if expected:
-                    exp_a = expected.get("partA")
-                    exp_b = expected.get("partB")
-                else:
-                    # Старые годы (до профилей 2023+) могут иметь другую
-                    # структуру частей; её задают сами задания варианта.
-                    exp_a = None
-                    exp_b = None
-                if expected and (actual["a"] != exp_a or actual["b"] != exp_b):
-                    problems.append("%s: заданий А%s В%s, ожидалось А%s В%s" % (
-                        where, actual["a"], actual["b"], exp_a, exp_b))
                 entry = (keys.get(fmt) or {}).get(str(year), {}).get(str(variant))
-                if not entry:
-                    problems.append("%s: нет записи ключей" % where)
-                else:
-                    stats["keys_by_status"][entry.get("status", "?")] = \
-                        stats["keys_by_status"].get(entry.get("status", "?"), 0) + 1
-                stats["variants"] += 1
+                check_one(where, fmt, profile, expected, actual, entry)
 
 
 def check_task_html(sid, payload, problems, stats):

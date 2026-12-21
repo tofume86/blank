@@ -215,9 +215,13 @@
     return;
   }
 
+  var formatParam = B.param('format');
+  var yearParam = B.param('year');
+  var stageParam = B.param('stage');
   B.loadSubject(subject.id, {
-    format: B.param('format'),
-    year: Number(B.param('year')),
+    format: formatParam,
+    year: formatParam === 'rt' ? String(yearParam || '') : Number(yearParam),
+    stage: formatParam === 'rt' && stageParam ? Number(stageParam) : null,
     variant: Number(B.param('variant'))
   }, function (error) {
     if (error) {

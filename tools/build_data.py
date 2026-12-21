@@ -24,6 +24,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,11 +32,16 @@ DATA_DIR = os.path.join(ROOT, "assets", "data")
 HEADER = "/* Сгенерировано tools/build_data.py. Личное использование. */\n"
 
 
-def variant_key(subject_id, fmt, year, variant):
+def variant_key(subject_id, fmt, year, variant, stage=None):
+    if fmt == "rt":
+        return "%s|rt|%s|%s|%s" % (subject_id, year, stage, variant)
     return "%s|%s|%s|%s" % (subject_id, fmt, year, variant)
 
 
-def variant_name(subject_id, fmt, year, variant):
+def variant_name(subject_id, fmt, year, variant, stage=None):
+    if fmt == "rt":
+        safe_year = re.sub(r"[^0-9a-zA-Z]+", "-", str(year)).strip("-")
+        return "%s-rt-%s-%s-%s.js" % (subject_id, safe_year, stage, variant)
     return "%s-%s-%s-%s.js" % (subject_id, fmt, year, variant)
 
 
@@ -61,7 +67,18 @@ def structure(tasks):
 
 def build_index(subject_id, payload):
     years = {}
+    rt_years = {}
     for year, formats in payload.items():
+        if year == "rt":
+            for academic_year, stages in formats.items():
+                for stage, variants in stages.items():
+                    for variant, tasks in variants.items():
+                        meta = structure(tasks)
+                        rt_years.setdefault(str(academic_year), {}) \
+                            .setdefault(str(stage), {})[str(variant)] = meta or {
+                                "a": 0, "b": 0, "options": 5, "tasks": len(tasks)
+                            }
+            continue
         by_year = years.setdefault(str(year), {})
         for fmt, variants in formats.items():
             by_format = by_year.setdefault(fmt, {})
@@ -70,7 +87,10 @@ def build_index(subject_id, payload):
                 by_format[str(variant)] = meta or {
                     "a": 0, "b": 0, "options": 5, "tasks": len(tasks)
                 }
-    return {"subject": subject_id, "years": years}
+    index = {"subject": subject_id, "years": years}
+    if rt_years:
+        index["rt"] = rt_years
+    return index
 
 
 def subject_files(subject_id, content):
@@ -91,6 +111,22 @@ def subject_files(subject_id, content):
     files[subject_id + ".js"] = "".join(text)
 
     for year, formats in payload.items():
+        if year == "rt":
+            for academic_year, stages in formats.items():
+                for stage, variants in stages.items():
+                    for variant, tasks in variants.items():
+                        name = variant_name(subject_id, "rt", academic_year, variant, stage)
+                        body = [
+                            HEADER,
+                            "window.BLANK_VARIANTS = window.BLANK_VARIANTS || {};\n",
+                            "window.BLANK_VARIANTS[",
+                            json.dumps(variant_key(subject_id, "rt", academic_year, variant, stage)),
+                            "] = ",
+                            json.dumps(tasks, ensure_ascii=False, separators=(",", ":")),
+                            ";\n",
+                        ]
+                        files[name] = "".join(body)
+            continue
         for fmt, variants in formats.items():
             for variant, tasks in variants.items():
                 name = variant_name(subject_id, fmt, year, variant)
@@ -108,7 +144,7 @@ def subject_files(subject_id, content):
 
 
 STATUSES = ("ready", "draft", "incomplete", "missing")
-FORMATS = ("ct", "ce")
+FORMATS = ("ct", "ce", "rt")
 DIGITS = "0123456789"
 
 
@@ -260,7 +296,36 @@ def validate_subject(subject_id, content):
             problems.append("%s: в _keys лежат ключи чужого предмета %r" % (subject_id, extra))
     keys = keys_block.get(subject_id) or {}
 
+    def check_variant(where, fmt, year, variant, tasks):
+        number = str(variant)
+        if not number.isdigit() or str(int(number)) != number:
+            problems.append("%s: странный номер варианта %r" % (where, variant))
+        problems.extend(check_tasks(where, tasks))
+
     for year, formats in payload.items():
+        if year == "rt":
+            if not isinstance(formats, dict):
+                problems.append("%s rt: этапы — не объект" % subject_id)
+                continue
+            for academic_year, stages in formats.items():
+                if not isinstance(academic_year, str) or not re.fullmatch(r"\d{4}[/-]\d{2,4}", academic_year):
+                    problems.append("%s rt: странный учебный год %r" % (subject_id, academic_year))
+                if not isinstance(stages, dict):
+                    problems.append("%s rt %s: этапы — не объект" % (subject_id, academic_year))
+                    continue
+                for stage, variants in stages.items():
+                    if not str(stage).isdigit() or int(str(stage)) < 1:
+                        problems.append("%s rt %s: странный этап %r" % (
+                            subject_id, academic_year, stage))
+                    if not isinstance(variants, dict):
+                        problems.append("%s rt %s э.%s: варианты — не объект" % (
+                            subject_id, academic_year, stage))
+                        continue
+                    for variant, tasks in variants.items():
+                        where = "%s rt %s э.%s в.%s" % (
+                            subject_id, academic_year, stage, variant)
+                        check_variant(where, "rt", academic_year, variant, tasks)
+            continue
         if not (isinstance(year, str) and year.isdigit() and len(year) == 4):
             problems.append("%s: странный год %r" % (subject_id, year))
         if not isinstance(formats, dict):
@@ -268,19 +333,33 @@ def validate_subject(subject_id, content):
             continue
         for fmt, variants in formats.items():
             if fmt not in FORMATS:
-                problems.append("%s %s: неизвестный формат %r (нужен ct или ce)"
+                problems.append("%s %s: неизвестный формат %r (нужен ct, ce или rt)"
                                 % (subject_id, year, fmt))
+                continue
             if not isinstance(variants, dict):
                 problems.append("%s %s %s: варианты — не объект" % (subject_id, year, fmt))
                 continue
             for variant, tasks in variants.items():
-                number = str(variant)
-                where = "%s %s %s в.%s" % (subject_id, fmt, year, number)
-                if not number.isdigit() or str(int(number)) != number:
-                    problems.append("%s: странный номер варианта %r" % (where, variant))
-                problems.extend(check_tasks(where, tasks))
+                where = "%s %s %s в.%s" % (subject_id, fmt, year, variant)
+                check_variant(where, fmt, year, variant, tasks)
 
     for fmt, years in keys.items():
+        if fmt not in FORMATS:
+            problems.append("%s: ключи для неизвестного формата %r" % (subject_id, fmt))
+            continue
+        if fmt == "rt":
+            for academic_year, stages in (years or {}).items():
+                for stage, variants in (stages or {}).items():
+                    for variant, entry in (variants or {}).items():
+                        where = "%s rt %s э.%s в.%s" % (
+                            subject_id, academic_year, stage, variant)
+                        tasks = (((payload.get("rt") or {}).get(str(academic_year)) or {})
+                                 .get(str(stage)) or {}).get(str(variant))
+                        if tasks is None:
+                            problems.append("%s: ключи без варианта" % where)
+                            continue
+                        problems.extend(check_keys(where, tasks, entry))
+            continue
         for year, variants in (years or {}).items():
             for variant, entry in (variants or {}).items():
                 where = "%s %s %s в.%s" % (subject_id, fmt, year, variant)

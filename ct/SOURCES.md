@@ -40,8 +40,8 @@ https://drive.google.com/embeddedfolderview?id=<FOLDER_ID>#list
 
 ## Правила и таблицы перевода баллов
 
-Канонический набор — `core/scoring.json` (схемы, таблицы, максимумы, ссылки на каждый
-источник). Кратко, откуда бралось:
+Канонический набор — исходники `data/scoring/` (собранные в `core/scoring.json`):
+схемы, таблицы, максимумы, ссылки на каждый источник. Кратко, откуда бралось:
 
 - **ЦЭ/ЦТ 2026** — таблицы: https://rikc.by/cctesting/726-tablicy-sootvetstvija-pervichnyh-i-testovyh-ballov-centralizovannogo-jekzamena-i-centralizovannogo-testirovanija-2026-g-po-uchebnym-predmetam.html
   схемы: https://rikc.by/cctesting/727-shema-nachislenija-pervichnyh-ballov-za-vernoe-chastichno-vernoe-vypolnenie-zadanij-ct.html
@@ -53,12 +53,12 @@ https://drive.google.com/embeddedfolderview?id=<FOLDER_ID>#list
 - **2023** — таблицы: https://result.rikc.by/ru/testing/2023/ct/01-02-ct.pdf , `03-ct.pdf`, `04-ct.pdf`
   (ЦЭ: `.../ce/01-02.pdf`, `03.pdf`, `04.pdf`);
   схемы: `.../ce/perv_ball-ce.pdf`, `.../ct/perv_ball-2023n.pdf`
-- **2021–2022** — архивы result.rikc.by (копии в web.archive.org), детали в `core/scoring.json`.
-- **2019** — схема и таблицы РИКЗ (архивные копии 2019 г.), детали в `core/scoring.json`.
+- **2021–2022** — архивы result.rikc.by (копии в web.archive.org), детали в `data/scoring/`.
+- **2019** — схема и таблицы РИКЗ (архивные копии 2019 г.), детали в `data/scoring/`.
 - **2020** — PDF result.rikc.by: `perv_ball.pdf`, `table_s.pdf`, `perev_tabl_mat.pdf`, `table_fiz.pdf`.
 - **2010–2018** — рейтинговая методика: официальные «Правила подсчёта тестового балла»
   (2015) и «Методика подсчёта» (2016), плюс калибровочные данные по средним баллам.
-  Ссылки — в `core/scoring.json` и `research/prototypes/`.
+  Ссылки — в `data/scoring/` и `research/prototypes/`.
 
 Спецификации работ (структура А/В, время, число вариантов):
 https://rikc.by/ru/specification/2027/01.pdf , `/03.pdf`, `/04.pdf`

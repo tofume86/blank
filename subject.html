@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Предмет — blank</title>
-<meta name="description" content="Выберите формат экзамена, год и вариант, чтобы открыть бланк ответов ЦТ или ЦЭ.">
+<meta name="description" content="Выберите формат экзамена, год, а для РТ — этап и вариант, чтобы открыть бланк ответов ЦТ, ЦЭ или РТ.">
 <link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12120E">
@@ -78,6 +78,7 @@
           <div class="seg" id="formatBtns" role="group" aria-label="Формат экзамена">
             <button type="button" data-format="ct" aria-pressed="true" disabled>ЦТ</button>
             <button type="button" data-format="ce" aria-pressed="false" disabled>ЦЭ</button>
+            <button type="button" data-format="rt" aria-pressed="false" hidden>РТ</button>
           </div>
         </div>
 
@@ -86,8 +87,13 @@
           <div class="chips" id="yearChips" role="group" aria-label="Год экзамена"></div>
         </div>
 
+        <div class="fieldset" id="stageField" hidden>
+          <div class="fieldset__label"><b id="stageStep">03</b><span>Этап</span><i></i></div>
+          <div class="chips" id="stageChips" role="group" aria-label="Этап репетиционного тестирования"></div>
+        </div>
+
         <div class="fieldset">
-          <div class="fieldset__label"><b>03</b><span>Вариант</span><i></i></div>
+          <div class="fieldset__label"><b id="variantStep">03</b><span>Вариант</span><i></i></div>
           <div class="variants" id="variantBtns" role="group" aria-label="Номер варианта"></div>
           <div class="variants__legend" id="variantLegend"></div>
         </div>
@@ -113,6 +119,7 @@
             <div><dt>Предмет</dt><dd id="sumSubject">—</dd></div>
             <div><dt>Формат</dt><dd id="sumFormat">—</dd></div>
             <div><dt>Год</dt><dd id="sumYear">—</dd></div>
+            <div id="sumStageRow" hidden><dt>Этап</dt><dd id="sumStage">—</dd></div>
             <div><dt>Вариант</dt><dd id="sumVariant">—</dd></div>
           </dl>
 
@@ -254,7 +261,8 @@
       var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
         '&format=' + encodeURIComponent(item.format) +
         '&year=' + encodeURIComponent(item.year) +
-        '&variant=' + encodeURIComponent(item.variant);
+        '&variant=' + encodeURIComponent(item.variant) +
+        (item.format === 'rt' && item.stage ? '&stage=' + encodeURIComponent(item.stage) : '');
       var errors = Array.isArray(item.errors) ? item.errors : [];
       var shownErrors = errors.slice(0, 8);
       var errHtml = errors.length
@@ -272,7 +280,8 @@
         '<div class="history__main">' +
           '<div class="history__meta mono">' + esc(formatDate(item.date)) + ' · ' +
             esc(fmt ? fmt.label : String(item.format).toUpperCase()) + ' ' +
-            esc(item.year) + ' · Вариант ' + esc(item.variant) + '</div>' +
+            esc(item.year) + (item.format === 'rt' && item.stage ? ' · ' +
+              esc(B.stageTitle(item.stage)) : '') + ' · Вариант ' + esc(item.variant) + '</div>' +
           '<div class="history__title">' + esc(item.correct || 0) + ' / ' +
             esc(item.total || 0) + ' верно' +
             (item.unanswered ? ' · ' + esc(item.unanswered) + ' без ответа' : '') + '</div>' +
@@ -307,18 +316,36 @@
       return;
     }
 
+    var availableFormats = B.formatsFor(subject.id);
     var initial = B.bestPick(subject.id);
+    if (availableFormats.indexOf(initial.format) === -1) {
+      initial.format = availableFormats[0] || 'ct';
+      initial.year = (B.yearsFor(subject.id, initial.format) || [])[0] || null;
+      initial.variant = null;
+      initial.stage = null;
+    }
     /* Если этот предмет уже открывали, возвращаемся к тому же варианту:
        иначе кажется, что черновик потерялся. */
     var last = B.readLast(subject.id);
     if (last) {
       var lastYears = B.yearsFor(subject.id, last.format);
-      if (lastYears.indexOf(last.year) !== -1 &&
-          B.variantsFor(subject.id, last.format, last.year).indexOf(last.variant) !== -1) {
+      var lastStage = last.format === 'rt' ? last.stage : null;
+      var lastStages = last.format === 'rt'
+        ? B.stagesFor(subject.id, last.format, last.year) : [];
+      if (availableFormats.indexOf(last.format) !== -1 &&
+          lastYears.indexOf(last.year) !== -1 &&
+          (last.format !== 'rt' || lastStages.indexOf(last.stage) !== -1) &&
+          B.variantsFor(subject.id, last.format, last.year, lastStage).indexOf(last.variant) !== -1) {
         initial = last;
       }
     }
-    var state = { format: initial.format, year: initial.year, variant: initial.variant };
+    if (initial.format === 'rt' && !initial.stage) initial.stage = null;
+    var state = {
+      format: initial.format,
+      year: initial.year,
+      variant: initial.variant,
+      stage: initial.format === 'rt' ? initial.stage || null : null
+    };
 
     document.title = subject.name + ' — blank';
 
@@ -329,6 +356,10 @@
       lead: document.getElementById('subjectLead'),
       formatBtns: document.getElementById('formatBtns'),
       years: document.getElementById('yearChips'),
+      stageField: document.getElementById('stageField'),
+      stageChips: document.getElementById('stageChips'),
+      stageStep: document.getElementById('stageStep'),
+      variantStep: document.getElementById('variantStep'),
       variants: document.getElementById('variantBtns'),
       legend: document.getElementById('variantLegend'),
       start: document.getElementById('startBtn'),
@@ -337,6 +368,8 @@
       sumSubject: document.getElementById('sumSubject'),
       sumFormat: document.getElementById('sumFormat'),
       sumYear: document.getElementById('sumYear'),
+      sumStageRow: document.getElementById('sumStageRow'),
+      sumStage: document.getElementById('sumStage'),
       sumVariant: document.getElementById('sumVariant')
     };
 
@@ -350,7 +383,13 @@
     }
 
     function currentVariants() {
-      return B.variantsFor(subject.id, state.format, state.year);
+      return B.variantsFor(subject.id, state.format, state.year, state.stage);
+    }
+
+    function currentStages() {
+      return state.format === 'rt'
+        ? B.stagesFor(subject.id, state.format, state.year)
+        : [];
     }
 
     function renderLegend() {
@@ -360,13 +399,48 @@
       }).join('');
     }
 
+    /* Этапы есть только у РТ. Если данные ещё не загружены, показываем
+       привычные три этапа, чтобы оболочка формата была видна заранее. */
+    function renderStages() {
+      var isRt = state.format === 'rt';
+      els.stageField.hidden = !isRt;
+      els.variantStep.textContent = isRt ? '04' : '03';
+      els.sumStageRow.hidden = !isRt;
+      if (!isRt) {
+        state.stage = null;
+        els.stageChips.innerHTML = '';
+        return;
+      }
+      var stages = currentStages();
+      if (!stages.length) stages = [1, 2, 3];
+      if (stages.indexOf(Number(state.stage)) === -1) state.stage = stages[0];
+      els.stageChips.innerHTML = '';
+      stages.forEach(function (stage) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = B.stageLabel(stage);
+        btn.setAttribute('aria-label', B.stageTitle(stage));
+        btn.title = B.stageTitle(stage);
+        btn.setAttribute('aria-pressed', String(stage === Number(state.stage)));
+        btn.addEventListener('click', function () {
+          state.stage = stage;
+          state.variant = defaultVariantFor(state.format, state.year, state.stage);
+          renderStages();
+          renderVariants();
+          update();
+        });
+        els.stageChips.appendChild(btn);
+      });
+    }
+
     /* Годы делим на две группы: с официальным переводом балла и архив,
        где есть только ключи. Архив по умолчанию свёрнут, чтобы не
        выводить 15 чипов подряд. */
     var archiveOpen = false;
 
     function scoredProfile(year) {
-      var prof = B.profile(subject.id, year);
+      var prof = B.profile(subject.id, year, state.format, state.stage);
       return prof && B.profileSupports(prof, state.format) ? prof : null;
     }
 
@@ -377,11 +451,20 @@
       btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
       btn.textContent = year;
       btn.title = prof
-        ? (prof.approximate ? 'Балл ориентировочный: ±5–10' : prof.label)
+        ? (prof.approximate
+          ? (state.format === 'rt'
+            ? 'Приблизительный расчёт по новой системе: ±5–10'
+            : 'Балл ориентировочный: ±5–10')
+          : prof.label)
         : 'Ответы без перевода балла';
       btn.setAttribute('aria-pressed', String(year === state.year));
       btn.addEventListener('click', function () {
         state.year = year;
+        if (state.format === 'rt') {
+          state.stage = defaultStageFor(state.format, state.year);
+        }
+        state.variant = defaultVariantFor(state.format, state.year, state.stage);
+        renderStages();
         renderYears();
         renderVariants();
         update();
@@ -391,6 +474,12 @@
 
     function renderYears() {
       var years = currentYears();
+      if (!years.length) {
+        els.years.innerHTML = '<span class="chips__empty">' +
+          (state.format === 'rt' ? 'РТ пока не добавлено' : 'Годы пока не добавлены') +
+          '</span>';
+        return;
+      }
       var scored = years.filter(function (year) { return !!scoredProfile(year); });
       var archive = years.filter(function (year) { return !scoredProfile(year); });
       var grouped = scored.length > 0 && archive.length > 0;
@@ -419,6 +508,11 @@
         archiveOpen = !archiveOpen;
         if (!archiveOpen && archive.indexOf(state.year) !== -1) {
           state.year = scored[0];
+          if (state.format === 'rt') {
+            state.stage = defaultStageFor(state.format, state.year);
+          }
+          state.variant = defaultVariantFor(state.format, state.year, state.stage);
+          renderStages();
           renderYears();
           renderVariants();
           update();
@@ -431,11 +525,20 @@
 
     function renderVariants() {
       var list = currentVariants();
+      if (!list.length) {
+        state.variant = null;
+        els.variants.innerHTML = '<div class="variants__empty">' +
+          (state.format === 'rt' ? 'РТ пока не добавлено' : 'Варианты пока не добавлены') +
+          '</div>';
+        els.legend.innerHTML = '';
+        return;
+      }
       if (list.indexOf(state.variant) === -1) state.variant = list[0];
       els.variants.innerHTML = '';
+      renderLegend();
 
       list.forEach(function (v) {
-        var status = B.variantStatus(subject.id, state.format, state.year, v);
+        var status = B.variantStatus(subject.id, state.format, state.year, v, state.stage);
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'variant variant--' + status;
@@ -454,17 +557,25 @@
 
     function update() {
       var format = B.getFormat(state.format);
-      var struct = B.structure(subject.id, state.year, state.format, state.variant);
-      var status = B.variantStatus(subject.id, state.format, state.year, state.variant);
+      var struct = B.structure(subject.id, state.year, state.format, state.variant, state.stage);
+      var list = currentVariants();
+      var hasVariant = list.length > 0 && state.variant != null;
+      var status = hasVariant
+        ? B.variantStatus(subject.id, state.format, state.year, state.variant, state.stage)
+        : 'missing';
       var total = struct.a + struct.b;
+      var isRt = state.format === 'rt';
 
       /* Сколько ответов уже сохранено в черновике этого варианта. */
-      var saved = B.readAnswers({
-        subject: subject.id,
-        format: state.format,
-        year: state.year,
-        variant: state.variant
-      });
+      var saved = hasVariant
+        ? B.readAnswers({
+            subject: subject.id,
+            format: state.format,
+            year: state.year,
+            stage: state.stage,
+            variant: state.variant
+          })
+        : { a: {}, b: {} };
       var filled = 0;
       Object.keys(saved.a).forEach(function (key) {
         if (Array.isArray(saved.a[key]) && saved.a[key].length) filled++;
@@ -476,76 +587,111 @@
       var href = 'test.html?subject=' + encodeURIComponent(subject.id) +
         '&format=' + encodeURIComponent(state.format) +
         '&year=' + encodeURIComponent(state.year) +
-        '&variant=' + encodeURIComponent(state.variant);
+        '&variant=' + encodeURIComponent(state.variant) +
+        (isRt && state.stage ? '&stage=' + encodeURIComponent(state.stage) : '');
 
-      els.start.href = href;
-      els.start.classList.remove('is-loading');
-      els.start.removeAttribute('aria-disabled');
-      els.start.removeAttribute('aria-busy');
-      els.start.innerHTML =
-        (filled ? 'Продолжить бланк' : 'Открыть бланк') +
-        ' · ' + format.label + ' ' + state.year +
-        ' <span class="ar" aria-hidden="true">→</span>';
+      if (hasVariant) {
+        els.start.href = href;
+        els.start.classList.remove('is-loading', 'is-disabled');
+        els.start.removeAttribute('aria-disabled');
+        els.start.removeAttribute('aria-busy');
+        els.start.innerHTML =
+          (filled ? 'Продолжить бланк' : 'Открыть бланк') +
+          ' · ' + format.label + ' ' + state.year +
+          (isRt && state.stage ? ' · ' + B.stageLabel(state.stage) : '') +
+          ' <span class="ar" aria-hidden="true">→</span>';
+        els.hint.textContent =
+          (filled ? 'Черновик: ' + filled + ' из ' + total + ' · ' : '') +
+          B.KEY_STATUS_LABEL[status] + ' · сохраняется автоматически';
+        B.writeLast(subject.id, state);
+      } else {
+        els.start.removeAttribute('href');
+        els.start.classList.remove('is-loading');
+        els.start.classList.add('is-disabled');
+        els.start.setAttribute('aria-disabled', 'true');
+        els.start.setAttribute('aria-busy', 'false');
+        els.start.textContent = isRt ? 'РТ пока не добавлено' : 'Варианты пока не добавлены';
+        els.hint.textContent = isRt
+          ? 'Формат РТ откроется, когда появятся задания и ответы'
+          : 'Варианты ещё не добавлены';
+      }
 
-      els.hint.textContent =
-        (filled ? 'Черновик: ' + filled + ' из ' + total + ' · ' : '') +
-        B.KEY_STATUS_LABEL[status] + ' · сохраняется автоматически';
-
-      B.writeLast(subject.id, state);
-
-      els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year;
+      els.sumForm.textContent = subject.code + ' · ' + format.label + '-' + state.year +
+        (isRt && state.stage ? ' · ' + B.stageTitle(state.stage) : '');
       els.sumSubject.textContent = subject.name;
       els.sumFormat.textContent = format.label;
       els.sumYear.textContent = state.year;
-      els.sumVariant.textContent = state.variant;
+      els.sumStageRow.hidden = !isRt;
+      els.sumStage.textContent = isRt && state.stage ? B.stageTitle(state.stage) : '—';
+      els.sumVariant.textContent = state.variant == null ? '—' : state.variant;
+    }
+
+    function defaultStageFor(formatId, year) {
+      if (formatId !== 'rt') return null;
+      var stages = B.stagesFor(subject.id, formatId, year);
+      if (!stages.length) stages = [1, 2, 3];
+      return stages[0];
     }
 
     function defaultYearFor(formatId) {
       var years = B.yearsFor(subject.id, formatId);
       for (var i = 0; i < years.length; i++) {
-        var list = B.variantsFor(subject.id, formatId, years[i]);
-        for (var j = 0; j < list.length; j++) {
-          if (B.statusWeight(B.variantStatus(subject.id, formatId, years[i], list[j])) > 0) {
-            return years[i];
+        var stages = formatId === 'rt'
+          ? (B.stagesFor(subject.id, formatId, years[i]).length
+            ? B.stagesFor(subject.id, formatId, years[i]) : [1, 2, 3])
+          : [null];
+        for (var s = 0; s < stages.length; s++) {
+          var list = B.variantsFor(subject.id, formatId, years[i], stages[s]);
+          for (var j = 0; j < list.length; j++) {
+            if (B.statusWeight(B.variantStatus(subject.id, formatId, years[i], list[j], stages[s])) > 0) {
+              return years[i];
+            }
           }
         }
       }
       return years[0];
     }
 
-    function defaultVariantFor(formatId, year) {
-      var list = B.variantsFor(subject.id, formatId, year);
+    function defaultVariantFor(formatId, year, stage) {
+      var list = B.variantsFor(subject.id, formatId, year, stage);
+      if (!list.length) return null;
       var best = list[0];
       var weight = -1;
       list.forEach(function (v) {
-        var w = B.statusWeight(B.variantStatus(subject.id, formatId, year, v));
+        var w = B.statusWeight(B.variantStatus(subject.id, formatId, year, v, stage));
         if (w > weight) { weight = w; best = v; }
       });
       return best;
     }
 
     Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
-      b.disabled = false;
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
+      var id = b.getAttribute('data-format');
+      var supported = availableFormats.indexOf(id) !== -1;
+      b.hidden = !supported;
+      b.disabled = !supported;
+      b.setAttribute('aria-pressed', String(id === state.format));
     });
 
     els.formatBtns.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-format]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       var next = btn.getAttribute('data-format');
       if (next === state.format) return;
       state.format = next;
       state.year = defaultYearFor(next);
-      state.variant = defaultVariantFor(next, state.year);
+      state.stage = defaultStageFor(next, state.year);
+      state.variant = defaultVariantFor(next, state.year, state.stage);
       Array.prototype.forEach.call(els.formatBtns.querySelectorAll('button'), function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === next));
       });
+      renderStages();
       renderYears();
       renderVariants();
       update();
     });
 
     renderLegend();
+    renderStages();
     renderYears();
     renderVariants();
     update();

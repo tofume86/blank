@@ -34,13 +34,25 @@ def content_info(subject_id):
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     by_subject = data.get(subject_id) or {}
-    info = {"formats": {}, "variants": 0, "years": sorted(by_subject)}
+    info = {"formats": {}, "variants": 0,
+            "years": sorted(year for year in by_subject if year != "rt")}
     for year, formats in by_subject.items():
+        if year == "rt":
+            count = 0
+            for academic_year, stages in formats.items():
+                for stage, variants in stages.items():
+                    count += len(variants)
+                info["formats"].setdefault("rt", []).append(str(academic_year))
+            info["variants"] += count
+            continue
         for fmt, variants in formats.items():
             info["variants"] += len(variants)
             info["formats"].setdefault(fmt, []).append(int(year))
-    for years in info["formats"].values():
-        years.sort()
+    for fmt, values in info["formats"].items():
+        if fmt == "rt":
+            values.sort(reverse=True)
+        else:
+            values.sort()
     return info
 
 
@@ -144,11 +156,12 @@ def main():
         mark = "готов" if subject["status"] == "ready" else "скоро"
         if info:
             years = info["years"]
-            span = f"{years[0]}–{years[-1]}" if years else "—"
+            span = f"{years[0]}-{years[-1]}" if years else "-"
             formats = ", ".join(
-                f"{fmt.upper()} {years[0]}–{years[-1]}"
-                for fmt, years in sorted(info["formats"].items())
-                if years
+                f"{fmt.upper()} {min(vals)}-{max(vals)}"
+                if fmt != "rt" else f"{fmt.upper()} {len(vals)}"
+                for fmt, vals in sorted(info["formats"].items())
+                if vals
             )
             print(
                 f"  {subject['index']} {subject['code']} {subject['name']}: {mark}, "

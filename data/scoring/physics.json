@@ -1,0 +1,642 @@
+{
+ "subject": "physics",
+ "tables": {
+  "2023-2026": [
+   0,
+   5,
+   10,
+   19,
+   26,
+   31,
+   36,
+   39,
+   42,
+   44,
+   47,
+   49,
+   51,
+   52,
+   54,
+   55,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   76,
+   77,
+   78,
+   80,
+   81,
+   83,
+   85,
+   87,
+   89,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100
+  ]
+ },
+ "templates": {
+  "ct-approx": {
+   "from": 2010,
+   "to": 2018,
+   "label": "ЦТ {year}",
+   "exam": "ЦТ",
+   "approximate": true,
+   "structure": {
+    "partA": 18,
+    "partB": 12,
+    "options": 5
+   },
+   "approx": {
+    "aPartial": false,
+    "bPartial": []
+   },
+   "table": "ct-approx",
+   "sources": "ct-approx"
+  }
+ },
+ "years": {
+  "2019": {
+   "label": "ЦТ 2019",
+   "exam": "ЦТ",
+   "structure": {
+    "partA": 18,
+    "partB": 12,
+    "options": 5
+   },
+   "maxPrimary": 42,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "partial": []
+   },
+   "table": [
+    0,
+    1,
+    10,
+    20,
+    28,
+    36,
+    42,
+    48,
+    52,
+    55,
+    58,
+    59,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    89,
+    93,
+    97,
+    99,
+    100
+   ],
+   "sources": [
+    {
+     "label": "Схема начисления (архив)",
+     "url": "https://web.archive.org/web/20190916010454/https://rikc.by/511-shema-nachisleniya-pervichnyh-ct-2019.html"
+    },
+    {
+     "label": "Таблица соответствия (архив)",
+     "url": "https://web.archive.org/web/20190921004639/https://rikc.by/520-tablica-sootvetstviya-pervichnyh-i-testovyh-ballov-centralizovannogo-testirovaniya-2019-g-po-fizike.html"
+    }
+   ]
+  },
+  "2020": {
+   "label": "ЦТ 2020",
+   "exam": "ЦТ",
+   "structure": {
+    "partA": 20,
+    "partB": 12,
+    "options": 5
+   },
+   "maxPrimary": 44,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "partial": []
+   },
+   "table": [
+    0,
+    5,
+    14,
+    21,
+    28,
+    34,
+    39,
+    43,
+    46,
+    49,
+    52,
+    54,
+    56,
+    58,
+    59,
+    60,
+    62,
+    63,
+    64,
+    65,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    74,
+    75,
+    76,
+    78,
+    79,
+    81,
+    82,
+    84,
+    86,
+    87,
+    89,
+    91,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ],
+   "sources": [
+    {
+     "label": "Схема начисления",
+     "url": "https://web.archive.org/web/20200710123349/https://result.rikc.by/perv_ball.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://web.archive.org/web/20210121150244/https://result.rikc.by/table_fiz.pdf"
+    }
+   ]
+  },
+  "2021": {
+   "label": "ЦТ 2021",
+   "exam": "ЦТ",
+   "structure": {
+    "partA": 18,
+    "partB": 14,
+    "options": 5
+   },
+   "maxPrimary": 46,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "partial": []
+   },
+   "table": [
+    0,
+    3,
+    7,
+    14,
+    21,
+    29,
+    35,
+    41,
+    45,
+    48,
+    50,
+    53,
+    55,
+    56,
+    58,
+    59,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    74,
+    75,
+    76,
+    77,
+    78,
+    80,
+    81,
+    83,
+    85,
+    87,
+    89,
+    91,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    100
+   ],
+   "sources": [
+    {
+     "label": "Схема начисления первичных баллов",
+     "url": "https://web.archive.org/web/20210703052202/https://result.rikc.by/ru/testing/2021/perv_ball.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://web.archive.org/web/20210805021857/https://result.rikc.by/ru/testing/2021/trans_tab_03.pdf"
+    }
+   ]
+  },
+  "2022": {
+   "label": "ЦТ 2022",
+   "exam": "ЦТ",
+   "structure": {
+    "partA": 18,
+    "partB": 14,
+    "options": 5
+   },
+   "maxPrimary": 46,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "partial": []
+   },
+   "table": [
+    0,
+    6,
+    15,
+    24,
+    32,
+    41,
+    46,
+    50,
+    53,
+    55,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    81,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ],
+   "sources": [
+    {
+     "label": "Схема начисления первичных баллов",
+     "url": "https://web.archive.org/web/20220704003848/https://result.rikc.by/ru/testing/2022/perv_ball-n.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://web.archive.org/web/20220808070334/https://result.rikc.by/ru/testing/2022/03.pdf"
+    }
+   ]
+  },
+  "2023": {
+   "label": "ЦЭ и ЦТ 2023",
+   "exam": "ЦЭ и ЦТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": []
+   },
+   "table": "2023-2026",
+   "sources": [
+    {
+     "label": "Схема начисления (ЦЭ)",
+     "url": "https://result.rikc.by/ru/testing/2023/ce/perv_ball-ce.pdf"
+    },
+    {
+     "label": "Схема начисления (ЦТ)",
+     "url": "https://web.archive.org/web/20231129183321/https://result.rikc.by/ru/testing/2023/ct/perv_ball-2023n.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://result.rikc.by/ru/testing/2023/ct/03-ct.pdf"
+    }
+   ]
+  },
+  "2024": {
+   "label": "ЦЭ и ЦТ 2024",
+   "exam": "ЦЭ и ЦТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": []
+   },
+   "table": "2023-2026",
+   "sources": [
+    {
+     "label": "Схема начисления",
+     "url": "https://result.rikc.by/ru/testing/2024/schema__2024.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://rikc.by/ru/ce-2024/03.pdf"
+    }
+   ]
+  },
+  "2025": {
+   "label": "ЦЭ и ЦТ 2025",
+   "exam": "ЦЭ и ЦТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": []
+   },
+   "table": "2023-2026",
+   "sources": [
+    {
+     "label": "Схема начисления",
+     "url": "https://result.rikc.by/ru/testing/2025/schema__2025.pdf"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://rikc.by/ru/2025/03.pdf"
+    }
+   ]
+  },
+  "2026": {
+   "label": "ЦЭ и ЦТ 2026",
+   "exam": "ЦЭ и ЦТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": []
+   },
+   "table": "2023-2026",
+   "sources": [
+    {
+     "label": "Схема начисления",
+     "url": "https://rikc.by/cctesting/727-shema-nachislenija-pervichnyh-ballov-za-vernoe-chastichno-vernoe-vypolnenie-zadanij-ct.html"
+    },
+    {
+     "label": "Таблица соответствия",
+     "url": "https://rikc.by/cctesting/726-tablicy-sootvetstvija-pervichnyh-i-testovyh-ballov-centralizovannogo-jekzamena-i-centralizovannogo-testirovanija-2026-g-po-uchebnym-predmetam.html"
+    }
+   ]
+  }
+ }
+}

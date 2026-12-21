@@ -7,24 +7,33 @@ window.BLANK_TEST_START = function () {
 
   var B = window.BLANK;
 
+  var formatId = B.param('format');
+  var isRt = formatId === 'rt';
+  var rawStage = B.param('stage');
   var params = {
     subject: B.param('subject'),
-    format: B.param('format'),
-    year: Number(B.param('year')),
+    format: formatId,
+    year: isRt ? String(B.param('year') || '') : Number(B.param('year')),
+    stage: isRt && rawStage ? Number(rawStage) : null,
     variant: Number(B.param('variant'))
   };
+  if (params.stage !== null && (!isFinite(params.stage) || params.stage <= 0)) params.stage = null;
 
   var subject = B.getSubject(params.subject);
   var format = B.getFormat(params.format);
   var valid = !!subject && !!format &&
     B.yearsFor(subject.id, params.format).indexOf(params.year) !== -1 &&
-    B.variantsFor(subject.id, params.format, params.year).indexOf(params.variant) !== -1;
+    (params.format !== 'rt' ||
+      (params.stage !== null &&
+       B.stagesFor(subject.id, params.format, params.year).indexOf(params.stage) !== -1)) &&
+    B.variantsFor(subject.id, params.format, params.year, params.stage).indexOf(params.variant) !== -1;
 
   /* Бланк открыли — запоминаем вариант, чтобы «вернуться» вело сюда же. */
   if (valid) {
     B.writeLast(subject.id, {
       format: params.format,
       year: params.year,
+      stage: params.stage,
       variant: params.variant
     });
     /* Раз за сессию убираем старые ключи таймера. */
@@ -45,7 +54,8 @@ window.BLANK_TEST_START = function () {
       '<div class="empty-state-screen"><div class="empty-state">' +
       '<div class="mono" style="color:var(--ink-3);margin-bottom:14px">Ошибка 404 · Вариант не найден</div>' +
       '<h1>Не удалось открыть бланк</h1>' +
-      '<p>Проверьте предмет, формат, год и номер варианта — возможно, ссылка устарела.</p>' +
+      '<p>Проверьте предмет, формат, год' + (params.format === 'rt' ? ', этап' : '') +
+        ' и номер варианта — возможно, ссылка устарела.</p>' +
       '<div class="empty-state__actions">' +
         '<a class="btn btn--solid" href="catalog.html">Перейти в каталог <span class="ar" aria-hidden="true">→</span></a>' +
         '<a class="link-underline" href="index.html">На главную</a>' +
@@ -75,26 +85,32 @@ window.BLANK_TEST_START = function () {
   var sheetScore = document.querySelector('#sheetAside .sheet__score b');
 
   /* ---------- параметры страницы ---------- */
-  var struct = B.structure(subject.id, params.year, params.format, params.variant);
+  var struct = B.structure(subject.id, params.year, params.format, params.variant, params.stage);
   var total = struct.a + struct.b;
-  var keyStatus = B.variantStatus(subject.id, params.format, params.year, params.variant);
+  var keyStatus = B.variantStatus(subject.id, params.format, params.year, params.variant, params.stage);
   var fmtLabel = format.label;
+  var stageSuffix = params.format === 'rt' && params.stage
+    ? ', ' + B.stageTitle(params.stage).toLowerCase()
+    : '';
+  var stageHead = params.format === 'rt' && params.stage
+    ? ' · ' + B.stageTitle(params.stage)
+    : '';
   var titleText = subject.name + ' · ' + B.variantLabel(params.variant);
 
-  document.title = subject.name + ' · ' + fmtLabel + ' ' + params.year + ' — blank';
+  document.title = subject.name + ' · ' + fmtLabel + ' ' + params.year + stageHead + ' — blank';
   document.getElementById('testTitle').textContent = titleText;
-  var subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total) + ' · часть А ' +
+  var subText = fmtLabel + ' · ' + params.year + stageHead + ' · ' + B.taskCount(total) + ' · часть А ' +
     struct.a + ' / часть В ' + struct.b + ' · ' + B.KEY_STATUS_LABEL[keyStatus];
   /* В приложении и на телефоне под заголовком оставляем только формат,
-     год и число заданий. */
+     год, этап РТ и число заданий. */
   var compactHead = document.body.classList.contains('is-app') ||
     (window.matchMedia && window.matchMedia('(max-width: 820px)').matches);
   if (compactHead) {
-    subText = fmtLabel + ' · ' + params.year + ' · ' + B.taskCount(total);
+    subText = fmtLabel + ' · ' + params.year + stageHead + ' · ' + B.taskCount(total);
   }
   document.getElementById('testSub').textContent = subText;
   document.getElementById('crumbSubject').textContent = subject.name;
-  document.getElementById('crumbVariant').textContent = B.variantLabel(params.variant) + ' · ' + params.year;
+  document.getElementById('crumbVariant').textContent = B.variantLabel(params.variant) + ' · ' + params.year + stageHead;
   var subjectHref = 'subject.html?subject=' + encodeURIComponent(subject.id);
 
   /* Ссылки «К предмету» должны вести себя как системный Back: если пришли
@@ -122,10 +138,11 @@ window.BLANK_TEST_START = function () {
   /* На телефоне шапки нет, возврат живёт в липкой строке бланка. */
   var barExit = document.getElementById('barExit');
   bindReturnToSubject(barExit);
-  document.getElementById('sheetForm').textContent = subject.code + ' · ' + fmtLabel + '-' + params.year;
+  document.getElementById('sheetForm').textContent = subject.code + ' · ' + fmtLabel + '-' + params.year +
+    (params.format === 'rt' && params.stage ? ' · ' + B.stageTitle(params.stage) : '');
 
   /* ---------- состояние ---------- */
-  var questions = B.buildQuestions(subject.id, params.year, params.format, params.variant);
+  var questions = B.buildQuestions(subject.id, params.year, params.format, params.variant, params.stage);
   var answers = B.readAnswers(params);
   var saveTimer = null;
   var submitted = false;
@@ -867,10 +884,22 @@ window.BLANK_TEST_START = function () {
     }
 
     if (score.approximate) {
-      return '<div class="note note--plain"><span class="note__ico">≈</span><p><strong>Ориентировочный балл.</strong> ' +
-        'Для ЦТ до 2019 года официальной таблицы перевода нет: используется усреднённая модель по весам заданий. ' +
-        'Погрешность — ±5–10 баллов.' +
+      var approxText = params.format === 'rt'
+        ? '<strong>Ориентировочный балл.</strong> Для РТ ' + esc(params.year) +
+          ' учебного года официальной таблицы перевода нет: используется приблизительный расчёт по новой системе. ' +
+          'Погрешность — ±5–10 баллов.'
+        : '<strong>Ориентировочный балл.</strong> ' +
+          'Для ЦТ до 2019 года официальной таблицы перевода нет: используется усреднённая модель по весам заданий. ' +
+          'Погрешность — ±5–10 баллов.';
+      return '<div class="note note--plain"><span class="note__ico">≈</span><p>' + approxText +
         '</p></div>';
+    }
+
+    if (params.format === 'rt') {
+      return '<div class="note note--plain"><span class="note__ico">i</span><p><strong>Балл рассчитан по официальной схеме ' +
+        'РТ ' + esc(params.year) + (params.stage ? ' (' + esc(B.stageTitle(params.stage).toLowerCase()) + ')' : '') +
+        '.</strong> Первичный балл — сумма начисленных баллов за задания, тестовый — ' +
+        'перевод по официальной таблице соответствия РИКЗ.</p></div>';
     }
 
     return '<div class="note note--plain"><span class="note__ico">i</span><p><strong>Балл рассчитан по официальной схеме ' +
@@ -892,6 +921,7 @@ window.BLANK_TEST_START = function () {
         subject: subject.id,
         format: params.format,
         year: params.year,
+        stage: params.stage,
         variant: params.variant,
         answers: JSON.parse(JSON.stringify(answers))
       });
@@ -918,12 +948,13 @@ window.BLANK_TEST_START = function () {
     var primaryCaption = ok
       ? (score.approximate
         ? 'взвешенный балл по модели года'
-        : 'начислено по схеме ' + params.year + ' года')
+        : 'начислено по схеме ' + (params.format === 'rt' ? 'РТ ' : '') +
+          params.year + stageSuffix)
       : (score.reason === 'profile'
         ? 'схема начисления для этого года не заведена'
         : 'балл не начислен');
     var testCaption = ok
-      ? 'перевод по таблице ' + params.year + ' года'
+      ? 'перевод по таблице ' + (params.format === 'rt' ? 'РТ ' : '') + params.year
       : 'перевод баллов не заведён';
 
     var resultRows = ok ? (score.rows || []) : [];
@@ -958,6 +989,7 @@ window.BLANK_TEST_START = function () {
         subject: subject.id,
         format: params.format,
         year: params.year,
+        stage: params.stage,
         variant: params.variant,
         test: score.test,
         primary: score.primary,
@@ -995,7 +1027,7 @@ window.BLANK_TEST_START = function () {
         '<div class="result">' +
           '<div class="result__top">' +
             '<div>' +
-              '<div class="sec-num mono"><span>Итог</span><i></i><span>' + fmtLabel + ' · ' + params.year + ' · ' + B.variantLabel(params.variant) + '</span></div>' +
+              '<div class="sec-num mono"><span>Итог</span><i></i><span>' + fmtLabel + ' · ' + params.year + stageHead + ' · ' + B.variantLabel(params.variant) + '</span></div>' +
               '<h2 class="display">' + heading + '</h2>' +
               '<p>' + subject.name + ' · ' + B.taskCount(total) + '. Ответы сохранены в браузере.</p>' +
             '</div>' +

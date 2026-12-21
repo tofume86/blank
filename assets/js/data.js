@@ -24,6 +24,12 @@
       id: 'ce',
       label: 'ЦЭ',
       full: 'Централизованный экзамен'
+    },
+    rt: {
+      id: 'rt',
+      label: 'РТ',
+      full: 'Репетиционное тестирование',
+      stages: true
     }
   };
 
@@ -53,13 +59,54 @@
     return (index && index.years) || null;
   }
 
-  function variantKey(subjectId, formatId, year, variant) {
+  function rtIndex(subjectId) {
+    var index = indexRoot(subjectId);
+    return (index && index.rt) || null;
+  }
+
+  function isStageFormat(formatId) {
+    return formatId === 'rt';
+  }
+
+  function yearOrder(year) {
+    var match = String(year == null ? '' : year).match(/\d{4}/);
+    return match ? Number(match[0]) : 0;
+  }
+
+  function sortYears(list) {
+    return list.slice().sort(function (a, b) {
+      var byYear = yearOrder(b) - yearOrder(a);
+      if (byYear) return byYear;
+      return String(b).localeCompare(String(a));
+    });
+  }
+
+  function stageNumber(stage) {
+    var value = Number(stage);
+    return isFinite(value) && value > 0 ? value : null;
+  }
+
+  function stageLabel(stage) {
+    var roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+    var value = stageNumber(stage);
+    return (value && roman[value]) ? roman[value] : String(stage == null ? '' : stage);
+  }
+
+  function stageTitle(stage) {
+    var value = stageNumber(stage);
+    return value ? 'Этап ' + stageLabel(value) : '';
+  }
+
+  function variantKey(subjectId, formatId, year, variant, stage) {
+    if (isStageFormat(formatId)) {
+      return subjectId + '|rt|' + year + '|' + stage + '|' + variant;
+    }
     return subjectId + '|' + formatId + '|' + year + '|' + variant;
   }
 
-  function variantContent(subjectId, formatId, year, variant) {
+  function variantContent(subjectId, formatId, year, variant, stage) {
     var store = window.BLANK_VARIANTS;
-    return (store && store[variantKey(subjectId, formatId, year, variant)]) || null;
+    return (store && store[variantKey(subjectId, formatId, year, variant, stage)]) || null;
   }
 
   var DEFAULT_VARIANTS = [1, 2, 3, 4];
@@ -85,19 +132,70 @@
     return (SCORING.profiles && SCORING.profiles[subjectId]) || {};
   }
 
-  function profile(subjectId, year, formatId) {
-    var base = profilesFor(subjectId)[String(year)] || null;
+  function hasRtProfiles(subjectId) {
+    var all = profilesFor(subjectId);
+    for (var key in all) {
+      if (Object.prototype.hasOwnProperty.call(all, key) && key.indexOf('rt:') === 0) return true;
+    }
+    return false;
+  }
+
+  /* Форматы, доступные предмету: явный список из реестра, иначе то, что
+     реально есть в контенте (РТ — только если для него есть данные). */
+  function formatsFor(subjectId) {
+    var subject = getSubject(subjectId);
+    if (subject && Array.isArray(subject.formats) && subject.formats.length) {
+      return subject.formats.filter(function (id) { return !!FORMATS[id]; });
+    }
+    var out = [];
+    ['ct', 'ce'].forEach(function (fmt) {
+      if (yearsWithContent(subjectId, fmt).length) out.push(fmt);
+    });
+    if (yearsWithContent(subjectId, 'rt').length || hasRtProfiles(subjectId)) out.push('rt');
+    return out.length ? out : ['ct'];
+  }
+
+  function profile(subjectId, year, formatId, stage, variant) {
+    var all = profilesFor(subjectId);
+    if (formatId === 'rt') {
+      var baseRt = all['rt:' + String(year)] || null;
+      if (!baseRt) return null;
+      var rtProfile = baseRt;
+      var override = baseRt.byStage && baseRt.byStage[String(stage)];
+      if (override) {
+        rtProfile = {};
+        for (var rtKey in baseRt) {
+          if (Object.prototype.hasOwnProperty.call(baseRt, rtKey)) rtProfile[rtKey] = baseRt[rtKey];
+        }
+        for (var rtOwn in override) {
+          if (Object.prototype.hasOwnProperty.call(override, rtOwn)) rtProfile[rtOwn] = override[rtOwn];
+        }
+      }
+      var variantOverride = rtProfile.byVariant && rtProfile.byVariant[String(variant)];
+      if (variantOverride) {
+        var byVariant = {};
+        for (var varKey in rtProfile) {
+          if (Object.prototype.hasOwnProperty.call(rtProfile, varKey)) byVariant[varKey] = rtProfile[varKey];
+        }
+        for (var varOwn in variantOverride) {
+          if (Object.prototype.hasOwnProperty.call(variantOverride, varOwn)) byVariant[varOwn] = variantOverride[varOwn];
+        }
+        rtProfile = byVariant;
+      }
+      return rtProfile;
+    }
+    var base = all[String(year)] || null;
     if (!base || !formatId) return base;
     /* У химии схемы ЦТ и ЦЭ отличаются: какое задание части В даёт
        частичный балл. byFormat переопределяет только эти поля. */
-    var override = base.byFormat && base.byFormat[formatId];
-    if (!override) return base;
+    var fmtOverride = base.byFormat && base.byFormat[formatId];
+    if (!fmtOverride) return base;
     var merged = {};
     for (var key in base) {
       if (Object.prototype.hasOwnProperty.call(base, key)) merged[key] = base[key];
     }
-    for (var own in override) {
-      if (Object.prototype.hasOwnProperty.call(override, own)) merged[own] = override[own];
+    for (var own in fmtOverride) {
+      if (Object.prototype.hasOwnProperty.call(fmtOverride, own)) merged[own] = fmtOverride[own];
     }
     return merged;
   }
@@ -105,6 +203,7 @@
   function profileSupports(prof, formatId) {
     if (!prof) return false;
     var exam = prof.exam || 'ЦТ';
+    if (formatId === 'rt') return exam.indexOf('РТ') !== -1;
     return formatId === 'ce' ? exam.indexOf('ЦЭ') !== -1 : exam.indexOf('ЦТ') !== -1;
   }
 
@@ -112,6 +211,16 @@
      иначе — годы из профилей расчёта. Профиль нужен только для балла,
      поэтому контент без профиля (новый предмет) всё равно доступен. */
   function yearsFor(subjectId, formatId) {
+    if (formatId === 'rt') {
+      var rtYears = yearsWithContent(subjectId, 'rt');
+      if (rtYears.length) return sortYears(rtYears);
+      var rtProfiles = profilesFor(subjectId);
+      var profileYears = {};
+      for (var rtKey in rtProfiles) {
+        if (rtKey.indexOf('rt:') === 0) profileYears[rtKey.slice(3)] = true;
+      }
+      return sortYears(Object.keys(profileYears));
+    }
     var contentYears = yearsWithContent(subjectId, formatId);
     if (contentYears.length) {
       return contentYears.sort(function (a, b) { return b - a; });
@@ -126,21 +235,49 @@
   }
 
   function yearsWithContent(subjectId, formatId) {
+    if (formatId === 'rt') {
+      var rt = rtIndex(subjectId);
+      return rt ? Object.keys(rt) : [];
+    }
     var byYear = contentIndex(subjectId) || contentRoot(subjectId);
     if (!byYear) return [];
     return Object.keys(byYear).filter(function (year) {
-      return byYear[year][formatId];
+      return byYear[year] && byYear[year][formatId];
     }).map(Number);
+  }
+
+  function stagesFor(subjectId, formatId, year) {
+    if (formatId !== 'rt') return [];
+    var rt = rtIndex(subjectId);
+    var stages = rt && rt[String(year)];
+    if (stages) {
+      return Object.keys(stages).map(Number).sort(function (a, b) { return a - b; });
+    }
+    var keysRt = KEYS[subjectId] && KEYS[subjectId].rt;
+    var byYear = keysRt && keysRt[String(year)];
+    if (byYear) {
+      return Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; });
+    }
+    var prof = profilesFor(subjectId)['rt:' + String(year)];
+    if (prof && prof.byStage) {
+      return Object.keys(prof.byStage).map(Number).sort(function (a, b) { return a - b; });
+    }
+    return [];
   }
 
   function hasContent(subjectId) {
     return yearsWithContent(subjectId, 'ct').length > 0 ||
-      yearsWithContent(subjectId, 'ce').length > 0;
+      yearsWithContent(subjectId, 'ce').length > 0 ||
+      yearsWithContent(subjectId, 'rt').length > 0;
   }
 
-  function contentFor(subjectId, formatId, year, variant) {
-    var loaded = variantContent(subjectId, formatId, year, variant);
+  function contentFor(subjectId, formatId, year, variant, stage) {
+    var loaded = variantContent(subjectId, formatId, year, variant, stage);
     if (loaded) return loaded;
+
+    if (formatId === 'rt') {
+      return null;
+    }
 
     // Совместимость со старым кэшем: там весь предмет лежал одним файлом.
     var byYear = contentRoot(subjectId);
@@ -152,20 +289,33 @@
   /* Структура варианта по самим заданиям: нужна для старых лет,
      где официальной таблицы перевода нет, а бланк должен совпадать
      с реальным вариантом. */
-  function contentStructure(subjectId, formatId, year, variant) {
-    var byYear = contentIndex(subjectId);
-    var byFormat = byYear && byYear[String(year)];
-    var byVariant = byFormat && byFormat[formatId];
-    var meta = byVariant && byVariant[String(variant)];
-    if (meta && (meta.a || meta.b)) {
-      return {
-        a: Number(meta.a) || 0,
-        b: Number(meta.b) || 0,
-        options: Number(meta.options) || 5
-      };
+  function contentStructure(subjectId, formatId, year, variant, stage) {
+    if (formatId === 'rt') {
+      var rt = rtIndex(subjectId);
+      var rtMeta = rt && rt[String(year)] && rt[String(year)][String(stage)] &&
+        rt[String(year)][String(stage)][String(variant)];
+      if (rtMeta && (rtMeta.a || rtMeta.b)) {
+        return {
+          a: Number(rtMeta.a) || 0,
+          b: Number(rtMeta.b) || 0,
+          options: Number(rtMeta.options) || 5
+        };
+      }
+    } else {
+      var byYear = contentIndex(subjectId);
+      var byFormat = byYear && byYear[String(year)];
+      var byVariant = byFormat && byFormat[formatId];
+      var meta = byVariant && byVariant[String(variant)];
+      if (meta && (meta.a || meta.b)) {
+        return {
+          a: Number(meta.a) || 0,
+          b: Number(meta.b) || 0,
+          options: Number(meta.options) || 5
+        };
+      }
     }
 
-    var content = contentFor(subjectId, formatId, year, variant);
+    var content = contentFor(subjectId, formatId, year, variant, stage);
     if (!content || !content.length) return null;
 
     var a = 0;
@@ -187,8 +337,8 @@
 
   /* Структура бланка: профиль года, затем задания варианта,
      затем запасной вариант из реестра предметов. */
-  function structure(subjectId, year, formatId, variant) {
-    var prof = profile(subjectId, year);
+  function structure(subjectId, year, formatId, variant, stage) {
+    var prof = profile(subjectId, year, formatId, stage, variant);
     if (prof && prof.structure) {
       return {
         a: prof.structure.partA,
@@ -200,7 +350,7 @@
 
     var subject = getSubject(subjectId);
     var fallbackOptions = (subject && subject.options) || 5;
-    var fromContent = contentStructure(subjectId, formatId, year, variant);
+    var fromContent = contentStructure(subjectId, formatId, year, variant, stage);
     if (fromContent) {
       return {
         a: fromContent.a,
@@ -219,8 +369,8 @@
     };
   }
 
-  function totalTasks(subjectId, year, formatId, variant) {
-    var s = structure(subjectId, year, formatId, variant);
+  function totalTasks(subjectId, year, formatId, variant, stage) {
+    var s = structure(subjectId, year, formatId, variant, stage);
     return s.a + s.b;
   }
 
@@ -236,12 +386,12 @@
   }
 
   /* Структура бланка: задания без текстов, только номера и часть. */
-  function buildQuestions(subjectId, year, formatId, variant) {
-    var s = structure(subjectId, year, formatId, variant);
+  function buildQuestions(subjectId, year, formatId, variant, stage) {
+    var s = structure(subjectId, year, formatId, variant, stage);
     var list = [];
     var i;
 
-    var content = contentFor(subjectId, formatId, year, variant);
+    var content = contentFor(subjectId, formatId, year, variant, stage);
     var media = {};
     if (content) {
       content.forEach(function (task) {
@@ -264,8 +414,14 @@
 
   /* ---------- ключи ответов ---------- */
 
-  function keysFor(subjectId, formatId, year, variant) {
+  function keysFor(subjectId, formatId, year, variant, stage) {
     var bySubject = KEYS[subjectId];
+    if (formatId === 'rt') {
+      var rtFormat = bySubject && bySubject.rt;
+      var rtYears = rtFormat && rtFormat[String(year)];
+      var rtStages = rtYears && rtYears[String(stage)];
+      return (rtStages && rtStages[String(variant)]) || null;
+    }
     var byFormat = bySubject && bySubject[formatId];
     var byYear = byFormat && byFormat[String(year)];
     var entry = (byYear && byYear[String(variant)]) || null;
@@ -282,12 +438,27 @@
     return null;
   }
 
-  function variantStatus(subjectId, formatId, year, variant) {
-    var keys = keysFor(subjectId, formatId, year, variant);
+  function variantStatus(subjectId, formatId, year, variant, stage) {
+    var keys = keysFor(subjectId, formatId, year, variant, stage);
     return keys ? keys.status : 'missing';
   }
 
-  function variantsFor(subjectId, formatId, year) {
+  function variantsFor(subjectId, formatId, year, stage) {
+    if (formatId === 'rt') {
+      var rt = rtIndex(subjectId);
+      var rtStages = rt && rt[String(year)];
+      var variants = rtStages && rtStages[String(stage)];
+      if (variants) {
+        return Object.keys(variants).map(Number).sort(function (a, b) { return a - b; });
+      }
+      var keysRt = KEYS[subjectId] && KEYS[subjectId].rt;
+      var keysStages = keysRt && keysRt[String(year)];
+      var keysVariants = keysStages && keysStages[String(stage)];
+      if (keysVariants) {
+        return Object.keys(keysVariants).map(Number).sort(function (a, b) { return a - b; });
+      }
+      return [];
+    }
     var years = contentIndex(subjectId) || contentRoot(subjectId);
     var byFormat = years && years[String(year)] && years[String(year)][formatId];
     if (byFormat) {
@@ -352,8 +523,10 @@
 
     if (best) return best;
 
-    var years = yearsFor(subjectId, 'ct');
-    return { format: 'ct', year: years[0] || 2026, variant: 1, weight: 0 };
+    var formats = formatsFor(subjectId);
+    var preferred = formats.indexOf('ct') !== -1 ? 'ct' : formats[0];
+    var years = yearsFor(subjectId, preferred);
+    return { format: preferred, year: years[0] || (preferred === 'rt' ? '2025/26' : 2026), variant: 1, weight: 0 };
   }
 
   /* ---------- расчёт ---------- */
@@ -380,11 +553,11 @@
     var Engine = window.CTEngine;
     if (!Engine) return { available: false, reason: 'engine' };
 
-    var prof = profile(payload.subject, payload.year, payload.format);
+    var prof = profile(payload.subject, payload.year, payload.format, payload.stage, payload.variant);
     if (!prof) return { available: false, reason: 'profile' };
     if (!profileSupports(prof, payload.format)) return { available: false, reason: 'format' };
 
-    var keys = keysFor(payload.subject, payload.format, payload.year, payload.variant);
+    var keys = keysFor(payload.subject, payload.format, payload.year, payload.variant, payload.stage);
     if (!keys) return { available: false, reason: 'keys' };
     if (keys.status === 'incomplete') {
       return {
@@ -395,7 +568,7 @@
       };
     }
 
-    var questions = buildQuestions(payload.subject, payload.year, payload.format, payload.variant);
+    var questions = buildQuestions(payload.subject, payload.year, payload.format, payload.variant, payload.stage);
     var tasks = [];
     var answersA = new Array(questions.length);
     var answersB = new Array(questions.length);
@@ -458,7 +631,9 @@
       uncertain: result.uncertain,
       rows: rows,
       profile: {
-        id: String(payload.year),
+        id: String(payload.year) +
+          (payload.format === 'rt' && payload.stage ? ':' + payload.stage : '') +
+          (payload.format === 'rt' && payload.variant ? ':в' + payload.variant : ''),
         label: prof.label,
         exam: prof.exam,
         sources: prof.sources || []
@@ -497,6 +672,10 @@
   var PREFIX = 'blank:v1:';
 
   function answersKey(params) {
+    if (params.format === 'rt') {
+      return PREFIX + 'answers:' + params.subject + ':rt:' + params.year + ':' +
+        params.stage + ':' + params.variant;
+    }
     return PREFIX + 'answers:' + params.subject + ':' + params.format + ':' + params.year + ':' + params.variant;
   }
 
@@ -540,18 +719,22 @@
   function readLast(subjectId) {
     var data = readJSON(LAST_KEY + subjectId, null);
     if (!data || typeof data !== 'object') return null;
-    if (typeof data.format !== 'string' ||
-        typeof data.year !== 'number' ||
-        typeof data.variant !== 'number') return null;
+    if (!FORMATS[data.format]) return null;
+    if (typeof data.variant !== 'number') return null;
+    if (formatsFor(subjectId).indexOf(data.format) === -1) return null;
+    if (data.format === 'rt') {
+      if (typeof data.year !== 'string' && typeof data.year !== 'number') return null;
+      if (!stageNumber(data.stage)) return null;
+      return { format: 'rt', year: String(data.year), variant: data.variant, stage: Number(data.stage) };
+    }
+    if (typeof data.year !== 'number') return null;
     return { format: data.format, year: data.year, variant: data.variant };
   }
 
   function writeLast(subjectId, state) {
-    writeJSON(LAST_KEY + subjectId, {
-      format: state.format,
-      year: state.year,
-      variant: state.variant
-    });
+    var out = { format: state.format, year: state.year, variant: state.variant };
+    if (state.format === 'rt') out.stage = state.stage;
+    writeJSON(LAST_KEY + subjectId, out);
   }
 
   /* История попыток: последние результаты по предметам. Хранится отдельно
@@ -562,10 +745,17 @@
   function normalizeAttempt(item) {
     if (!item || typeof item !== 'object') return null;
     if (typeof item.subject !== 'string' || !item.subject) return null;
-    if (item.format !== 'ct' && item.format !== 'ce') return null;
-    if (typeof item.year !== 'number' || !isFinite(item.year)) return null;
+    if (!FORMATS[item.format]) return null;
+    if (item.format === 'rt') {
+      if (typeof item.year !== 'string' && typeof item.year !== 'number') return null;
+      if (!stageNumber(item.stage)) return null;
+    } else if (typeof item.year !== 'number' || !isFinite(item.year)) return null;
     if (typeof item.variant !== 'number' || !isFinite(item.variant)) return null;
     if (typeof item.test !== 'number' || !isFinite(item.test)) return null;
+    if (item.format === 'rt') {
+      item.year = String(item.year);
+      item.stage = Number(item.stage);
+    }
     return item;
   }
 
@@ -606,7 +796,7 @@
     var seen = {};
     list.forEach(function (item) {
       if (item.test > best.test) best = item;
-      seen[item.format + ':' + item.year + ':' + item.variant] = true;
+      seen[item.format + ':' + item.year + ':' + (item.stage || '') + ':' + item.variant] = true;
     });
     return {
       attempts: list.length,
@@ -745,14 +935,27 @@
   }
 
   /* Задания одного варианта: грузятся только при открытии бланка. */
-  function loadVariant(subjectId, formatId, year, variant, done) {
+  function loadVariant(subjectId, formatId, year, variant, stage, done) {
+    if (typeof stage === 'function') {
+      done = stage;
+      stage = null;
+    }
     var id = String(subjectId || '');
-    if (!id || !formatId || !year || !variant || contentRoot(id) ||
-        variantContent(id, formatId, year, variant)) {
+    if (!id || !formatId || !year || !variant ||
+        (isStageFormat(formatId) && !stageNumber(stage)) ||
+        contentRoot(id) ||
+        variantContent(id, formatId, year, variant, stage)) {
       done(null);
       return;
     }
-    var src = 'assets/data/' + id + '-' + formatId + '-' + year + '-' + variant + '.js';
+    var name;
+    if (isStageFormat(formatId)) {
+      var safeYear = String(year).replace(/[^0-9a-zA-Z]+/g, '-').replace(/^-+|-+$/g, '');
+      name = id + '-rt-' + safeYear + '-' + stage + '-' + variant + '.js';
+    } else {
+      name = id + '-' + formatId + '-' + year + '-' + variant + '.js';
+    }
+    var src = 'assets/data/' + name;
     if (variantLoading[src]) {
       variantLoading[src].push(done);
       return;
@@ -785,15 +988,19 @@
         return;
       }
       var formatId = params.format;
-      var year = Number(params.year);
+      var isRt = isStageFormat(formatId);
+      var year = isRt ? String(params.year || '') : Number(params.year);
+      var stage = isRt ? stageNumber(params.stage) : null;
       var variant = Number(params.variant);
       if (!formatId || !year || !variant ||
+          (isRt && !stage) ||
           yearsFor(subjectId, formatId).indexOf(year) === -1 ||
-          variantsFor(subjectId, formatId, year).indexOf(variant) === -1) {
+          (isRt && stagesFor(subjectId, formatId, year).indexOf(stage) === -1) ||
+          variantsFor(subjectId, formatId, year, stage).indexOf(variant) === -1) {
         done(null);
         return;
       }
-      loadVariant(subjectId, formatId, year, variant, done);
+      loadVariant(subjectId, formatId, year, variant, stage, done);
     });
   }
 
@@ -808,6 +1015,10 @@
     profile: profile,
     profileSupports: profileSupports,
     yearsFor: yearsFor,
+    formatsFor: formatsFor,
+    stagesFor: stagesFor,
+    stageLabel: stageLabel,
+    stageTitle: stageTitle,
     hasContent: hasContent,
     loadSubject: loadSubject,
     loadVariant: loadVariant,

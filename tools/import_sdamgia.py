@@ -60,7 +60,7 @@ def load_subjects():
             "partA": source.get("partA", parts.get("a", 18)),
             "base": ct,
             # Число заданий по реестру — запасной вариант, когда для года
-            # ещё нет профиля в ct/core/scoring.json (например, у химии).
+            # ещё нет профиля в data/scoring/ (например, у химии).
             "partB": parts.get("b"),
         }
         hosts[subject["id"]] = {"ct": ct, "ce": ce}
@@ -101,7 +101,7 @@ def clean_html(fragment, base):
 
 
 def structure_for(subject, year):
-    """Официальная структура года (ct/core/scoring.json) или None."""
+    """Официальная структура года (агрегат из data/scoring/) или None."""
     path = os.path.join(ROOT, "ct", "core", "scoring.json")
     try:
         with open(path, encoding="utf-8") as fh:
@@ -145,7 +145,7 @@ def split_parts(tasks, expected_a=None):
     """Нумерует задания по частям А и В.
 
     Если для года есть официальная структура (structure.partA в
-    ct/core/scoring.json) или явное --partA, делим по ней. Иначе смотрим на
+    собранном из data/scoring/ профиле) или явное --partA, делим по ней. Иначе смотрим на
     сами задания: у части А есть варианты ответа, у части В их нет. Правило
     верно для химии и обществоведения всех лет (проверено на всех вариантах);
     для предметов со стабильной структурой используется официальное число,

@@ -12,6 +12,7 @@
       "icon": "text",
       "parts": { "a": 18, "b": 22 },
       "options": 5,
+      "formats": ["ct", "ce", "rt"],
       "status": "ready",
       "import": {
         "partA": 18,

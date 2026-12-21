@@ -27,7 +27,7 @@ JSON Schema. Всё, что публикуется, проходит `reviewStat
 ```
 
 - `examType`: `ЦЭ` | `ЦТ` | `РТ`;
-- `scoringProfile` — id профиля из `scoring.json` (год/дата/тип экзамена);
+- `scoringProfile` — id профиля из `data/scoring/` (собран в `ct/core/scoring.json`): год/дата/тип экзамена;
 - `reviewStatus`: `draft` | `needs-review` | `approved` | `rejected`.
 
 ## Задание

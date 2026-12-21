@@ -4555,6 +4555,786 @@
       "n": 20,
       "html": "<p class=\"left_margin\">Длины сторон основания прямоугольного параллелепипеда <nobr>равны <img src=\"https://reshu.by/formula/svg/07/0782c5797f699389edce53fdac651027.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 5 корень из: начало аргумента: 7 конец аргумента \" /> и&#8239;15.</nobr> Диагональ параллелепипеда образует с большей по площади боковой гранью угол <img src=\"https://reshu.by/formula/svg/14/14861af51b2dd3b3276aac654866333f.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" арккосинус дробь: числитель: корень из: начало аргумента: 6 конец аргумента , знаменатель: 3 конец дроби . \" /> Найдите значение выражения <img src=\"https://reshu.by/formula/svg/02/020c2e26900902223be4c2e764445c2a.svg\" class=\"tex\" style=\"vertical-align:-9.6pt\" alt=\" дробь: числитель: 21, знаменатель: синус в квадрате альфа конец дроби , \" /> где&#8239;&alpha;&#8239;&#8239;— угол между диагональю меньшей по площади боковой грани и плоскостью диагонального сечения этого параллелепипеда."
      }
+    ],
+    "3": [
+     {
+      "part": "A",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Найдите количество всех целых чисел, принадлежащих интервалу <img src=\"https://reshu.by/formula/svg/4c/4c3170735db017ad81ee29e725d33568.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка минус 7; логарифм по основанию 2 4 правая круглая скобка .\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "8"
+       },
+       {
+        "n": 2,
+        "text": "7"
+       },
+       {
+        "n": 3,
+        "text": "8"
+       },
+       {
+        "n": 4,
+        "text": "10"
+       },
+       {
+        "n": 5,
+        "text": "6"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Сфера пересечена плоскостью, отстоящей от центра сферы на расстояние <i>b</i>, равное половине радиуса сферы. Найдите диаметр сферы, если <i>b</i>&#8239;&#8239;=&#8239;&#8239;4.",
+      "options": [
+       {
+        "n": 1,
+        "text": "8"
+       },
+       {
+        "n": 2,
+        "text": "11"
+       },
+       {
+        "n": 3,
+        "text": "16"
+       },
+       {
+        "n": 4,
+        "text": "32"
+       },
+       {
+        "n": 5,
+        "text": "12"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Укажите номер пары, которая состоит из тождественно равных выражений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "6 b + 1 и 7 b",
+        "html": "6<i>b</i>&#8239;+&#8239;1 и 7<i>b</i>"
+       },
+       {
+        "n": 2,
+        "text": "4( b –⁠ 3) и 4 b –⁠ 12",
+        "html": "4(<i>b</i>&#8239;–&#8288;&#8239;3) и 4<i>b</i>&#8239;–&#8288;&#8239;12"
+       },
+       {
+        "n": 3,
+        "text": "4 b и 4 + b",
+        "html": "4<i>b</i> и 4&#8239;+&#8239;<i>b</i>"
+       },
+       {
+        "n": 4,
+        "text": "( b –⁠ 1) 2 и b 2 –⁠ 1",
+        "html": "(<i>b</i>&#8239;–&#8288;&#8239;1)<sup>2</sup> и <i>b</i><sup>2</sup>&#8239;–&#8288;&#8239;1"
+       },
+       {
+        "n": 5,
+        "text": "b 2 и 2 b",
+        "html": "<i>b</i><sup>2</sup> и 2<i>b</i>"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Укажите номер рисунка, на котором изображён график функции <img src=\"https://reshu.by/formula/svg/42/42178eb58ccbce702f19b550124422d1.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" y = левая круглая скобка x плюс 2 правая круглая скобка в квадрате минус 3.\" /><p><div class=\"flex-img\"><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16577\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>1)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16578\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>2)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16579\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>3)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16580\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>4)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16581\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>5)</nobr><p></div><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Даны системы неравенств:<p><div class=\"flex-math\"><p><nobr>1)&#8239;<img src=\"https://reshu.by/formula/svg/a6/a6855a04127c2aecb52ad0f9402c9a81.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x меньше 5, x больше или равно 5; конец системы .\" /></nobr><p><nobr>2)&#8239;<img src=\"https://reshu.by/formula/svg/67/67e3e524c7c336873d9939d8e50e86f7.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x меньше минус 5, x меньше или равно 5; конец системы .\" /></nobr><p><nobr>3)&#8239;<img src=\"https://reshu.by/formula/svg/3c/3c969b3adfd65a329ee5d08c21269dd1.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше или равно минус 5, x меньше или равно минус 5; конец системы .\" /></nobr><p><nobr>4)&#8239;<img src=\"https://reshu.by/formula/svg/aa/aa183b8a45d4d1a3ff0bb31caaabe526.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше 5, x меньше 6; конец системы .\" /></nobr><p><nobr>5)&#8239;<img src=\"https://reshu.by/formula/svg/f0/f03dbdc8d3b43f0b920545956fcac1a9.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше 6, x больше или равно 6. конец системы .\" /></nobr><p></div><p class=\"left_margin\">Укажите номер системы неравенств, которая не имеет решений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Укажите номера тех выражений, которые являются одночленами третьей степени.<p><div class=\"flex-math\"><p><nobr>1)&#8239;<img src=\"https://reshu.by/formula/svg/e2/e23638b6376b6ffa679d812fa5a4044d.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 5x в кубе y\" /></nobr><p><nobr>2)&#8239;<img src=\"https://reshu.by/formula/svg/20/20cdf49e7ae0191688a0e1b3e3ff2b89.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 4x в кубе минус 3y\" /></nobr><p><nobr>3)&#8239;<img src=\"https://reshu.by/formula/svg/cd/cdfb6b43e6b48c1d55ed39b798458624.svg\" class=\"tex\" style=\"vertical-align:-10.5pt\" alt=\" дробь: числитель: 6x в степени 4 , знаменатель: y конец дроби \" /></nobr><p><nobr>4)&#8239;<img src=\"https://reshu.by/formula/svg/37/37d69125f5db212dfc3e20e2358fd6a2.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 7x в квадрате y\" /></nobr><p><nobr>5)&#8239;<img src=\"https://reshu.by/formula/svg/dd/dd720b8c03aad8971844f93704045a18.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 3xy умножить на 4y\" /></nobr><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Один пирожок стоит&#8239;1&#8239;р.&#8239;45&#8239;к. Сколько денег (в копейках) останется, если купить наибольшее количество пирожков на&#8239;10&#8239;р.?",
+      "options": [
+       {
+        "n": 1,
+        "text": "70 к."
+       },
+       {
+        "n": 2,
+        "text": "135 к."
+       },
+       {
+        "n": 3,
+        "text": "125 к."
+       },
+       {
+        "n": 4,
+        "text": "110 к."
+       },
+       {
+        "n": 5,
+        "text": "130 к."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/67/67fd96d0544781c39b1fe5ca4fd05406.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" арксинус левая круглая скобка минус дробь: числитель: корень из: начало аргумента: 3 конец аргумента , знаменатель: 2 конец дроби правая круглая скобка плюс арксинус дробь: числитель: 1, знаменатель: 2 конец дроби плюс Пи . \" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/d8/d8eac7ce5146623e21bffd7139a8ee79.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" минус дробь: числитель: 5 Пи , знаменатель: 6 конец дроби \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/c1/c1e448c864109caf42654a87dc406d83.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" минус дробь: числитель: 2 Пи , знаменатель: 4 конец дроби \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b6/b6b6a53c4cfd242c480337702050d289.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: Пи , знаменатель: 2 конец дроби \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e5/e5fe1883e78bd384dbde83cf9901f655.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: 5 Пи , знаменатель: 6 конец дроби \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/8a/8a292fab3ab11a50d7b666494d091a2f.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: 2 Пи , знаменатель: 3 конец дроби \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 9,
+      "html": "<p class=\"left_margin\">Цилиндр получен вращением квадрата вокруг прямой, содержащей одну из его сторон. Найдите объём полученного цилиндра, если площадь квадрата равна&#8239;45.",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/6f/6fe122991a9e4cc111ff4d89b9136312.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 270 корень из: начало аргумента: 5 конец аргумента Пи \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b1/b1ee09e27ae7224177fefb494a991b5c.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 45 Пи \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b1/b115990ebae497a5cffaa78c093e08c5.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 135 корень из: начало аргумента: 5 конец аргумента Пи \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e8/e8b204c5df1e66d557ba3b74f9597912.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 90 Пи \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e2/e2a74197285efcf94cad6b66b53bc55b.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 45 корень из: начало аргумента: 5 конец аргумента Пи \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Функция задана формулой <img src=\"https://reshu.by/formula/svg/c9/c99c434e2a18aebcdd829173d0975dde.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 5 левая круглая скобка x минус 1 правая круглая скобка .\" /> Укажите номера верных утверждений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "областью определения функции является промежуток [1; +∞)"
+       },
+       {
+        "n": 2,
+        "text": "график функции можно получить из графика функции сдвигом его на 1 единицу вправо вдоль оси абсцисс",
+        "html": "график функции можно получить из графика функции <img src=\"https://reshu.by/formula/svg/6a/6a464dcd1267c1d9a38f4cca287c7ed6.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 5 x\" /> сдвигом его на&#8239;1&#8239;единицу вправо вдоль оси абсцисс"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/5c/5c20cb7057ea7793cd4c8468be5eb346.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка 26 правая круглая скобка = 2\" />"
+       },
+       {
+        "n": 4,
+        "text": "график функции можно получить из графика функции сдвигом его на 1 единицу вниз вдоль оси ординат",
+        "html": "график функции можно получить из графика функции <img src=\"https://reshu.by/formula/svg/6a/6a464dcd1267c1d9a38f4cca287c7ed6.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 5 x\" /> сдвигом его на&#8239;1&#8239;единицу вниз вдоль оси ординат"
+       },
+       {
+        "n": 5,
+        "text": "число 1 является нулём функции"
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Для начала каждого из предложений А–&#8288;В подберите его окончание&#8239;1–&#8288;6 так, чтобы получилось верное утверждение.<p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\">НАЧАЛО ПРЕДЛОЖЕНИЯ</div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/5a/5aeace3df7d5a3c8bbafdb2e8d1aabd5.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень 12 степени из: начало аргумента: 27 в степени 4 конец аргумента \" /> равно...<p class=\"left_margin\">Б)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/0b/0b43ada3c316d0150d09fc0b41318b9c.svg\" class=\"tex\" style=\"vertical-align:-9.3pt\" alt=\" корень 4 степени из: начало аргумента: 15 конец аргумента : корень 4 степени из: начало аргумента: дробь: числитель: 15, знаменатель: 16 конец дроби конец аргумента \" /> равно...<p class=\"left_margin\">В)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/de/de60cf9bf0a77741b50f947e971f8c45.svg\" class=\"tex\" style=\"vertical-align:-2.5pt\" alt=\" корень из: начало аргумента: 197 в квадрате минус 28 в квадрате конец аргумента \" /> равно...<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\">ОКОНЧАНИЕ ПРЕДЛОЖЕНИЯ</div><p><div class=\"col_content p_center\"><p class=\"left_margin\">1)&#8239;&#8239;3.<p class=\"left_margin\">2)&#8239;&#8239;27.<p class=\"left_margin\">3)&#8239;&#8239;2.<p class=\"left_margin\">4)&#8239;&#8239;16.<p class=\"left_margin\">5)&#8239;&#8239;195.<p class=\"left_margin\">6)&#8239;&#8239;169.<p></div><p></div><p>"
+     },
+     {
+      "part": "B",
+      "n": 2,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16561\" style=\"float:right;margin:10px;max-width:100%\">Дана треугольная пирамида <i>SABC</i>. Точки <i>M</i> и <i>N</i> лежат на рёбрах <i>SB</i> и <i>SC</i> соответственно, точка <i>K</i> лежит на прямой <i>CA</i> (см.&#8239;рис.). Выберите верные утверждения:<p>&nbsp;</p><p class=\"left_margin\">1)&#8239;&#8239;плоскость <i>MNK</i> пересекает плоскость <i>SBA</i> по прямой <i>MK</i><p class=\"left_margin\">2)&#8239;&#8239;плоскость <i>MAN</i> пересекает плоскость <i>SBA</i> по прямой <i>AM</i><p class=\"left_margin\">3)&#8239;&#8239;плоскость <i>MNK</i> пересекает плоскость <i>MAN</i> по прямой <i>MN</i><p class=\"left_margin\">4)&#8239;&#8239;плоскость <i>SNA</i> пересекает плоскость <i>SAB</i> по прямой <i>SK</i><p class=\"left_margin\">5)&#8239;&#8239;плоскость <i>MNK</i> пересекает плоскость <i>SAC</i> по прямой <i>NA</i><p class=\"left_margin\">6)&#8239;&#8239;плоскость <i>MNK</i> пересекает плоскость <i>SBC</i> по прямой <i>MN</i><p>&nbsp;</p><p class=\"left_margin\">Ответ запишите цифрами (порядок записи цифр не имеет значения). Например: 124."
+     },
+     {
+      "part": "B",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Некоторое количество одинаковых ёлочных шаров можно разложить в коробки, рассчитанные на&#8239;16&#8239;штук, или в коробки, рассчитанные на&#8239;24&#8239;штуки, и все коробки при этом будут заполнены. Сколько всего ёлочных шаров, если известно, что их больше&#8239;150, но меньше&#8239;220?"
+     },
+     {
+      "part": "B",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/63/63c989fd38b032a24b16d3fd151d3c7e.svg\" class=\"tex\" style=\"vertical-align:-11.2pt\" alt=\" 5 в степени левая круглая скобка \\tfrac1 правая круглая скобка логарифм по основанию левая круглая скобка 11 правая круглая скобка 5 минус логарифм по основанию левая круглая скобка 55 правая круглая скобка 5 плюс левая круглая скобка дробь: числитель: 1, знаменатель: 81 конец дроби правая круглая скобка в степени левая круглая скобка минус 0,5 правая круглая скобка минус логарифм по основанию левая круглая скобка 55 правая круглая скобка 11. \" />"
+     },
+     {
+      "part": "B",
+      "n": 5,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16563\" style=\"float:right;margin:10px;max-width:100%\">Дан прямоугольный треугольник <i>BAC</i> <img src=\"https://reshu.by/formula/svg/ee/ee1db982f9399efac3557c4dd8d50770.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка \\angle BAC = 90 градусов правая круглая скобка ,\" /> у которого <i>AB</i>&#8239;&#8239;=&#8239;&#8239;9, <img src=\"https://reshu.by/formula/svg/a7/a7e63581476d6a1fabfd4e7cd3116c8d.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" тангенс \\angle BCA = дробь: числитель: 3, знаменатель: 8 конец дроби \" /> (см.&#8239;рис.). Найдите площадь этого прямоугольного треугольника."
+     },
+     {
+      "part": "B",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Найдите значение выражения&#8239;12&#8239;&middot;&#8239;<i>x</i><sub>0</sub>, где <i>x</i><sub>0</sub>&#8239;&#8239;— корень уравнения <img src=\"https://reshu.by/formula/svg/b4/b43d0bad82144ab2d6f9d8caf7e478de.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 2 в степени левая круглая скобка 2x плюс 14 правая круглая скобка плюс 2 в степени левая круглая скобка 2x плюс 9 правая круглая скобка = 132.\" />"
+     },
+     {
+      "part": "B",
+      "n": 7,
+      "html": "<p class=\"left_margin\">В арифметической прогрессии (<i>a</i><sub><i>n</i></sub>) третий, четвёртый и пятый члены имеют вид: <img src=\"https://reshu.by/formula/svg/e1/e18650386d0acdc656cfe48975adef47.svg\" class=\"tex\" style=\"vertical-align:-2.6pt\" alt=\" a_3 = 3x минус 15\" /> <img src=\"https://reshu.by/formula/svg/44/44e49e27fd8cd51b7f1d39dd20d20d27.svg\" class=\"tex\" style=\"vertical-align:-2.5pt\" alt=\" a_4 = x минус 2;\" /> <img src=\"https://reshu.by/formula/svg/8f/8fa807c6ece02c37d9652189af4e5e66.svg\" class=\"tex\" style=\"vertical-align:-2.6pt\" alt=\" a_5 = 2x минус 19.\" /> Найдите двадцать первый член этой арифметической прогрессии."
+     },
+     {
+      "part": "B",
+      "n": 8,
+      "html": "<p class=\"left_margin\">У некоторой фирмы душевая кабина стоит&#8239;440&#8239;р. и стоимость её установки составляет&#8239;30%&#8239;стоимости кабины. Покупатель имеет скидку&#8239;10% на все товары и услуги этой фирмы. Какую сумму (в копейках) заплатит покупатель за покупку кабины вместе с её установкой у данной фирмы?"
+     },
+     {
+      "part": "B",
+      "n": 9,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16576\" style=\"float:right;margin:10px;max-width:100%\">Нечётная функция <img src=\"https://reshu.by/formula/svg/90/900cb379a9c051ab75381cee3e6ca080.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" y = f левая круглая скобка x правая круглая скобка \" /> определена на отрезке&#8239;[–&#8288;8;&#8239;8]. Её график для <img src=\"https://reshu.by/formula/svg/5b/5b98b55e62eb05849753f4e7c3cce9ff.svg\" class=\"tex\" style=\"vertical-align:-2.4pt\" alt=\"x больше или равно 0\" /> изображён на рисунке. Найдите значение выражения <img src=\"https://reshu.by/formula/svg/65/6571ed486901c4884f506b3bf1a04993.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка минус 8 правая круглая скобка плюс 6f левая круглая скобка минус 5 правая круглая скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 10,
+      "html": "<p class=\"left_margin\">В прямоугольную трапецию вписана окружность. Найдите значение выражения&#8239;2&#8239;&middot;&#8239;<i>S</i>, где <i>S</i>&#8239;&#8239;— площадь трапеции, если большая боковая сторона трапеции равна&#8239;10, а один из углов равен&#8239;150°."
+     },
+     {
+      "part": "B",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Найдите сумму квадратов корней уравнения <img src=\"https://reshu.by/formula/svg/a5/a5aaa82e8e90d1e4be562b8aea55b226.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" логарифм по основанию 3 левая круглая скобка x в квадрате плюс x минус 5 правая круглая скобка = 0.\" />"
+     },
+     {
+      "part": "B",
+      "n": 12,
+      "html": "<p class=\"left_margin\">Для изготовления четырёх одинаковых ложек и трёх одинаковых вилок требуется&#8239;150&#8239;г серебра. Сколько серебра (в граммах) потребуется для изготовления комплекта из одной такой же ложки и одной такой же вилки, если масса трёх таких ложек равна массе четырёх таких вилок? (Считать все ложки одинаковыми по массе и все вилки одинаковыми по массе.)"
+     },
+     {
+      "part": "B",
+      "n": 13,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16567\" style=\"float:right;margin:10px;max-width:100%\">Куб <i>ABCDA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub><i>D</i><sub>1</sub> имеет <nobr>объём&#8239;<img src=\"https://reshu.by/formula/svg/02/02676b5a9965fcd0991fc64291bfd994.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 88 корень из: начало аргумента: 11 конец аргумента .\" /></nobr> Точки <i>M</i> и <i>N</i>&#8239;&#8239;— середины рёбер <i>С</i><sub>1</sub><i>D</i><sub>1</sub> и <i>DD</i><sub>1</sub> соответственно, <i>K</i>&#8239;&in;&#8239;<i>AA</i><sub>1</sub>, <i>KA</i><sub>1</sub>&#8239;:&#8239;<i>KA</i>&#8239;&#8239;=&#8239;&#8239;1&#8239;:&#8239;3 (см.&#8239;рис.). Найдите значение выражения <img src=\"https://reshu.by/formula/svg/55/55b21855d1f8c9c109a01063631b40ca.svg\" class=\"tex\" style=\"vertical-align:-3.1pt\" alt=\" 4 корень из: начало аргумента: 3 конец аргумента умножить на S,\" /> где <i>S</i>&#8239;&#8239;— площадь сечения куба плоскостью, проходящей через точки <i>M</i>, <i>N</i> и <i>K</i>."
+     },
+     {
+      "part": "B",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Найдите произведение наименьшего целого решения на наибольшее целое решение неравенства <img src=\"https://reshu.by/formula/svg/49/49dc0508946ad59c0074c3f8194a7b6b.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 4 в квадрате левая круглая скобка x плюс 3 правая круглая скобка минус 9 меньше 0.\" />"
+     },
+     {
+      "part": "B",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Найдите сумму корней уравнения <img src=\"https://reshu.by/formula/svg/51/510ec5d77c2e1fc31a7ba5c9877ea068.svg\" class=\"tex\" style=\"vertical-align:-9.7pt\" alt=\" корень из: начало аргумента: дробь: числитель: 6 минус x, знаменатель: 6x конец дроби конец аргумента плюс дробь: числитель: 1, знаменатель: 4 конец дроби корень из: начало аргумента: дробь: числитель: 6x, знаменатель: 6 минус x конец дроби конец аргумента = целая часть: 1, дробная часть: числитель: 1, знаменатель: 4 . \" /> В ответ запишите полученный результат, умноженный на&#8239;77."
+     },
+     {
+      "part": "B",
+      "n": 16,
+      "html": "<p class=\"left_margin\">Найдите объём треугольной пирамиды <i>SABC</i>, у которой ребро <i>SC</i> перпендикулярно рёбрам <i>SA</i> и <i>SB</i>, а <i>SA</i>&#8239;&#8239;=&#8239;&#8239;5, <i>SB</i>&#8239;&#8239;=&#8239;&#8239;12, <i>SC</i>&#8239;&#8239;=&#8239;&#8239;18 и <i>AB</i>&#8239;&#8239;=&#8239;&#8239;13."
+     },
+     {
+      "part": "B",
+      "n": 17,
+      "html": "<p class=\"left_margin\">Найдите (в градусах) сумму различных корней уравнения <img src=\"https://reshu.by/formula/svg/e6/e6dc6a39261244b730729b0243d8bca8.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" синус 17x плюс синус 7x = 0\" /> на промежутке&#8239;[–&#8288;50°;&#8239;–&#8288;10°]."
+     },
+     {
+      "part": "B",
+      "n": 18,
+      "html": "<p class=\"left_margin\">Найдите произведение наименьшего целого решения на количество всех целых решений неравенства:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/f1/f141a04adc5116a2c6da9ba737b6f1f7.svg\" class=\"tex\" style=\"vertical-align:-17.6pt\" alt=\" левая круглая скобка корень 3 степени из: начало аргумента: 5 конец аргумента правая круглая скобка в степени левая круглая скобка \\tfrac3x плюс 39 правая круглая скобка 2x меньше или равно дробь: числитель: 25, знаменатель: левая круглая скобка корень из: начало аргумента: 125 конец аргумента правая круглая скобка в степени левая круглая скобка \\tfrac4x правая круглая скобка 3x плюс 39 конец дроби . \" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 19,
+      "html": "<p class=\"left_margin\">Найдите сумму наименьшего и наибольшего значений функции <img src=\"https://reshu.by/formula/svg/e3/e3d123fb9f7d07af88015f78552cd352.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" f левая круглая скобка x правая круглая скобка = 36x плюс дробь: числитель: 16, знаменатель: x конец дроби \" /> на отрезке <img src=\"https://reshu.by/formula/svg/e8/e8565a77074150e0e62c9ab7ff3f0a48.svg\" class=\"tex\" style=\"vertical-align:-11.1pt\" alt=\" левая квадратная скобка минус 4; минус дробь: числитель: 1, знаменатель: 2 конец дроби правая квадратная скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 20,
+      "html": "<p class=\"left_margin\">Длины сторон основания прямоугольного параллелепипеда <nobr>равны <img src=\"https://reshu.by/formula/svg/e7/e7916a573227c9a5292bc02e33d2170d.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 2 корень из: начало аргумента: 13 конец аргумента \" /> и 12.</nobr> Диагональ параллелепипеда образует с меньшей по площади боковой гранью угол <img src=\"https://reshu.by/formula/svg/1a/1a88e2707a7f798480360e77182b1097.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" арккосинус дробь: числитель: корень из: начало аргумента: 85 конец аргумента , знаменатель: 11 конец дроби . \" /> Найдите значение выражения <img src=\"https://reshu.by/formula/svg/35/351e8a2a63e58d5c466203702364ef2b.svg\" class=\"tex\" style=\"vertical-align:-9.6pt\" alt=\" дробь: числитель: 13, знаменатель: синус в квадрате альфа конец дроби , \" /> где&#8239;&alpha;&#8239;&#8239;— угол между диагональю большей по площади боковой грани и плоскостью диагонального сечения этого параллелепипеда."
+     }
+    ],
+    "4": [
+     {
+      "part": "A",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Найдите количество всех целых чисел, принадлежащих интервалу <img src=\"https://reshu.by/formula/svg/f7/f7c386fdfcbc9acd788b60cecd6e5d3a.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" левая круглая скобка минус 3; логарифм по основанию 3 9 правая круглая скобка .\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "6"
+       },
+       {
+        "n": 2,
+        "text": "4"
+       },
+       {
+        "n": 3,
+        "text": "2"
+       },
+       {
+        "n": 4,
+        "text": "5"
+       },
+       {
+        "n": 5,
+        "text": "3"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Сфера пересечена плоскостью, отстоящей от центра сферы на расстояние <i>b</i>, равное половине радиуса сферы. Найдите диаметр сферы, если <img src=\"https://reshu.by/formula/svg/1a/1ae292255b716cbe05d6150272fe80d4.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"b = 6.\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "48"
+       },
+       {
+        "n": 2,
+        "text": "15"
+       },
+       {
+        "n": 3,
+        "text": "12"
+       },
+       {
+        "n": 4,
+        "text": "16"
+       },
+       {
+        "n": 5,
+        "text": "24"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Укажите номер пары, которая состоит из тождественно равных выражений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "6( k –⁠ 4) и 6 k –⁠ 24",
+        "html": "6(<i>k</i>&#8239;–&#8288;&#8239;4) и 6<i>k</i>&#8239;–&#8288;&#8239;24"
+       },
+       {
+        "n": 2,
+        "text": "( k –⁠ 1) 2 и k 2 –⁠ 1",
+        "html": "(<i>k</i>&#8239;–&#8288;&#8239;1)<sup>2</sup> и <i>k</i><sup>2</sup>&#8239;–&#8288;&#8239;1"
+       },
+       {
+        "n": 3,
+        "text": "5 k + 1 и 6 k",
+        "html": "5<i>k</i>&#8239;+&#8239;1 и 6<i>k</i>"
+       },
+       {
+        "n": 4,
+        "text": "k 2 и 2 k",
+        "html": "<i>k</i><sup>2</sup> и 2<i>k</i>"
+       },
+       {
+        "n": 5,
+        "text": "3 k и 3 + k",
+        "html": "3<i>k</i> и 3&#8239;+&#8239;<i>k</i>"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Укажите номер рисунка, на котором изображён график функции <img src=\"https://reshu.by/formula/svg/1b/1bf260f6b438c59784acfb39aa6735aa.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" y = левая круглая скобка x минус 3 правая круглая скобка в квадрате плюс 1.\" /><p><div class=\"flex-img\"><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16618\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>1)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16619\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>2)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16620\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>3)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16622\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>4)</nobr><p></div><p><div><p><img src=\"https://math-ct.sdamgia.ru/get_file?id=16621\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>5)</nobr><p></div><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Даны системы неравенств:<p><div class=\"flex-math\"><p><nobr>1)&#8239;<img src=\"https://reshu.by/formula/svg/0f/0fd859961ba358b75c545a9c6d29f9ef.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x меньше минус 7, x меньше или равно минус 7; конец системы .\" /></nobr><p><nobr>2)&#8239;<img src=\"https://reshu.by/formula/svg/1b/1b1afc32de747c8fb5d9958eb4459a2c.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше 7, x меньше 8; конец системы .\" /></nobr><p><nobr>3)&#8239;<img src=\"https://reshu.by/formula/svg/53/535aff47b3eff09ff25c01a8e63d9374.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x меньше 7, x больше или равно 7; конец системы .\" /></nobr><p><nobr>4)&#8239;<img src=\"https://reshu.by/formula/svg/bd/bdce848d6b6f8deec01390927bf06387.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше 8, x больше или равно 8; конец системы .\" /></nobr><p><nobr>5)&#8239;<img src=\"https://reshu.by/formula/svg/4a/4a6878d3809fc46ab54fe2c1b2531bf4.svg\" class=\"tex\" style=\"vertical-align:-14.4pt\" alt=\" система выражений x больше или равно минус 7, x меньше или равно минус 7. конец системы .\" /></nobr><p></div><p class=\"left_margin\">Укажите номер системы неравенств, которая не имеет решений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Укажите номера тех выражений, которые являются одночленами третьей степени.<p><div class=\"flex-math\"><p><nobr>1)&#8239;<img src=\"https://reshu.by/formula/svg/7c/7cd46869aac81e9e97ffb21a4092243e.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 9m в квадрате n\" /></nobr><p><nobr>2)&#8239;<img src=\"https://reshu.by/formula/svg/ab/ab02edaaac6e6d3b1f86b9c589272a2a.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: 8m в степени 7 , знаменатель: n конец дроби \" /></nobr><p><nobr>3)&#8239;<img src=\"https://reshu.by/formula/svg/16/165755ab5d417d92180c1410d773c437.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 3mn умножить на 5n\" /></nobr><p><nobr>4)&#8239;<img src=\"https://reshu.by/formula/svg/b5/b50a363477d07ddff105eff74dcedaa6.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 2m в кубе плюс 3n\" /></nobr><p><nobr>5)&#8239;<img src=\"https://reshu.by/formula/svg/c3/c3e114430e1d885eb0a65d51eac77d8d.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" минус 5m в кубе n\" /></nobr><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Один пирожок стоит&#8239;1&#8239;р.&#8239;35&#8239;к. Сколько денег (в копейках) останется, если купить наибольшее количество пирожков на&#8239;8&#8239;р.?",
+      "options": [
+       {
+        "n": 1,
+        "text": "108 к."
+       },
+       {
+        "n": 2,
+        "text": "127 к."
+       },
+       {
+        "n": 3,
+        "text": "60 к."
+       },
+       {
+        "n": 4,
+        "text": "125 к."
+       },
+       {
+        "n": 5,
+        "text": "115 к."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/2e/2eacb1336c3e15f0b237038e84ff7cf9.svg\" class=\"tex\" style=\"vertical-align:-11.2pt\" alt=\" арксинус левая круглая скобка минус дробь: числитель: 1, знаменатель: 2 конец дроби правая круглая скобка плюс арксинус дробь: числитель: корень из: начало аргумента: 2 конец аргумента , знаменатель: 2 конец дроби плюс Пи . \" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/40/4024ed49094990632d82505e330ed8e5.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" минус дробь: числитель: 2 Пи , знаменатель: 3 конец дроби \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/5f/5f531a2f68cd3ca4caed4e21b9019508.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" минус дробь: числитель: 13 Пи , знаменатель: 12 конец дроби \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/0c/0c48f64073605c9cec8bfc7ef095b8e3.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: 13 Пи , знаменатель: 12 конец дроби \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b6/b6b6a53c4cfd242c480337702050d289.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: Пи , знаменатель: 2 конец дроби \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e5/e5fe1883e78bd384dbde83cf9901f655.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: 5 Пи , знаменатель: 6 конец дроби \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 9,
+      "html": "<p class=\"left_margin\">Цилиндр получен вращением квадрата вокруг прямой, содержащей одну из его сторон. Найдите объём полученного цилиндра, если площадь квадрата равна&#8239;63.",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/cf/cf295f39cd7a8a1f85acde2a142767ba.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 63 Пи \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/2c/2ca78d7b82d579ea89d98e82ef31023a.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 189 корень из: начало аргумента: 7 конец аргумента Пи \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/ee/eeeba647decf03e610b2bff7a27ff16c.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 126 Пи \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/f9/f91204d028ebbcfc84f7cd59bc861ad2.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 378 корень из: начало аргумента: 7 конец аргумента Пи \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e2/e23e036212bd6ea1202b5c29bf928fa4.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 63 корень из: начало аргумента: 7 конец аргумента Пи \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Функция задана формулой <img src=\"https://reshu.by/formula/svg/69/69166b13d68128b52609af09397e4f25.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 4 левая круглая скобка x плюс 2 правая круглая скобка .\" /> Укажите номера верных утверждений.",
+      "options": [
+       {
+        "n": 1,
+        "text": "график функции можно получить из графика функции сдвигом его на 2 единицы вверх вдоль оси ординат",
+        "html": "график функции можно получить из графика функции <img src=\"https://reshu.by/formula/svg/ea/eabf038484bd880ff0e53cb894875740.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 4 x\" /> сдвигом его на&#8239;2&#8239;единицы вверх вдоль оси ординат"
+       },
+       {
+        "n": 2,
+        "text": "число –⁠2 является нулём функции"
+       },
+       {
+        "n": 3,
+        "text": "график функции можно получить из графика функции сдвигом его на 2 единицы влево вдоль оси абсцисс",
+        "html": "график функции можно получить из графика функции <img src=\"https://reshu.by/formula/svg/ea/eabf038484bd880ff0e53cb894875740.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = логарифм по основанию 4 x\" /> сдвигом его на&#8239;2&#8239;единицы влево вдоль оси абсцисс"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/d7/d7fc89ab62582d7c363a1643abe880b5.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка 14 правая круглая скобка = 2\" />"
+       },
+       {
+        "n": 5,
+        "text": "областью определения функции является промежуток [–⁠2; +∞)"
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Для начала каждого из предложений А–&#8288;В подберите его окончание&#8239;1–&#8288;6 так, чтобы получилось верное утверждение.<p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\">НАЧАЛО ПРЕДЛОЖЕНИЯ</div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/9f/9ff6d9fa3852b588ba3ea20d21014555.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень 21 степени из: начало аргумента: 64 в степени 7 конец аргумента \" /> равно...<p class=\"left_margin\">Б)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/a0/a048d40607b3dd4ab229771464c99cc3.svg\" class=\"tex\" style=\"vertical-align:-9.4pt\" alt=\" корень 4 степени из: начало аргумента: 79 конец аргумента : корень 4 степени из: начало аргумента: дробь: числитель: 79, знаменатель: 81 конец дроби конец аргумента \" /> равно...<p class=\"left_margin\">В)&#8239;&#8239;Значение выражения <img src=\"https://reshu.by/formula/svg/7a/7a95ae60c965b979adfa3bd1b00b6b1c.svg\" class=\"tex\" style=\"vertical-align:-2.5pt\" alt=\" корень из: начало аргумента: 205 в квадрате минус 84 в квадрате конец аргумента \" /> равно...<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\">ОКОНЧАНИЕ ПРЕДЛОЖЕНИЯ</div><p><div class=\"col_content p_center\"><p class=\"left_margin\">1)&#8239;&#8239;121.<p class=\"left_margin\">2)&#8239;&#8239;3.<p class=\"left_margin\">3)&#8239;&#8239;81.<p class=\"left_margin\">4)&#8239;&#8239;187.<p class=\"left_margin\">5)&#8239;&#8239;4.<p class=\"left_margin\">6)&#8239;&#8239;64.<p></div><p></div><p>"
+     },
+     {
+      "part": "B",
+      "n": 2,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16623\" style=\"float:right;margin:10px;max-width:100%\">Дана треугольная пирамида <i>SABC</i>. Точки <i>M</i> и <i>N</i> лежат на рёбрах <i>SB</i> и <i>SC</i> соответственно, точка <i>K</i> лежит на прямой <i>BA</i> (см.&#8239;рис.). Выберите верные утверждения:<p>&nbsp;</p><p class=\"left_margin\">1)&#8239;&#8239;плоскость <i>NMK</i> пересекает плоскость <i>SBC</i> по прямой <i>MN</i><p class=\"left_margin\">2)&#8239;&#8239;плоскость <i>NMK</i> пересекает плоскость <i>SBA</i> по прямой <i>MA</i><p class=\"left_margin\">3)&#8239;&#8239;плоскость <i>MAN</i> пересекает плоскость <i>SAC</i> по прямой <i>AN</i><p class=\"left_margin\">4)&#8239;&#8239;плоскость <i>NMK</i> пересекает плоскость <i>SAC</i> по прямой <i>NK</i><p class=\"left_margin\">5)&#8239;&#8239;плоскость <i>NMK</i> пересекает плоскость <i>MAN</i> по прямой <i>MN</i><p class=\"left_margin\">6)&#8239;&#8239;плоскость <i>SMA</i> пересекает плоскость <i>SAC</i> по прямой <i>SK</i><p>&nbsp;</p><p class=\"left_margin\">Ответ запишите цифрами (порядок записи цифр не имеет значения). Например: 124."
+     },
+     {
+      "part": "B",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Некоторое количество одинаковых ёлочных шаров можно разложить в коробки, рассчитанные на&#8239;12&#8239;штук, или в коробки, рассчитанные на&#8239;18&#8239;штук, и все коробки при этом будут заполнены. Сколько всего ёлочных шаров, если известно, что их больше&#8239;100, но меньше&#8239;140?"
+     },
+     {
+      "part": "B",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/0b/0be29c805463bea7d440fb82753b5d67.svg\" class=\"tex\" style=\"vertical-align:-11.2pt\" alt=\" 7 в степени левая круглая скобка \\tfrac1 правая круглая скобка логарифм по основанию 4 7 минус логарифм по основанию левая круглая скобка 28 правая круглая скобка 7 плюс левая круглая скобка дробь: числитель: 1, знаменатель: 169 конец дроби правая круглая скобка в степени левая круглая скобка минус 0,5 правая круглая скобка минус логарифм по основанию левая круглая скобка 28 правая круглая скобка 4. \" />"
+     },
+     {
+      "part": "B",
+      "n": 5,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16624\" style=\"float:right;margin:10px;max-width:100%\">Дан прямоугольный треугольник <i>ABC</i> <img src=\"https://reshu.by/formula/svg/44/4471103bf1d97e8e8b1becd93dc49f17.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка \\angle ABC = 90 градусов правая круглая скобка ,\" /> у которого <i>AB</i>&#8239;&#8239;=&#8239;&#8239;10, <img src=\"https://reshu.by/formula/svg/75/7589036d73ab861ce7614519bcc5fed8.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" тангенс \\angle ACB = дробь: числитель: 5, знаменатель: 7 конец дроби \" /> (см.&#8239;рис.). Найдите площадь этого прямоугольного треугольника."
+     },
+     {
+      "part": "B",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Найдите значение выражения&#8239;4&#8239;&middot;&#8239;<i>x</i><sub>0</sub>, где <i>x</i><sub>0</sub>&#8239;&#8239;— корень уравнения <img src=\"https://reshu.by/formula/svg/55/55f6cec09cbe937108905a8497c9aae9.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 5 в степени левая круглая скобка 2x плюс 12 правая круглая скобка минус 5 в степени левая круглая скобка 2x плюс 10 правая круглая скобка = 120.\" />"
+     },
+     {
+      "part": "B",
+      "n": 7,
+      "html": "<p class=\"left_margin\">В арифметической прогрессии (<i>a</i><sub><i>n</i></sub>) четвёртый, пятый и шестой члены имеют вид: <img src=\"https://reshu.by/formula/svg/35/354ddff0e1d6acbed8e99b503dd61deb.svg\" class=\"tex\" style=\"vertical-align:-2.5pt\" alt=\" a_4 = 3x минус 10;\" /> <img src=\"https://reshu.by/formula/svg/b1/b14bef7032a701c78f0dafc7ad508c07.svg\" class=\"tex\" style=\"vertical-align:-2.6pt\" alt=\" a_5 = x плюс 4;\" /> <img src=\"https://reshu.by/formula/svg/d6/d6836067c1c1568ef5ae65c692bf6a87.svg\" class=\"tex\" style=\"vertical-align:-2.6pt\" alt=\" a_6 = 2x минус 12.\" /> Найдите двадцать первый член этой арифметической прогрессии."
+     },
+     {
+      "part": "B",
+      "n": 8,
+      "html": "<p class=\"left_margin\">У некоторой фирмы душевая кабина стоит&#8239;420&#8239;р. и стоимость её установки составляет&#8239;40%&#8239;стоимости кабины. Покупатель имеет скидку&#8239;10% на все товары и услуги этой фирмы. Какую сумму (в копейках) заплатит покупатель за покупку кабины вместе с её установкой у данной фирмы?"
+     },
+     {
+      "part": "B",
+      "n": 9,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16625\" style=\"float:right;margin:10px;max-width:100%\">Нечётная функция <img src=\"https://reshu.by/formula/svg/90/900cb379a9c051ab75381cee3e6ca080.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" y = f левая круглая скобка x правая круглая скобка \" /> определена на отрезке&#8239;[–&#8288;7;&#8239;7]. Её график для <img src=\"https://reshu.by/formula/svg/5a/5a5d4538db6a689342ec8fac26bd6488.svg\" class=\"tex\" style=\"vertical-align:-2.4pt\" alt=\" x меньше или равно 0\" /> изображён на рисунке. Найдите значение выражения <img src=\"https://reshu.by/formula/svg/59/59871b9de17120955dd95b3eb6b553e1.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка 5 правая круглая скобка минус 4f левая круглая скобка 6 правая круглая скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 10,
+      "html": "<p class=\"left_margin\">В прямоугольную трапецию вписана окружность. Найдите значение выражения&#8239;2&#8239;&middot;&#8239;<i>S</i>, где <i>S</i>&#8239;&#8239;— площадь трапеции, если большая боковая сторона трапеции равна&#8239;22, а один из углов равен&#8239;150°."
+     },
+     {
+      "part": "B",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Найдите сумму квадратов корней уравнения <img src=\"https://reshu.by/formula/svg/10/103ea72a655912b8e697f7690391d018.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" логарифм по основанию 6 левая круглая скобка x в квадрате плюс 5x минус 13 правая круглая скобка = 0.\" />"
+     },
+     {
+      "part": "B",
+      "n": 12,
+      "html": "<p class=\"left_margin\">Для изготовления пяти одинаковых ложек и четырех одинаковых вилок требуется&#8239;164&#8239;г серебра. Сколько серебра (в граммах) потребуется для изготовления комплекта из одной такой же ложки и одной такой же вилки, если масса четырех таких ложек равна массе пяти таких вилок? (Считать все ложки одинаковыми по массе и все вилки одинаковыми по массе.)"
+     },
+     {
+      "part": "B",
+      "n": 13,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16626\" style=\"float:right;margin:10px;max-width:100%\">Куб <i>ABCDA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub><i>D</i><sub>1</sub> имеет <nobr>объём&#8239;<img src=\"https://reshu.by/formula/svg/82/8203ace29a178a3c83b191dd95d0186c.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 24 корень из: начало аргумента: 3 конец аргумента .\" /></nobr> Точки <i>M</i> и <i>N</i>&#8239;&#8239;— середины рёбер <i>CD</i> и <i>BC</i> соответственно, <i>K</i>&#8239;&in;&#8239;<i>D</i><sub>1</sub><i>C</i><sub>1</sub>, <i>KC</i><sub>1</sub>&#8239;:&#8239;<i>KD</i><sub>1</sub>&#8239;&#8239;=&#8239;&#8239;1&#8239;:&#8239;3 (см.&#8239;рис.). Найдите значение выражения <img src=\"https://reshu.by/formula/svg/55/55b21855d1f8c9c109a01063631b40ca.svg\" class=\"tex\" style=\"vertical-align:-3.1pt\" alt=\" 4 корень из: начало аргумента: 3 конец аргумента умножить на S,\" /> где <i>S</i>&#8239;&#8239;— площадь сечения куба плоскостью, проходящей через точки <i>M</i>, <i>N</i> и <i>K</i>."
+     },
+     {
+      "part": "B",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Найдите произведение наименьшего целого решения на наибольшее целое решение неравенства <img src=\"https://reshu.by/formula/svg/cc/cc569a765db94427bc670613c7541708.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" логарифм по основанию 3 в квадрате левая круглая скобка x плюс 7 правая круглая скобка минус 16 меньше 0.\" />"
+     },
+     {
+      "part": "B",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Найдите сумму корней уравнения <img src=\"https://reshu.by/formula/svg/68/68b38a40e9d147d536d13c73d35429c3.svg\" class=\"tex\" style=\"vertical-align:-9.8pt\" alt=\" корень из: начало аргумента: дробь: числитель: 2 минус x, знаменатель: 2x конец дроби конец аргумента плюс дробь: числитель: 1, знаменатель: 7 конец дроби корень из: начало аргумента: дробь: числитель: 2x, знаменатель: 2 минус x конец дроби конец аргумента = целая часть: 1, дробная часть: числитель: 1, знаменатель: 7 . \" /> В ответ запишите полученный результат, умноженный на&#8239;51."
+     },
+     {
+      "part": "B",
+      "n": 16,
+      "html": "<p class=\"left_margin\">Найдите объём треугольной пирамиды <i>SABC</i>, у которой ребро <i>SA</i> перпендикулярно рёбрам <i>SB</i> и <i>SC</i>, а <i>SB</i>&#8239;&#8239;=&#8239;&#8239;12, <i>SC</i>&#8239;&#8239;=&#8239;&#8239;16, <i>SA</i>&#8239;&#8239;=&#8239;&#8239;4 и <i>BC</i>&#8239;&#8239;=&#8239;&#8239;20."
+     },
+     {
+      "part": "B",
+      "n": 17,
+      "html": "<p class=\"left_margin\">Найдите (в градусах) сумму различных корней уравнения <img src=\"https://reshu.by/formula/svg/47/47903543eded3ff7051419e45add91da.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" синус 18x плюс синус 12x = 0\" /> на промежутке&#8239;[–&#8288;45°;&#8239;–&#8288;10°]."
+     },
+     {
+      "part": "B",
+      "n": 18,
+      "html": "<p class=\"left_margin\">Найдите произведение наименьшего целого решения на количество всех целых решений неравенства:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/b0/b0257221fba3414a91b0abdedf8c5323.svg\" class=\"tex\" style=\"vertical-align:-17.7pt\" alt=\" левая круглая скобка корень 3 степени из: начало аргумента: 81 конец аргумента правая круглая скобка в степени левая круглая скобка \\tfrac3x плюс 42 правая круглая скобка 8x меньше или равно дробь: числитель: 9, знаменатель: левая круглая скобка корень из: начало аргумента: 27 конец аргумента правая круглая скобка в степени левая круглая скобка \\tfrac4x правая круглая скобка 3x плюс 42 конец дроби . \" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 19,
+      "html": "<p class=\"left_margin\">Найдите сумму наименьшего и наибольшего значений функции <img src=\"https://reshu.by/formula/svg/52/52129411c722732e521cc90875c7a4ac.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" f левая круглая скобка x правая круглая скобка = 9x плюс дробь: числитель: 4, знаменатель: x конец дроби \" /> на отрезке <img src=\"https://reshu.by/formula/svg/d7/d7e06ddd5417028f2d14084fdcfe7b66.svg\" class=\"tex\" style=\"vertical-align:-11.1pt\" alt=\" левая квадратная скобка минус 2; минус дробь: числитель: 1, знаменатель: 3 конец дроби правая квадратная скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 20,
+      "html": "<p class=\"left_margin\">Длины сторон основания прямоугольного параллелепипеда <nobr>равны <img src=\"https://reshu.by/formula/svg/aa/aa2d70b3c852e15e623d122f372f78c7.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 4 корень из: начало аргумента: 7 конец аргумента \" /> и&#8239;12.</nobr> Диагональ параллелепипеда образует с большей по площади боковой гранью угол <img src=\"https://reshu.by/formula/svg/25/25f85c15588eacdae709d57bc97482e1.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" арккосинус дробь: числитель: корень из: начало аргумента: 53 конец аргумента , знаменатель: 9 конец дроби . \" /> Найдите значение выражения <img src=\"https://reshu.by/formula/svg/02/025ab63bd26e576d7990bc39d44700bf.svg\" class=\"tex\" style=\"vertical-align:-9.6pt\" alt=\" дробь: числитель: 14, знаменатель: синус в квадрате альфа конец дроби , \" /> где&#8239;&alpha;&#8239;&#8239;— угол между диагональю меньшей по площади боковой грани и плоскостью диагонального сечения этого параллелепипеда."
+     }
     ]
    },
    "ce": {
@@ -4948,6 +5728,398 @@
       "part": "B",
       "n": 20,
       "html": "<p class=\"left_margin\">В прямой треугольной призме <i>ABCA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub> грань <i>BB</i><sub>1</sub><i>C</i><sub>1</sub><i>C</i> является квадратом, а в основании лежит прямоугольный треугольник <i>BAC</i> <img src=\"https://reshu.by/formula/svg/ee/ee1db982f9399efac3557c4dd8d50770.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка \\angle BAC = 90 градусов правая круглая скобка ,\" /> у которого <img src=\"https://reshu.by/formula/svg/86/86e173f203980bc2ce8ff4dc82498e29.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" AB = корень из: начало аргумента: 7 конец аргумента ,\" /> <img src=\"https://reshu.by/formula/svg/43/4319cbaeb418e17db9cd2b78acfb9814.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" тангенс \\angle ACB = дробь: числитель: корень из: начало аргумента: 7 конец аргумента , знаменатель: 2 конец дроби . \" /> Точка <i>K</i> является серединой ребра <i>AC</i>. Точки <i>M</i> и <i>N</i> лежат на рёбрах <i>BB</i><sub>1</sub> и <i>B</i><sub>1</sub><i>C</i><sub>1</sub> соответственно так, что <i>B</i><sub>1</sub><i>M</i>&#8239;&#8239;=&#8239;&#8239;<i>B</i><sub>1</sub><i>N</i>. Найдите значение выражения <img src=\"https://reshu.by/formula/svg/fa/fa00d869c060c0dc4fec1835c669579a.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" дробь: числитель: 169, знаменатель: косинус в квадрате альфа конец дроби , \" /> где&#8239;&alpha;&#8239;&#8239;— угол между прямыми <i>MN</i> и&#8239;<i>C</i><sub>1</sub><i>K</i>."
+     }
+    ],
+    "1": [
+     {
+      "part": "A",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Наибольший остаток, который может получиться при делении натурального числа на&#8239;16, равен:",
+      "options": [
+       {
+        "n": 1,
+        "text": "16"
+       },
+       {
+        "n": 2,
+        "text": "99"
+       },
+       {
+        "n": 3,
+        "text": "7"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "15"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 2,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16056\" style=\"float:right;margin:10px;max-width:100%\">На рисунке изображены две окружности с центрами в точках <i>A</i> и <i>B</i>, радиусы которых равны&#8239;6. Найдите длину отрезка <i>AB</i>, если <i>MK</i>&#8239;&#8239;=&#8239;&#8239;21.",
+      "options": [
+       {
+        "n": 1,
+        "text": "14"
+       },
+       {
+        "n": 2,
+        "text": "8"
+       },
+       {
+        "n": 3,
+        "text": "9"
+       },
+       {
+        "n": 4,
+        "text": "12"
+       },
+       {
+        "n": 5,
+        "text": "15"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Укажите номер выражения, которое является одночленом.",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/61/61143ef78f107f59ef83d6a6e075a2f3.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" корень из: начало аргумента: 3 конец аргумента xy в кубе ;\" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/cf/cff5dc7b398a97f9e6e847005b86a87d.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 3y плюс 8;\" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/0c/0cc0c3d4f81740c2e94cc29f010b8b96.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" 2x в степени левая круглая скобка минус 3 правая круглая скобка ;\" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/31/313b30cfed6a453cb648c6633cef3103.svg\" class=\"tex\" style=\"vertical-align:-10.5pt\" alt=\" дробь: числитель: 8x, знаменатель: y в кубе конец дроби ; \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/d9/d9d10bca4753ef6405ea9e03c072562e.svg\" class=\"tex\" style=\"vertical-align:-4.1pt\" alt=\" корень из: начало аргумента: xy конец аргумента \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Среди <nobr>чисел 10; 6; 8; 7; 9</nobr> укажите то, которое является решением неравенства <img src=\"https://reshu.by/formula/svg/f4/f441c157de6d3faa536977b1304c3665.svg\" class=\"tex\" style=\"vertical-align:-9.3pt\" alt=\" дробь: числитель: 3, знаменатель: x минус 7 конец дроби меньше или равно 0. \" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "10"
+       },
+       {
+        "n": 2,
+        "text": "6"
+       },
+       {
+        "n": 3,
+        "text": "8"
+       },
+       {
+        "n": 4,
+        "text": "7"
+       },
+       {
+        "n": 5,
+        "text": "9"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Расположите числа <img src=\"https://reshu.by/formula/svg/4c/4ce1ccb630d47f673dd9191f7acc6551.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента ,\" /> <img src=\"https://reshu.by/formula/svg/5f/5f52ccf7f884c62bbefcbaadcec26f43.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка ,\" /> <img src=\"https://reshu.by/formula/svg/1e/1e85b19ffd768c8993e7c93d42b417b3.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16\" /> в порядке убывания.",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/d4/d485067835d0bc21c8538bb72015a972.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента ;\" /> <img src=\"https://reshu.by/formula/svg/bf/bfe4c8ba707c2fbc1d3bbb9d6eaa7331.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16;\" /> <img src=\"https://reshu.by/formula/svg/8a/8a80eecc016b9b51fa6edecbf29cca98.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b5/b5fbf6817eee3f6e2a9acf5640fec890.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка ;\" /> <img src=\"https://reshu.by/formula/svg/bf/bfe4c8ba707c2fbc1d3bbb9d6eaa7331.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16;\" /> <img src=\"https://reshu.by/formula/svg/a0/a0321990c22002bb30ec9dad0a80d8da.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/b5/b5fbf6817eee3f6e2a9acf5640fec890.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка ;\" /> <img src=\"https://reshu.by/formula/svg/d4/d485067835d0bc21c8538bb72015a972.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента ;\" /> <img src=\"https://reshu.by/formula/svg/1e/1e85b19ffd768c8993e7c93d42b417b3.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16\" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/bf/bfe4c8ba707c2fbc1d3bbb9d6eaa7331.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16;\" /> <img src=\"https://reshu.by/formula/svg/d4/d485067835d0bc21c8538bb72015a972.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента ;\" /> <img src=\"https://reshu.by/formula/svg/8a/8a80eecc016b9b51fa6edecbf29cca98.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/bf/bfe4c8ba707c2fbc1d3bbb9d6eaa7331.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" логарифм по основанию 2 16;\" /> <img src=\"https://reshu.by/formula/svg/b5/b5fbf6817eee3f6e2a9acf5640fec890.svg\" class=\"tex\" style=\"vertical-align:-2.3pt\" alt=\" 2 в степени левая круглая скобка минус 1 правая круглая скобка ;\" /> <img src=\"https://reshu.by/formula/svg/a0/a0321990c22002bb30ec9dad0a80d8da.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень 3 степени из: начало аргумента: 27 конец аргумента \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 6,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16059\" style=\"float:right;margin:10px;max-width:100%\">На рисунке изображён график функции <img src=\"https://reshu.by/formula/svg/b3/b3aee5471dac08b3f9c5f2d9154f27ab.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" y = f левая круглая скобка x правая круглая скобка ,\" /> которая определена на промежутке&#8239;[–&#8288;5;&#8239;6]. Укажите номера верных утверждений.<p>&nbsp;</p><p class=\"left_margin\"><nobr>1)&#8239;<img src=\"https://reshu.by/formula/svg/5e/5e670e3767b9c2172797fbf0017bd617.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка 4 правая круглая скобка = минус 3;\" /></nobr><p class=\"left_margin\"><nobr>2)&#8239;<img src=\"https://reshu.by/formula/svg/b7/b722248fb38e9ad22ee2ce3879186d58.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка минус 4 правая круглая скобка меньше f левая круглая скобка минус 5 правая круглая скобка ;\" /></nobr><p class=\"left_margin\">3)&#8239;&#8239;функция убывает на промежутке&#8239;[–&#8288;4;&#8239;–&#8288;1];<p class=\"left_margin\"><nobr>4)&#8239;<img src=\"https://reshu.by/formula/svg/7e/7ec26b177dcf81e4de9d3f8405081fc6.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка меньше 0\" /></nobr> при <img src=\"https://reshu.by/formula/svg/01/012fbb8796695ae6b7a65292b99f06fa.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" x принадлежит левая круглая скобка минус 4; минус 1 правая круглая скобка \\cup левая круглая скобка 5; 6 правая квадратная скобка ;\" /><p class=\"left_margin\">5)&#8239;&#8239;нулями функции являются <nobr>числа –&#8288;4; –&#8288;1; 5.</nobr>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1;"
+       },
+       {
+        "n": 2,
+        "text": "2;"
+       },
+       {
+        "n": 3,
+        "text": "3;"
+       },
+       {
+        "n": 4,
+        "text": "4;"
+       },
+       {
+        "n": 5,
+        "text": "5."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Зависимость между величинами <i>a</i> и <i>b</i> является обратно пропорциональной. Используя данные таблицы, найдите неизвестное значение величины <i>a</i>.<p>&nbsp;</p><p><table style=\"margin:auto\" width=42%><tr><th style=\"text-align:center\"><i>a</i></th><th style=\"text-align:center\"><i>b</i></th></tr><tr><td style=\"text-align:center\">?</td><td style=\"text-align:center\">102</td></tr><tr><td style=\"text-align:center\">1,7</td><td style=\"text-align:center\">5,1</td></tr></table>",
+      "options": [
+       {
+        "n": 1,
+        "text": "0,085"
+       },
+       {
+        "n": 2,
+        "text": "0,85"
+       },
+       {
+        "n": 3,
+        "text": "1,35"
+       },
+       {
+        "n": 4,
+        "text": "0,56"
+       },
+       {
+        "n": 5,
+        "text": "1,1"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/a3/a3243a0c52a494226f817f037daec1b1.svg\" class=\"tex\" style=\"vertical-align:-3.7pt\" alt=\" левая круглая скобка логарифм по основанию 3 9 правая круглая скобка в кубе .\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "27"
+       },
+       {
+        "n": 2,
+        "text": "9"
+       },
+       {
+        "n": 3,
+        "text": "1"
+       },
+       {
+        "n": 4,
+        "text": "8"
+       },
+       {
+        "n": 5,
+        "text": "6"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 9,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16060\" style=\"float:right;margin:10px;max-width:100%\">К плоскости равнобедренного прямоугольного треугольника <i>BAC</i> <img src=\"https://reshu.by/formula/svg/1c/1c06f5420870dad5a69a3a2b70fa1292.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка \\angle BAC = 90 градусов правая круглая скобка \" /> проведён перпендикуляр <i>SA</i>, <nobr>равный&#8239;<img src=\"https://reshu.by/formula/svg/b2/b2d6cdd429bf634755835d271ec79070.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень из: начало аргумента: 10 конец аргумента .\" /></nobr> Найдите котангенс угла, который образует с плоскостью треугольника <i>BAC</i> прямая <i>SK</i> (точка <i>K</i>&#8239;&#8239;— середина стороны <i>BC</i>), если <img src=\"https://reshu.by/formula/svg/5b/5baaff51fdd996309dd40e052741f998.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" BC = 4 корень из: начало аргумента: 2 конец аргумента .\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/21/215eb2b01159369d0eacba7947aa3add.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 8 корень из: начало аргумента: 3 конец аргумента \" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/f3/f3b665a28dd5b5eeb8568dd6f772b33a.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: 2 корень из: начало аргумента: 5 конец аргумента , знаменатель: 5 конец дроби \" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e2/e2d4d9b7a9670a0dcc266bc350d814a2.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: корень из: начало аргумента: 5 конец аргумента , знаменатель: 2 конец дроби \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/dd/dd01480a89653c57eb76ebfac1144c89.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 4 корень из: начало аргумента: 5 конец аргумента \" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/c9/c9a54e7f6c34be65a6c0de64186abdb8.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: корень из: начало аргумента: 5 конец аргумента , знаменатель: 20 конец дроби \" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Укажите номера неверных неравенств, если известно, что числа <i>x</i> и <i>y</i>&#8239;&#8239;— положительные, <img src=\"https://reshu.by/formula/svg/d3/d3c8369d9db675b5b871728ca77648c9.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\"x минус y = левая круглая скобка минус 1 правая круглая скобка в степени левая круглая скобка 11 правая круглая скобка .\" />",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/5a/5ac16f53c7e17c3797dc97c48d234ea9.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" y плюс 13 больше x плюс 13\" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/80/807a76b8b566a482f02cceac9f934e99.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: 1, знаменатель: 9 конец дроби x меньше дробь: числитель: 1, знаменатель: 9 конец дроби y\" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/49/490b8c150cb49c12ccf12bfaa28c1291.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" x в степени 9 больше y в степени 9 \" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/e5/e5f7edce9eefe3fee2112a316eb3a76e.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" минус 5x больше минус 5y\" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/5e/5e9488af0249c1dd3da0e377447a88cb.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 17 минус x меньше 17 минус y\" />"
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Функция задана формулой <img src=\"https://reshu.by/formula/svg/eb/ebb81ca9b83d0a025601281d739cf7cd.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = x в квадрате минус 4\" /> на множестве действительных чисел <img src=\"https://reshu.by/formula/svg/ab/ab204c682d56251e267b2bcbdec0f4a7.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" R .\" /> Выберите верные утверждения.<p>&nbsp;</p><p class=\"left_margin\">1)&#8239;&#8239;множеством значений функции является промежуток&#8239;[–&#8288;4;&#8239;+&infin;)<p class=\"left_margin\">2)&#8239;&#8239;наименьшее значение функции на области определения равно&#8239;–&#8288;4<p class=\"left_margin\">3)&#8239;&#8239;график функции можно получить из графика функции <img src=\"https://reshu.by/formula/svg/d6/d6953edd7175d86665a17b085e7da922.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = x в квадрате \" /> сдвигом его на&#8239;4&#8239;единицы вправо вдоль оси абсцисс<p class=\"left_margin\">4)&#8239;&#8239;функция является нечётной<p class=\"left_margin\">5)&#8239;&#8239;графику функции принадлежит точка <i>A</i>(–&#8288;2;&#8239;4)<p class=\"left_margin\">6)&#8239;&#8239;график функции пересекается с прямой <i>y</i>&#8239;&#8239;=&#8239;&#8239;4&#8239;в двух точках<p>&nbsp;</p><p class=\"left_margin\">Ответ запишите цифрами (порядок записи цифр не имеет значения). Например: 135."
+     },
+     {
+      "part": "B",
+      "n": 2,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16061\" style=\"float:right;margin:10px;max-width:100%\">Дана прямая треугольная призма <i>ABCA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub>. Точка <i>M</i> является серединой диагонали <i>AC</i><sub>1</sub> грани <i>AA</i><sub>1</sub><i>C</i><sub>1</sub><i>C</i>, точка <i>N</i> является серединой диагонали <i>AB</i><sub>1</sub> грани <i>AA</i><sub>1</sub><i>B</i><sub>1</sub><i>B</i> (см.&#8239;рис.). Выберите верные утверждения:<p>&nbsp;</p><p class=\"left_margin\">1)&#8239;&#8239;прямая <i>MN</i> лежит в плоскости <i>AA</i><sub>1</sub><i>C</i><sub>1</sub><p class=\"left_margin\">2)&#8239;&#8239;прямая <i>MN</i> пересекает прямую <i>A</i><sub>1</sub><i>B</i><sub>1</sub><p class=\"left_margin\">3)&#8239;&#8239;прямые <i>MN</i> и <i>AC</i> являются скрещивающимися<p class=\"left_margin\">4)&#8239;&#8239;прямая <i>MN</i> параллельна плоскости <i>CC</i><sub>1</sub><i>B</i><sub>1</sub><p class=\"left_margin\">5)&#8239;&#8239;прямая <i>MN</i> пересекает плоскость <i>ABC</i><p class=\"left_margin\">6)&#8239;&#8239;прямая <i>MN</i> параллельна прямой <i>BC</i><p>&nbsp;</p><p class=\"left_margin\">Ответ запишите цифрами (порядок записи цифр не имеет значения). Например: 124."
+     },
+     {
+      "part": "B",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Найдите наибольшее натуральное трёхзначное число, кратное&#8239;3, в записи которого есть цифры&#8239;1&#8239;и&#8239;6."
+     },
+     {
+      "part": "B",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/94/946f7ccf6f8e927f172f8d7b2f996f0f.svg\" class=\"tex\" style=\"vertical-align:-11.2pt\" alt=\" 9 умножить на левая круглая скобка 1 минус левая круглая скобка 1 минус 6 в степени левая круглая скобка минус 1 правая круглая скобка правая круглая скобка в степени левая круглая скобка минус 1 правая круглая скобка правая круглая скобка в степени левая круглая скобка минус 1 правая круглая скобка плюс левая круглая скобка дробь: числитель: 1, знаменатель: 5 конец дроби правая круглая скобка в степени левая круглая скобка минус 2 правая круглая скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 5,
+      "html": "<p class=\"left_margin\">В равнобедренном треугольнике угол при основании равен&#8239;30°, длина боковой стороны равна&#8239;5. Найдите квадрат длины основания этого равнобедренного треугольника."
+     },
+     {
+      "part": "B",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/cb/cbb47d1df447c3371bdb21cf0ba5e7aa.svg\" class=\"tex\" style=\"vertical-align:-8.4pt\" alt=\" 18 корень из: начало аргумента: 5 конец аргумента умножить на тангенс дробь: числитель: 3 Пи , знаменатель: 4 конец дроби умножить на синус левая круглая скобка альфа минус бета правая круглая скобка , \" /> если <img src=\"https://reshu.by/formula/svg/f0/f085ba9f257d74c431f33b60a2f877f5.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" синус альфа = дробь: числитель: 2, знаменатель: 3 конец дроби ,\" /> <img src=\"https://reshu.by/formula/svg/25/2521c9eaedb568d01a8b1d2950609ac5.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" косинус бета = дробь: числитель: корень из: начало аргумента: 5 конец аргумента , знаменатель: 3 конец дроби , \" /> <img src=\"https://reshu.by/formula/svg/2e/2e3067690cc9f4d5492e380257e0bdd6.svg\" class=\"tex\" style=\"vertical-align:-8.3pt\" alt=\" альфа принадлежит левая круглая скобка 0; дробь: числитель: Пи , знаменатель: 2 конец дроби правая круглая скобка , \" /> <img src=\"https://reshu.by/formula/svg/e5/e5d3884de4b69c1d6f712bf5279ae91a.svg\" class=\"tex\" style=\"vertical-align:-11.1pt\" alt=\" бета принадлежит левая круглая скобка дробь: числитель: 3 Пи , знаменатель: 2 конец дроби ; 2 Пи правая круглая скобка . \" />"
+     },
+     {
+      "part": "B",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Найдите, при каком значении переменной <i>x</i> последовательность <img src=\"https://reshu.by/formula/svg/06/0645b70f1d9922d6bc0326168832c202.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" x плюс 29,\" /> <img src=\"https://reshu.by/formula/svg/0f/0f1ec68fcfdbe78784bacd24505e49e1.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" x минус 1,\" /> <img src=\"https://reshu.by/formula/svg/37/37267d106b3a2bd44f5f1ff3a505503e.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" x минус 19\" /> будет являться геометрической прогрессией."
+     },
+     {
+      "part": "B",
+      "n": 8,
+      "html": "<p class=\"left_margin\"><img src=\"https://math-ct.sdamgia.ru/get_file?id=16062\" style=\"float:right;margin:10px;max-width:100%\">Аппликация состоит из трёх подобных треугольников (см.&#8239;рис.). Площадь наибольшего треугольника равна&#8239;121,5&#8239;см<sup>2</sup>, а длины сторон каждого из расположенных выше треугольников в&#8239;1,5&#8239;раза меньше длин соответствующих сторон предыдущего треугольника. Найдите значение выражения&#8239;2&#8239;&middot;&#8239;<i>S</i>, где <i>S</i>&#8239;&#8239;— площадь (в см<sup>2</sup>) всей аппликации."
+     },
+     {
+      "part": "B",
+      "n": 9,
+      "html": "<p class=\"left_margin\">Найдите произведение корней уравнения <img src=\"https://reshu.by/formula/svg/dd/dd1e46b671f99e9f659cad26c34f1f39.svg\" class=\"tex\" style=\"vertical-align:-2.5pt\" alt=\" 3 корень из: начало аргумента: 2 конец аргумента минус корень из: начало аргумента: x в квадрате плюс 8x минус 9 конец аргумента = 0.\" />"
+     },
+     {
+      "part": "B",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Дан правильный шестиугольник <i>ABCDEF</i>, у которого диагональ <i>AD</i> <nobr>равна&#8239;<img src=\"https://reshu.by/formula/svg/e1/e1eadebca53b0393f65dd8f85c18f1a4.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 12 корень 4 степени из: начало аргумента: 3 конец аргумента .\" /></nobr> Найдите площадь шестиугольника&#8239;<i>ABCDEF</i>."
+     },
+     {
+      "part": "B",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Найдите произведение корней уравнения <img src=\"https://reshu.by/formula/svg/00/00c57a8fbe7ac9a8cdf10291caa5a1c1.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" логарифм по основанию 4 x умножить на логарифм по основанию 4 дробь: числитель: x, знаменатель: 64 конец дроби = 40. \" /> В ответ запишите полученный результат, умноженный на&#8239;3."
+     },
+     {
+      "part": "B",
+      "n": 12,
+      "html": "<p class=\"left_margin\">Имеется&#8239;54&#8239;кг сплава меди с цинком, содержащего&#8239;55%&#8239;цинка. Сколько меди (в килограммах) необходимо добавить к этому сплаву, чтобы получить сплав, содержащий&#8239;33%&#8239;цинка?"
+     },
+     {
+      "part": "B",
+      "n": 13,
+      "html": "<p class=\"left_margin\">В основании прямой призмы <i>ABCDA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub><i>D</i><sub>1</sub> лежит ромб <i>ABCD</i>, длина стороны которого равна&#8239;8. Расстояния от точки <i>A</i><sub>1</sub> до плоскости основания призмы и до прямой <i>CD</i> равны <nobr>соответственно <img src=\"https://reshu.by/formula/svg/90/9097ad464ca3f4d87bfa261a719ba953.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень из: начало аргумента: 3 конец аргумента \" /> и <img src=\"https://reshu.by/formula/svg/a5/a5bdec3cd8416105394edc3ba324af42.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" корень из: начало аргумента: 39 конец аргумента .\" /></nobr> Найдите значение выражения <img src=\"https://reshu.by/formula/svg/b2/b20fbba0a4fa63c32334a7905c3ec880.svg\" class=\"tex\" style=\"vertical-align:-3.1pt\" alt=\" корень из: начало аргумента: 3 конец аргумента умножить на V,\" /> где <i>V</i>&#8239;&#8239;— объём данной призмы."
+     },
+     {
+      "part": "B",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Найдите (в градусах) наименьший положительный корень уравнения <img src=\"https://reshu.by/formula/svg/b8/b87a1d8badcd8a678d581e2342adf6c1.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" 2 синус левая круглая скобка 31 градусов плюс x правая круглая скобка умножить на синус левая круглая скобка 59 градусов минус x правая круглая скобка = косинус левая круглая скобка 5 Пи правая круглая скобка .\" />"
+     },
+     {
+      "part": "B",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Найдите значение выражения <img src=\"https://reshu.by/formula/svg/f2/f2d0ce637cb09880684213410b369cc4.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" 5 умножить на левая круглая скобка M плюс m правая круглая скобка ,\" /> где <i>M</i>&#8239;&#8239;— наибольшее, а <i>m</i>&#8239;&#8239;— наименьшее значения функции <img src=\"https://reshu.by/formula/svg/e2/e2b5ecaa82c874c5c8c01159f606becf.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" f левая круглая скобка x правая круглая скобка = 5 в степени левая круглая скобка x минус 4 правая круглая скобка \" /> на отрезке&#8239;[3;&#8239;6]."
+     },
+     {
+      "part": "B",
+      "n": 16,
+      "html": "<p class=\"left_margin\">Прямоугольный треугольник, у которого длина гипотенузы <nobr>равна&#8239;<img src=\"https://reshu.by/formula/svg/30/30992e84bcb56d908ce9762c5d97ae56.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\" 6 корень из: начало аргумента: 2 конец аргумента \" /></nobr> и котангенс одного из острых углов <nobr>равен&#8239;<img src=\"https://reshu.by/formula/svg/9c/9cbde00070cca298411bd5c4bff5da3c.svg\" class=\"tex\" style=\"vertical-align:-3.1pt\" alt=\" корень из: начало аргумента: 3 конец аргумента ,\" /></nobr> вращается вокруг прямой, содержащей его меньший катет. Найдите значение выражения <img src=\"https://reshu.by/formula/svg/95/95cb05ac3934ee3093ddaf5120ee0344.svg\" class=\"tex\" style=\"vertical-align:-11.0pt\" alt=\" дробь: числитель: V, знаменатель: корень из: начало аргумента: 2 конец аргумента умножить на Пи конец дроби , \" /> где <i>V</i>&#8239;&#8239;— объём полученного тела."
+     },
+     {
+      "part": "B",
+      "n": 17,
+      "html": "<p class=\"left_margin\">Найдите сумму квадратов корней уравнения <img src=\"https://reshu.by/formula/svg/99/990399e7101ee77952ef61f6b666a50f.svg\" class=\"tex\" style=\"vertical-align:-11.2pt\" alt=\" левая круглая скобка корень из: начало аргумента: 10 конец аргумента плюс 3 правая круглая скобка в степени левая круглая скобка 2x в квадрате плюс 11x минус 7 правая круглая скобка минус левая круглая скобка дробь: числитель: 1, знаменатель: корень из: начало аргумента: 10 конец аргумента плюс 3 конец дроби правая круглая скобка в степени левая круглая скобка 2x минус 3 правая круглая скобка = 0. \" /> В ответ запишите полученный результат, умноженный на&#8239;4."
+     },
+     {
+      "part": "B",
+      "n": 18,
+      "html": "<p class=\"left_margin\">Решите неравенство <img src=\"https://reshu.by/formula/svg/5b/5b8da28d8a7eca5206823a7c6b303d2c.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" 32 минус \\log в квадрате _2 x минус 2 логарифм по основанию 2 левая круглая скобка 16x правая круглая скобка больше или равно 0.\" /> В ответ запишите значение выражения <img src=\"https://reshu.by/formula/svg/de/de456bbed66f9f184163b104c03f36f7.svg\" class=\"tex\" style=\"vertical-align:-3.0pt\" alt=\" 1 минус 48 умножить на n умножить на x_0,\" /> где <i>x</i><sub>0</sub>&#8239;&#8239;— наименьшее решение данного неравенства, <i>n</i>&#8239;&#8239;— количество всех целых решений данного неравенства."
+     },
+     {
+      "part": "B",
+      "n": 19,
+      "html": "<p class=\"left_margin\">Дана функция <img src=\"https://reshu.by/formula/svg/65/65eb15fa9f134a175abb00952d45c258.svg\" class=\"tex\" style=\"vertical-align:-9.3pt\" alt=\" f левая круглая скобка x правая круглая скобка = дробь: числитель: 28 плюс 2x в квадрате , знаменатель: x плюс 6 конец дроби . \" /> Найдите значение выражения <i>a</i>&#8239;&middot;&#8239;<i>n</i>, где <i>a</i>&#8239;&#8239;— сумма точек экстремума данной функции, <i>n</i>&#8239;&#8239;— количество всех целых чисел из промежутков убывания данной функции."
+     },
+     {
+      "part": "B",
+      "n": 20,
+      "html": "<p class=\"left_margin\">В прямой треугольной призме <i>ABCA</i><sub>1</sub><i>B</i><sub>1</sub><i>C</i><sub>1</sub> грань <i>AA</i><sub>1</sub><i>C</i><sub>1</sub><i>C</i> является квадратом, а в основании лежит прямоугольный треугольник <i>ABC</i> <img src=\"https://reshu.by/formula/svg/44/4471103bf1d97e8e8b1becd93dc49f17.svg\" class=\"tex\" style=\"vertical-align:-3.6pt\" alt=\" левая круглая скобка \\angle ABC = 90 градусов правая круглая скобка ,\" /> у которого <img src=\"https://reshu.by/formula/svg/45/4535df44781c2d4cac4cf16bf7e49e2f.svg\" class=\"tex\" style=\"vertical-align:-3.1pt\" alt=\" AB = корень из: начало аргумента: 3 конец аргумента ,\" /> <img src=\"https://reshu.by/formula/svg/a8/a8a195ff8929d055d6379992423477f9.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" тангенс \\angle ACB = дробь: числитель: корень из: начало аргумента: 3 конец аргумента , знаменатель: 2 конец дроби . \" /> Точка <i>K</i> является серединой ребра <i>BC</i>. Точки <i>M</i> и <i>N</i> лежат на рёбрах <i>AA</i><sub>1</sub> и <i>A</i><sub>1</sub><i>C</i><sub>1</sub> соответственно так, что <i>A</i><sub>1</sub><i>M</i>&#8239;&#8239;=&#8239;&#8239;<i>A</i><sub>1</sub><i>N</i>. Найдите значение выражения <img src=\"https://reshu.by/formula/svg/ab/ab730acf7a42ff26ff6003b3ab3e484f.svg\" class=\"tex\" style=\"vertical-align:-8.5pt\" alt=\" дробь: числитель: 81, знаменатель: косинус в квадрате альфа конец дроби , \" /> где&#8239;&alpha;&#8239;&#8239;— угол между прямыми <i>MN</i> и&#8239;<i>C</i><sub>1</sub><i>K</i>."
      }
     ]
    }
@@ -35669,6 +36841,376 @@
         "u": false
        }
       ]
+     },
+     "3": {
+      "status": "ready",
+      "tasks": [
+       {
+        "n": 1,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "A",
+        "a": "45",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "A",
+        "a": "23",
+        "u": false
+       },
+       {
+        "n": 1,
+        "p": "B",
+        "a": "А1Б3В5",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "B",
+        "a": "236|263|326|362|623|632",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "B",
+        "a": "192",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "B",
+        "a": "19",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "B",
+        "a": "108",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "B",
+        "a": "-42",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "B",
+        "a": "-111",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "B",
+        "a": "51480",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "B",
+        "a": "-15",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "B",
+        "a": "75",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "B",
+        "a": "13",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "B",
+        "a": "42",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "B",
+        "a": "66",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "B",
+        "a": "-120",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "B",
+        "a": "402",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "B",
+        "a": "180",
+        "u": false
+       },
+       {
+        "n": 17,
+        "p": "B",
+        "a": "-108",
+        "u": false
+       },
+       {
+        "n": 18,
+        "p": "B",
+        "a": "-156",
+        "u": false
+       },
+       {
+        "n": 19,
+        "p": "B",
+        "a": "-196",
+        "u": false
+       },
+       {
+        "n": 20,
+        "p": "B",
+        "a": "147",
+        "u": false
+       }
+      ]
+     },
+     "4": {
+      "status": "ready",
+      "tasks": [
+       {
+        "n": 1,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "A",
+        "a": "13",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "A",
+        "a": "34",
+        "u": false
+       },
+       {
+        "n": 1,
+        "p": "B",
+        "a": "А5Б2В4",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "B",
+        "a": "135|153|315|351|513|531",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "B",
+        "a": "108",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "B",
+        "a": "16",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "B",
+        "a": "70",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "B",
+        "a": "-18",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "B",
+        "a": "-82",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "B",
+        "a": "52920",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "B",
+        "a": "-10",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "B",
+        "a": "363",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "B",
+        "a": "53",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "B",
+        "a": "36",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "B",
+        "a": "18",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "B",
+        "a": "-438",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "B",
+        "a": "132",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "B",
+        "a": "128",
+        "u": false
+       },
+       {
+        "n": 17,
+        "p": "B",
+        "a": "-102",
+        "u": false
+       },
+       {
+        "n": 18,
+        "p": "B",
+        "a": "-182",
+        "u": false
+       },
+       {
+        "n": 19,
+        "p": "B",
+        "a": "-32",
+        "u": false
+       },
+       {
+        "n": 20,
+        "p": "B",
+        "a": "40",
+        "u": false
+       }
+      ]
      }
     },
     "2024": {
@@ -44696,6 +46238,191 @@
         "n": 20,
         "p": "B",
         "a": "264",
+        "u": false
+       }
+      ]
+     },
+     "1": {
+      "status": "ready",
+      "tasks": [
+       {
+        "n": 1,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "A",
+        "a": "245",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "A",
+        "a": "35",
+        "u": false
+       },
+       {
+        "n": 1,
+        "p": "B",
+        "a": "126|162|216|261|612|621",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "B",
+        "a": "346|364|436|463|634|643",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "B",
+        "a": "861",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "B",
+        "a": "-20",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "B",
+        "a": "75",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "B",
+        "a": "-40",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "B",
+        "a": "46",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "B",
+        "a": "399",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "B",
+        "a": "-27",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "B",
+        "a": "162",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "B",
+        "a": "192",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "B",
+        "a": "36",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "B",
+        "a": "144",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "B",
+        "a": "104",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "B",
+        "a": "126",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "B",
+        "a": "54",
+        "u": false
+       },
+       {
+        "n": 17,
+        "p": "B",
+        "a": "209",
+        "u": false
+       },
+       {
+        "n": 18,
+        "p": "B",
+        "a": "-11",
+        "u": false
+       },
+       {
+        "n": 19,
+        "p": "B",
+        "a": "-168",
+        "u": false
+       },
+       {
+        "n": 20,
+        "p": "B",
+        "a": "112",
         "u": false
        }
       ]

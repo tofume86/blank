@@ -19,6 +19,11 @@ window.BLANK_SUBJECTS = {
         "b": 22
       },
       "options": 5,
+      "formats": [
+        "ct",
+        "ce",
+        "rt"
+      ],
       "status": "ready"
     },
     {

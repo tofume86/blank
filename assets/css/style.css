@@ -558,6 +558,13 @@ html[data-theme="dark"] .mark-hit::before{height:.88em;bottom:.02em}
 .seg button:hover{background:var(--hover)}
 .seg button[aria-pressed="true"]{background:var(--selected);color:var(--on-selected)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips__empty,.variants__empty{
+  display:inline-flex;align-items:center;min-height:42px;padding:10px 16px;
+  border:1px dashed var(--rule);border-radius:var(--radius);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);line-height:1.5;
+}
+.variants__empty{max-width:440px;min-height:50px}
 .chip{
   min-width:72px;height:42px;padding:0 16px;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;

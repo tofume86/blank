@@ -142,3 +142,67 @@ test('engine: таблицы 2023–2026 на месте и неубывающи
     }
   }
 });
+
+test('engine: профили РТ на месте, таблица официальная', () => {
+  const ru = scoring.profiles.russian;
+  for (const year of ['rt:2024/25', 'rt:2025/26']) {
+    assert.ok(ru[year], year);
+    assert.equal(ru[year].exam, 'РТ');
+    assert.equal(ru[year].maxPrimary, 80);
+    assert.equal(ru[year].table.length, 81);
+    assert.equal(ru[year].table[8], 9);
+    assert.equal(ru[year].table[74], 87);
+    assert.equal(ru[year].table[80], 100);
+  }
+  assert.deepEqual(ru['rt:2024/25'].table, ru['rt:2025/26'].table);
+  for (const year of ['rt:2020/21', 'rt:2021/22', 'rt:2022/23', 'rt:2023/24']) {
+    assert.ok(ru[year], year);
+    assert.equal(ru[year].approximate, true);
+  }
+});
+
+test('engine: приблизительный профиль понимает варианты ответа через |', () => {
+  const profile = {
+    label: 'РТ 2021/22 · ориентировочно', exam: 'РТ', approximate: true,
+    structure: { partA: 1, partB: 1, options: 5 },
+    approx: { aPartial: true, bPartial: [1] },
+    table: Array.from({ length: 101 }, (_, i) => i),
+  };
+  const tasks = [
+    { num: 1, part: 'A', answer: '1' },
+    { num: 1, part: 'B', answer: 'голода|отголода' },
+  ];
+  const result = Engine.scoreWithProfile(profile, tasks, {
+    a: [[1], []],
+    b: ['', 'отголода'],
+  });
+  assert.equal(result.profileFound, true);
+  assert.equal(result.approximate, true);
+  assert.equal(result.correct, 2);
+  assert.equal(result.wrong, 0);
+  assert.equal(result.test, 100);
+});
+
+test('engine: приблизительный профиль по официальной схеме помечается approximate', () => {
+  const profile = {
+    label: 'РТ 2022/23 · ориентировочно', exam: 'РТ', approximate: true,
+    structure: { partA: 1, partB: 1, options: 5 },
+    maxPrimary: 4,
+    partA: { max: 2, partial: true },
+    partB: { exact: [1], partial: [] },
+    table: [0, 25, 50, 75, 100],
+  };
+  const tasks = [
+    { num: 1, part: 'A', answer: '1' },
+    { num: 1, part: 'B', answer: 'слово' },
+  ];
+  const result = Engine.scoreWithProfile(profile, tasks, {
+    a: [[1], []],
+    b: ['', 'слово'],
+  });
+  assert.equal(result.profileFound, true);
+  assert.equal(result.approximate, true);
+  assert.equal(result.primary, 4);
+  assert.equal(result.test, 100);
+  assert.equal(result.correct, 2);
+});

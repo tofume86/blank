@@ -147,16 +147,27 @@
         }
       } else {
         var given = normalize(answers.b && answers.b[i]);
-        var expected = normalize(task.answer);
-        if (given !== '' && given === expected) credit = 1;
-        else if (given !== '' && profile.approx.bPartial.indexOf(num) !== -1 &&
-                 given.length === expected.length) {
-          var diff = 0;
-          for (var z = 0; z < expected.length; z++) {
-            if (given.charAt(z) !== expected.charAt(z)) diff++;
+        var variants = String(task.answer).split('|');
+        var exact = false;
+        var near = false;
+        for (var vi = 0; vi < variants.length; vi++) {
+          var expected = normalize(variants[vi]);
+          if (!expected || given === '') continue;
+          if (given === expected) {
+            exact = true;
+            break;
           }
-          if (diff === 1) credit = 0.2;
+          if (profile.approx.bPartial.indexOf(num) !== -1 &&
+              given.length === expected.length) {
+            var diff = 0;
+            for (var z = 0; z < expected.length; z++) {
+              if (given.charAt(z) !== expected.charAt(z)) diff++;
+            }
+            if (diff === 1) near = true;
+          }
         }
+        if (exact) credit = 1;
+        else if (near) credit = 0.2;
       }
       raw += w * credit;
       perTask.push({
@@ -238,7 +249,7 @@
 
     return {
       profileFound: true,
-      approximate: false,
+      approximate: !!profile.approximate,
       primary: primary,
       percent: maxKnown ? (primary / maxKnown) * 100 : 0,
       test: testValue,
@@ -256,7 +267,10 @@
   /* Расчёт по готовому профилю (без поиска по scoring). */
   function scoreWithProfile(profile, tasks, answers) {
     if (!profile) return { profileFound: false };
-    if (profile.approximate) return gradeApprox(profile, tasks, answers);
+    /* Старые приблизительные профили ЦТ задают только веса заданий
+       (approx); приблизительные профили по новой схеме считаются как
+       официальные, но помечаются approximate. */
+    if (profile.approximate && profile.approx) return gradeApprox(profile, tasks, answers);
     return gradeOfficial(profile, tasks, answers);
   }
 

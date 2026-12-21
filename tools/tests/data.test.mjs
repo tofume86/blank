@@ -76,6 +76,8 @@ function loadData(overrides = {}) {
       ],
     },
   };
+  if (overrides.index) window.BLANK_RUSSIAN_INDEX = overrides.index;
+  if (overrides.variants) window.BLANK_VARIANTS = overrides.variants;
   const ctx = { window, console, URLSearchParams };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', 'js', 'data.js'), 'utf8'), ctx, { filename: 'data.js' });
   return { B: window.BLANK, window, storage };
@@ -227,4 +229,171 @@ test('data.calculateScore: неполные и отсутствующие клю
   });
   assert.equal(noProfile.available, false);
   assert.equal(noProfile.reason, 'profile');
+});
+
+function rtFixture() {
+  const approxTable = Array.from({ length: 101 }, (_, i) => i);
+  return {
+    subjects: {
+      subjects: [
+        {
+          id: 'russian', code: 'РУС', index: '01', name: 'Русский язык',
+          short: 'Русский', status: 'ready', parts: { a: 1, b: 1 },
+          options: 5, formats: ['ct', 'ce', 'rt'],
+        },
+      ],
+    },
+    scoring: {
+      profiles: {
+        russian: {
+          2025: {
+            label: 'тест 2025', exam: 'ЦЭ и ЦТ',
+            structure: { partA: 1, partB: 1, options: 5 },
+            maxPrimary: 4, partA: { max: 2, partial: true },
+            partB: { exact: [1], partial: [] },
+            table: [0, 25, 50, 75, 100],
+          },
+          'rt:2024/25': {
+            label: 'РТ 2024/25', exam: 'РТ',
+            structure: { partA: 1, partB: 1, options: 5 },
+            maxPrimary: 4, partA: { max: 2, partial: true },
+            partB: { exact: [1], partial: [] },
+            table: [0, 25, 50, 75, 100],
+            byStage: {
+              1: {
+                label: 'РТ 2024/25 · этап I',
+                byVariant: {
+                  2: { partB: { exact: [], partial: [1] } },
+                },
+              },
+              2: { label: 'РТ 2024/25 · этап II' },
+            },
+          },
+          'rt:2020/21': {
+            label: 'РТ 2020/21 · ориентировочно', exam: 'РТ',
+            approximate: true,
+            structure: { partA: 1, partB: 1, options: 5 },
+            approx: { aPartial: true, bPartial: [1] },
+            table: approxTable,
+          },
+        },
+      },
+    },
+    keys: {
+      russian: {
+        ct: { 2025: { 1: { status: 'ready', tasks: [
+          { n: 1, p: 'A', a: '1', u: false },
+          { n: 1, p: 'B', a: 'слово', u: false },
+        ] } } },
+        rt: {
+          '2024/25': {
+            1: {
+              1: { status: 'ready', tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: 'слово', u: false },
+              ] },
+              2: { status: 'ready', tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: 'слово', u: false },
+              ] },
+            },
+            2: {
+              1: { status: 'ready', tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: 'слово', u: false },
+              ] },
+            },
+          },
+          '2020/21': {
+            1: {
+              1: { status: 'ready', tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 1, p: 'B', a: 'слово', u: false },
+              ] },
+            },
+          },
+        },
+      },
+    },
+    index: {
+      subject: 'russian',
+      years: { 2025: { ct: { 1: { a: 1, b: 1, options: 5, tasks: 2 } } } },
+      rt: {
+        '2024/25': {
+          1: {
+            1: { a: 1, b: 1, options: 5, tasks: 2 },
+            2: { a: 1, b: 1, options: 5, tasks: 2 },
+          },
+          2: { 1: { a: 1, b: 1, options: 5, tasks: 2 } },
+        },
+        '2020/21': {
+          1: { 1: { a: 1, b: 1, options: 5, tasks: 2 } },
+        },
+      },
+    },
+  };
+}
+
+test('data: РТ — годы, этапы, варианты и профили по этапам', () => {
+  const fixture = rtFixture();
+  const { B } = loadData(fixture);
+  assert.deepEqual(Array.from(B.formatsFor('russian')), ['ct', 'ce', 'rt']);
+  assert.deepEqual(Array.from(B.yearsFor('russian', 'rt')), ['2024/25', '2020/21']);
+  assert.deepEqual(Array.from(B.stagesFor('russian', 'rt', '2024/25')), [1, 2]);
+  assert.deepEqual(Array.from(B.variantsFor('russian', 'rt', '2024/25', 1)), [1, 2]);
+  assert.equal(B.variantStatus('russian', 'rt', '2024/25', 1, 1), 'ready');
+  assert.equal(B.structure('russian', '2024/25', 'rt', 1, 1).a, 1);
+  assert.equal(B.profile('russian', '2024/25', 'rt', 1, 1).label, 'РТ 2024/25 · этап I');
+  assert.equal(B.profile('russian', '2024/25', 'rt', 2, 1).label, 'РТ 2024/25 · этап II');
+  assert.deepEqual(Array.from(B.profile('russian', '2024/25', 'rt', 1, 1).partB.partial), []);
+  assert.deepEqual(Array.from(B.profile('russian', '2024/25', 'rt', 1, 2).partB.partial), [1]);
+  assert.equal(B.stageLabel(1), 'I');
+  assert.equal(B.stageTitle(2), 'Этап II');
+});
+
+test('data: РТ — ответы, last и история различают этапы', () => {
+  const { B, storage } = loadData(rtFixture());
+  const params = { subject: 'russian', format: 'rt', year: '2024/25', stage: 1, variant: 1 };
+  B.writeAnswers(params, { a: { a1: [1] }, b: { b1: 'слово' } });
+  assert.ok(storage.getItem('blank:v1:answers:russian:rt:2024/25:1:1'));
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readAnswers(params))), {
+    a: { a1: [1] }, b: { b1: 'слово' },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readAnswers({ ...params, stage: 2 }))), { a: {}, b: {} });
+
+  B.writeLast('russian', { format: 'rt', year: '2024/25', stage: 2, variant: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(B.readLast('russian'))), {
+    format: 'rt', year: '2024/25', stage: 2, variant: 1,
+  });
+
+  assert.equal(B.recordAttempt({
+    subject: 'russian', format: 'rt', year: '2024/25', stage: 1, variant: 1, test: 50,
+  }).stage, 1);
+  B.recordAttempt({
+    subject: 'russian', format: 'rt', year: '2024/25', stage: 2, variant: 1, test: 70,
+  });
+  assert.equal(B.progressFor('russian').variants, 2);
+  assert.equal(B.progressFor('russian').best.test, 70);
+  assert.equal(B.historyFor('russian')[1].year, '2024/25');
+});
+
+test('data: расчёт РТ учитывает этап, вариант и приблизительный профиль', () => {
+  const { B } = loadData(rtFixture());
+  const exact = B.calculateScore({
+    subject: 'russian', format: 'rt', year: '2024/25', stage: 1, variant: 1,
+    answers: { a: { a1: [1] }, b: { b1: 'слово' } },
+  });
+  assert.equal(exact.available, true);
+  assert.equal(exact.approximate, false);
+  assert.equal(exact.test, 100);
+  assert.equal(exact.profile.exam, 'РТ');
+  assert.equal(exact.profile.id, '2024/25:1:в1');
+
+  const approx = B.calculateScore({
+    subject: 'russian', format: 'rt', year: '2020/21', stage: 1, variant: 1,
+    answers: { a: { a1: [1] }, b: { b1: 'слово' } },
+  });
+  assert.equal(approx.available, true);
+  assert.equal(approx.approximate, true);
+  assert.equal(approx.test, 100);
 });

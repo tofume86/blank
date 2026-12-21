@@ -24,7 +24,7 @@
     }
 
     if (route === 'test' || route === 'test.html' || route === 'blank') {
-      var params = pick(['subject', 'format', 'year', 'variant']);
+      var params = pick(['subject', 'format', 'year', 'stage', 'variant']);
       return 'test.html' + (params ? '?' + params : '');
     }
     if (route === 'subject' || route === 'subject.html') {

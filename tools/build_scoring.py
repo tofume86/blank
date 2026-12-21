@@ -1,34 +1,49 @@
 #!/usr/bin/env python3
-"""Собирает assets/data/scoring.js из ct/core/scoring.json.
+"""Собирает ct/core/scoring.json и assets/data/scoring.js из data/scoring/.
 
-В ct/core/scoring.json лежат официальные схемы начисления и таблицы
-перевода баллов РИКЗ. На сайт попадают только годы с официальными
-таблицами (с 2023), остальные остаются в исходнике для импорта и структуры.
-Скрипт проверяет данные и пишет компактный JS-файл, который грузится
-на сайте без fetch (работает и в APK).
+Исходники разбиты по предметам:
+
+  data/scoring/common.json   общие годы, порядок предметов, общие таблицы
+                             (приблизительные шкалы) и общие источники;
+  data/scoring/<subject>.json  профили предмета: ЦТ/ЦЭ по годам, РТ по
+                             учебным годам и этапам, шаблоны старых лет.
+
+В файле предмета можно ссылаться на общую таблицу или источник строкой:
+"table": "ct-approx", "sources": "rt". Свои таблицы и источники можно
+положить рядом в "tables"/"sources" этого же файла. Шаблон с from/to
+разворачивается в отдельные годы с подстановкой {year} в label.
+
+Скрипт проверяет данные, пишет полный агрегат ct/core/scoring.json
+(нужен импорту и эталонным тестам ядра) и компактный JS для сайта
+(только официальные годы и нужные РТ-профили).
 
 Запуск: python tools/build_scoring.py
 Проверка без записи: python tools/build_scoring.py --check
 """
+import copy
 import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(ROOT, "ct", "core", "scoring.json")
-REGISTRY = os.path.join(ROOT, "content", "subjects.json")
+SOURCE_DIR = os.path.join(ROOT, "data", "scoring")
+COMMON = os.path.join(SOURCE_DIR, "common.json")
+CORE_OUT = os.path.join(ROOT, "ct", "core", "scoring.json")
 OUT = os.path.join(ROOT, "assets", "data", "scoring.js")
-NOTE = "Официальные схемы начисления и таблицы перевода РИКЗ, 2023–2026."
-# Балл считается только по официальным таблицам новых лет. Старые годы
-# остаются в проекте с заданиями и ключами, но без перевода в тестовый балл:
-# приблизительные профили не используются.
-OFFICIAL_FROM = 2023
+REGISTRY = os.path.join(ROOT, "content", "subjects.json")
+NOTE = "Официальные схемы начисления и таблицы перевода РИКЗ: ЦТ/ЦЭ 2019–2026, РТ 2024/25–2025/26; старые годы РТ — приблизительно."
+DEFAULT_OFFICIAL_FROM = 2019
 
 
 def fail(errors):
     for error in errors:
         print("Ошибка: " + error, file=sys.stderr)
     sys.exit(1)
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def registry_ids():
@@ -56,6 +71,20 @@ def _check_parts(where, block, size, errors):
         errors.append(f"{where}: partB.exact + partB.partial не покрывают В1–В{size}")
     if set(exact) & set(partial):
         errors.append(f"{where}: задание есть и в exact, и в partial")
+
+
+def _check_override(where, override, size, errors):
+    """Переопределение части В для формата, этапа или варианта."""
+    if not isinstance(override, dict):
+        errors.append(f"{where}: переопределение должно быть объектом")
+        return
+    if "partB" in override:
+        _check_parts(where, override.get("partB"), size, errors)
+    for variant, item in (override.get("byVariant") or {}).items():
+        if not str(variant).isdigit():
+            errors.append(f"{where}: byVariant.{variant} — странный номер варианта")
+            continue
+        _check_override(f"{where} ({variant})", item, size, errors)
 
 
 def validate(data):
@@ -107,36 +136,214 @@ def validate(data):
                     if fmt not in ("ct", "ce"):
                         errors.append(f"{where}: byFormat.{fmt} — неизвестный формат")
                         continue
-                    if not isinstance(override, dict):
-                        errors.append(f"{where}: byFormat.{fmt} должен быть объектом")
+                    _check_override(f"{where} ({fmt})", override, size, errors)
+                # РТ: этап и вариант могут менять список частичных заданий В.
+                for stage, override in (profile.get("byStage") or {}).items():
+                    if not str(stage).isdigit():
+                        errors.append(f"{where}: byStage.{stage} — странный этап")
                         continue
-                    _check_parts(f"{where} ({fmt})", override.get("partB"), size, errors)
+                    _check_override(f"{where} (этап {stage})", override, size, errors)
     return errors
 
 
-def main():
-    if not os.path.exists(SOURCE):
-        sys.exit(f"Нет {SOURCE}")
-    with open(SOURCE, encoding="utf-8") as fh:
-        data = json.load(fh)
+def _named(value, local, common, where, field, errors):
+    """Строка — ссылка на local/common, список — значение как есть."""
+    if isinstance(value, str):
+        if value in local:
+            return copy.deepcopy(local[value])
+        if value in common:
+            return copy.deepcopy(common[value])
+        errors.append(f"{where}: нет {field} {value!r} ни в файле предмета, ни в common.json")
+        return None
+    if isinstance(value, list):
+        return copy.deepcopy(value)
+    errors.append(f"{where}: {field} должен быть списком или именем из common.json")
+    return None
 
-    errors = validate(data)
+
+def _resolve_profile(raw, where, tables, sources, common, errors):
+    profile = copy.deepcopy(raw)
+    if "table" in profile:
+        profile["table"] = _named(
+            profile["table"], tables, common.get("tables") or {},
+            where, "table", errors
+        )
+    else:
+        errors.append(f"{where}: нет поля table")
+    if "sources" in profile:
+        profile["sources"] = _named(
+            profile["sources"], sources, common.get("sources") or {},
+            where, "sources", errors
+        )
+    return profile
+
+
+def _template_years(template, where, errors):
+    if "years" in template:
+        values = template["years"]
+        if not isinstance(values, list) or not values:
+            errors.append(f"{where}: years шаблона должен быть непустым списком")
+            return []
+        return [str(value) for value in values]
+    start = template.get("from")
+    end = template.get("to")
+    if isinstance(start, int) and isinstance(end, int) and start <= end:
+        return [str(year) for year in range(start, end + 1)]
+    errors.append(f"{where}: у шаблона нужны from/to или years")
+    return []
+
+
+def build_aggregate(common, common_errors):
+    errors = list(common_errors)
+    order = common.get("subjects")
+    if not isinstance(order, list) or not order:
+        errors.append("common.json: subjects должен быть непустым списком")
+        order = []
+
+    found = sorted(
+        name[:-5] for name in os.listdir(SOURCE_DIR)
+        if name.endswith(".json") and name != "common.json"
+    ) if os.path.isdir(SOURCE_DIR) else []
+    for sid in found:
+        if sid not in order:
+            errors.append(f"data/scoring/{sid}.json: предмета нет в common.json.subjects")
+    for sid in order:
+        if sid not in found:
+            errors.append(f"data/scoring/{sid}.json: файл предмета не найден")
+
+    aggregate = {"years": common.get("years"), "scoring": {}}
+    for sid in order:
+        path = os.path.join(SOURCE_DIR, sid + ".json")
+        if not os.path.exists(path):
+            continue
+        try:
+            raw = load_json(path)
+        except (OSError, ValueError) as error:
+            errors.append(f"data/scoring/{sid}.json: {error}")
+            continue
+        if not isinstance(raw, dict):
+            errors.append(f"data/scoring/{sid}.json: ожидался объект")
+            continue
+        if raw.get("subject") != sid:
+            errors.append(
+                f"data/scoring/{sid}.json: subject={raw.get('subject')!r}, ожидалось {sid!r}"
+            )
+        tables = raw.get("tables") or {}
+        sources = raw.get("sources") or {}
+        if not isinstance(tables, dict):
+            errors.append(f"data/scoring/{sid}.json: tables должен быть объектом")
+            tables = {}
+        if not isinstance(sources, dict):
+            errors.append(f"data/scoring/{sid}.json: sources должен быть объектом")
+            sources = {}
+
+        years = {}
+        templates = raw.get("templates") or {}
+        if not isinstance(templates, dict):
+            errors.append(f"data/scoring/{sid}.json: templates должен быть объектом")
+            templates = {}
+        for name, template in templates.items():
+            where = f"{sid}.шаблон {name}"
+            if not isinstance(template, dict):
+                errors.append(f"{where}: шаблон должен быть объектом")
+                continue
+            body = {key: value for key, value in template.items()
+                    if key not in ("from", "to", "years")}
+            if "label" in body and "{year}" not in str(body["label"]):
+                errors.append(f"{where}: в label шаблона нет {{year}}")
+            for year in _template_years(template, where, errors):
+                if year in years:
+                    errors.append(f"{where}: год {year} уже задан")
+                    continue
+                profile = copy.deepcopy(body)
+                if "label" in profile:
+                    profile["label"] = str(profile["label"]).replace("{year}", year)
+                years[year] = _resolve_profile(
+                    profile, f"{sid}.{year}", tables, sources, common, errors
+                )
+
+        explicit = raw.get("years") or {}
+        if not isinstance(explicit, dict):
+            errors.append(f"data/scoring/{sid}.json: years должен быть объектом")
+            explicit = {}
+        for year, profile in explicit.items():
+            where = f"{sid}.{year}"
+            if str(year) in years:
+                errors.append(f"{where}: год уже задан шаблоном")
+                continue
+            if not isinstance(profile, dict):
+                errors.append(f"{where}: профиль должен быть объектом")
+                continue
+            years[str(year)] = _resolve_profile(
+                profile, where, tables, sources, common, errors
+            )
+        if not years:
+            errors.append(f"data/scoring/{sid}.json: нет профилей")
+        aggregate["scoring"][sid] = years
+    return aggregate, errors
+
+
+def site_payload(aggregate, official_from):
+    years = sorted(
+        int(year) for year in aggregate["years"]
+        if not str(year).startswith("rt:") and int(year) >= official_from
+    )
+    profiles = {}
+    for subject_id, by_year in aggregate["scoring"].items():
+        active = {}
+        for year, profile in by_year.items():
+            # Профили РТ хранятся под учебным годом «rt:2024/25»:
+            # официальные этапы и приблизительные старые годы нужны на сайте все.
+            if str(year).startswith("rt:") or int(year) >= official_from:
+                active[year] = profile
+        if active:
+            profiles[subject_id] = active
+    return {
+        "meta": {"years": years, "note": NOTE, "generated": "tools/build_scoring.py"},
+        "profiles": profiles,
+    }
+
+
+def core_text(aggregate):
+    return json.dumps(aggregate, ensure_ascii=False, indent=1)
+
+
+def js_text(payload):
+    return (
+        "/* Собрано tools/build_scoring.py из data/scoring/. Не править вручную. */\n"
+        "window.BLANK_SCORING = "
+        + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        + ";\n"
+    )
+
+
+def main():
+    if not os.path.exists(COMMON):
+        sys.exit(f"Нет {COMMON}")
+    try:
+        common = load_json(COMMON)
+    except (OSError, ValueError) as error:
+        fail([f"data/scoring/common.json: {error}"])
+
+    errors = []
+    if not isinstance(common, dict):
+        fail(["data/scoring/common.json: ожидался объект"])
+    official_from = common.get("officialFrom", DEFAULT_OFFICIAL_FROM)
+    if isinstance(official_from, bool) or not isinstance(official_from, int):
+        errors.append("data/scoring/common.json: officialFrom должен быть числом")
+
+    aggregate, build_errors = build_aggregate(common, [])
+    errors.extend(build_errors)
+    errors.extend(validate(aggregate))
     if errors:
         fail(errors)
 
-    years = sorted(int(year) for year in data["years"] if int(year) >= OFFICIAL_FROM)
-    profiles = {}
-    for subject_id, by_year in data["scoring"].items():
-        active = {
-            year: profile
-            for year, profile in by_year.items()
-            if int(year) >= OFFICIAL_FROM
-        }
-        if active:
-            profiles[subject_id] = active
+    payload = site_payload(aggregate, official_from)
+    core = core_text(aggregate)
+    js = js_text(payload)
 
     known = registry_ids()
-    for subject_id in profiles:
+    for subject_id in payload["profiles"]:
         if known and subject_id not in known:
             print(
                 f"Предупреждение: профиль {subject_id} есть, но предмета нет "
@@ -144,22 +351,13 @@ def main():
                 file=sys.stderr,
             )
 
-    payload = {
-        "meta": {
-            "years": years,
-            "note": NOTE,
-            "generated": "tools/build_scoring.py",
-        },
-        "profiles": profiles,
-    }
-    js = (
-        "/* Собрано tools/build_scoring.py из ct/core/scoring.json. Не править вручную. */\n"
-        "window.BLANK_SCORING = "
-        + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-        + ";\n"
-    )
-
     if "--check" in sys.argv[1:]:
+        if not os.path.exists(CORE_OUT):
+            fail(["нет ct/core/scoring.json — запустите tools/build_scoring.py"])
+        with open(CORE_OUT, encoding="utf-8", newline="") as fh:
+            current_core = fh.read().replace("\r\n", "\n")
+        if current_core != core:
+            fail(["ct/core/scoring.json устарел — запустите tools/build_scoring.py"])
         try:
             with open(OUT, encoding="utf-8", newline="") as fh:
                 current = fh.read().replace("\r\n", "\n")
@@ -167,16 +365,26 @@ def main():
             fail(["нет assets/data/scoring.js — запустите tools/build_scoring.py"])
         if current != js:
             fail(["assets/data/scoring.js устарел — запустите tools/build_scoring.py"])
-        print("assets/data/scoring.js совпадает с ct/core/scoring.json")
+        print("ct/core/scoring.json и assets/data/scoring.js совпадают с data/scoring/")
         return
 
+    with open(CORE_OUT, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(core)
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(js)
 
-    print(f"Профилей: {len(profiles)}, годы: {years[0]}–{years[-1]}")
-    for subject_id in sorted(profiles):
-        subject_years = sorted(int(year) for year in profiles[subject_id])
-        print(f"  {subject_id}: {len(subject_years)} лет, {subject_years[0]}–{subject_years[-1]}")
+    print(f"Профилей: {len(payload['profiles'])}, годы: {payload['meta']['years'][0]}–{payload['meta']['years'][-1]}")
+    for subject_id in sorted(payload["profiles"]):
+        keys = list(payload["profiles"][subject_id])
+        numeric = sorted(int(key) for key in keys if not str(key).startswith("rt:"))
+        rt_count = len(keys) - len(numeric)
+        parts = []
+        if numeric:
+            parts.append(f"{len(numeric)} лет, {numeric[0]}–{numeric[-1]}")
+        if rt_count:
+            parts.append(f"РТ {rt_count}")
+        print(f"  {subject_id}: " + ", ".join(parts))
+    print("Записано:", os.path.relpath(CORE_OUT, ROOT))
     print("Записано:", os.path.relpath(OUT, ROOT))
 
 

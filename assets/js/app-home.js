@@ -89,14 +89,24 @@
   function lastFor(subject) {
     var data = readJSON(PREFIX + 'last:' + subject.id, null);
     if (!data || typeof data !== 'object') return null;
-    if (data.format !== 'ct' && data.format !== 'ce') return null;
-    if (typeof data.year !== 'number' || typeof data.variant !== 'number') return null;
+    if (data.format === 'rt') {
+      if ((typeof data.year !== 'string' && typeof data.year !== 'number') ||
+          typeof data.stage !== 'number' || typeof data.variant !== 'number') return null;
+      return {
+        format: 'rt',
+        year: String(data.year),
+        stage: data.stage,
+        variant: data.variant
+      };
+    }
+    if ((data.format !== 'ct' && data.format !== 'ce') ||
+        typeof data.year !== 'number' || typeof data.variant !== 'number') return null;
     return data;
   }
 
   function answeredCount(subject, last) {
     var key = PREFIX + 'answers:' + subject.id + ':' + last.format + ':' +
-      last.year + ':' + last.variant;
+      last.year + ':' + (last.format === 'rt' ? last.stage + ':' : '') + last.variant;
     var data = readJSON(key, null);
     if (!data || typeof data !== 'object') return 0;
     var count = 0;
@@ -127,12 +137,17 @@
   if (cont && best) {
     var subject = best.subject;
     var last = best.last;
-    var label = last.format === 'ce' ? 'ЦЭ' : 'ЦТ';
+    var label = last.format === 'rt' ? 'РТ' : (last.format === 'ce' ? 'ЦЭ' : 'ЦТ');
+    var stageText = last.format === 'rt' && last.stage
+      ? ' · ' + (['', 'этап I', 'этап II', 'этап III', 'этап IV'][last.stage] || ('этап ' + last.stage))
+      : '';
     var countText = best.count > 0
       ? 'Черновик · ' + best.count + ' ' + plural(best.count, 'ответ', 'ответа', 'ответов')
       : 'Бланк пока пустой';
     cont.href = 'test.html?subject=' + encodeURIComponent(subject.id) +
-      '&format=' + last.format + '&year=' + last.year + '&variant=' + last.variant;
+      '&format=' + last.format + '&year=' + encodeURIComponent(last.year) +
+      '&variant=' + last.variant +
+      (last.format === 'rt' ? '&stage=' + encodeURIComponent(last.stage) : '');
     cont.innerHTML =
       '<div class="app-continue__top">' +
         '<span class="app-continue__label">' + (best.count > 0 ? 'Продолжить' : 'Последний вариант') + '</span>' +
@@ -142,7 +157,7 @@
         icon(subject.icon, 'app-continue__ico') +
         '<div>' +
           '<b>' + esc(subject.short || subject.name) + '</b>' +
-          '<div class="app-continue__meta">' + label + ' · ' + last.year + ' · Вариант ' + last.variant + '</div>' +
+          '<div class="app-continue__meta">' + label + ' · ' + last.year + stageText + ' · Вариант ' + last.variant + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="app-continue__go"><span>' +

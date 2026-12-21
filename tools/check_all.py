@@ -2,6 +2,8 @@
 """Локальный набор проверок без GitHub Actions.
 
 Быстрые проверки (по умолчанию):
+  build_subjects.py --check     assets/data/subjects.js актуален
+  build_scoring.py --check      ct/core/scoring.json и assets/data/scoring.js
   build_data.py --check      content/*.json ↔ assets/data/*.js
   build_sw.py --check        sw.js актуален
   check_content.py           контент, ключи, структура, HTML заданий, сайт
@@ -35,6 +37,8 @@ def run(cmd, quiet=False):
 
 def run_core():
     commands = [
+        [sys.executable, os.path.join("tools", "build_subjects.py"), "--check"],
+        [sys.executable, os.path.join("tools", "build_scoring.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_data.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_sw.py"), "--check"],
         [sys.executable, os.path.join("tools", "check_content.py"), "--quiet"],
