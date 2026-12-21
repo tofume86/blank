@@ -7,6 +7,18 @@
   var KEY = 'blank:theme';
   var root = document.documentElement;
 
+  /* Firefox для Android 150+ (GeckoView): баг 2057232 — при видимой адресной
+     строке env(safe-area-inset-bottom) отдаёт высоту системной навигации,
+     хотя viewport уже заканчивается выше неё. Из-за этого нижние плашки
+     прыгают при быстром скролле. В обычном браузере на Android нужный отступ
+     уже даёт сам viewport, поэтому обнуляем env() только здесь. */
+  var ua = window.navigator.userAgent || '';
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!standalone && /Android/i.test(ua) && /Firefox\//i.test(ua)) {
+    root.classList.add('is-gecko-android');
+  }
+
   function mode() {
     try {
       return window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';

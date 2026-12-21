@@ -1410,6 +1410,15 @@ body.is-result .scrim{display:none !important}
   .is-tauri .test-aside{padding-bottom:16px}
 }
 
+/* Firefox Android 150+ (GeckoView, bug 2057232): env(safe-area-inset-bottom)
+   при видимой адресной строке возвращает высоту системной навигации, хотя
+   layout viewport уже заканчивается выше неё. Нижняя плашка и шторка бланка
+   из-за этого «дёргаются» при быстром скролле. В браузере на Android
+   системную панель уже исключает сам viewport — не дублируем отступ. */
+.is-gecko-android .test-mobilebar{padding-bottom:10px}
+.is-gecko-android .test-aside{padding-bottom:16px}
+.is-gecko-android .install-hint{bottom:12px}
+
 @media (max-width:820px){
   .res-focus__grid{grid-template-columns:1fr}
 }
