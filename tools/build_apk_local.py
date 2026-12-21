@@ -44,6 +44,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+if TOOLS_DIR not in sys.path:
+    sys.path.insert(0, TOOLS_DIR)
+import apk_version  # noqa: E402
+
 APP_ID = "by.blank"
 
 
@@ -76,9 +81,12 @@ def main():
         print("Не найден cargo (Rust)", file=sys.stderr)
         return 1
 
-    with open(os.path.join(ROOT, "src-tauri", "tauri.conf.json"), encoding="utf-8") as fh:
-        conf = json.load(fh)
+    conf_path = os.path.join(ROOT, "src-tauri", "tauri.conf.json")
+    with open(conf_path, encoding="utf-8") as fh:
+        conf_text = fh.read()
+        conf = json.loads(conf_text)
     version = conf.get("version", "0.0.0")
+    used_code = apk_version.next_version_code(current=apk_version.conf_version_code(conf))
 
     if not args.skip_site:
         if run([sys.executable, "tools/build_site.py"]) != 0:
@@ -96,6 +104,7 @@ def main():
         "tools/patch_android_insets.py",
         "tools/patch_android_webview_debug.py",
         "tools/patch_android_deeplinks.py",
+        "tools/patch_android_appinfo.py",
         "tools/patch_android_build.py",
         "tools/ci_android_signing.py",
     ]
@@ -103,7 +112,14 @@ def main():
         if run([sys.executable, patch]) != 0:
             return 1
 
-    if run([tauri, "android", "build", "--apk", "--target", "aarch64", "--ci"]) != 0:
+    # versionCode растёт от времени сборки; в репозитории конфиг не меняем.
+    apk_version.set_conf_version_code(conf_path, used_code)
+    try:
+        build_rc = run([tauri, "android", "build", "--apk", "--target", "aarch64", "--ci"])
+    finally:
+        with open(conf_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(conf_text)
+    if build_rc != 0:
         return 1
 
     apk_dir = os.path.join(android_dir, "app", "build", "outputs", "apk")
@@ -124,7 +140,7 @@ def main():
     digest = hashlib.sha256(open(apk, "rb").read()).hexdigest().upper()
     print("Готово: %s (%.1f МБ)" % (apk, os.path.getsize(apk) / 1024 / 1024))
     print("Версия: %s (versionCode %s), пакет %s" % (
-        version, conf.get("bundle", {}).get("android", {}).get("versionCode"), APP_ID))
+        version, used_code, APP_ID))
     print("SHA-256: %s" % digest)
     return 0
 

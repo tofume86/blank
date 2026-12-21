@@ -41,6 +41,7 @@ def run_core():
         [sys.executable, os.path.join("tools", "build_scoring.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_data.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_sw.py"), "--check"],
+        [sys.executable, os.path.join("tools", "apk_version.py"), "check"],
         [sys.executable, os.path.join("tools", "check_content.py"), "--quiet"],
         [NODE, "--test", os.path.join("tools", "tests") + os.sep],
         [NODE, "--test", os.path.join("tools", "ai-debug", "tests") + os.sep],

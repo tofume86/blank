@@ -89,8 +89,14 @@ jobs:
       - name: Patch Android deep links
         run: python tools/patch_android_deeplinks.py
 
+      - name: Patch Android app info
+        run: python tools/patch_android_appinfo.py
+
       - name: Patch Android Gradle build task
         run: python tools/patch_android_build.py
+
+      - name: Stamp APK version
+        run: python tools/apk_version.py stamp --env-file "$GITHUB_ENV"
 
       - name: Configure APK signing
         env:
@@ -147,3 +153,34 @@ jobs:
             Android не обновляет такие APK сам — новую версию нужно скачать и установить руками.
           files: out/blank.apk
           overwrite_files: true
+
+      - name: Publish APK version manifest
+        run: |
+          set -euo pipefail
+          # В репозитории versionCode остаётся прежним — его подставляет
+          # только сборка. Возвращаем конфиг, чтобы не коммитить бамп.
+          git checkout -- src-tauri/tauri.conf.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B apk-manifest origin/main
+            python tools/apk_version.py manifest \
+              --code "$APK_VERSION_CODE" \
+              --name "$APK_VERSION_NAME" \
+              --commit "${{ github.sha }}" \
+              --built-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              --out apk-version.json
+            git add apk-version.json
+            if git diff --cached --quiet; then
+              echo "apk-version.json уже актуален"
+              exit 0
+            fi
+            git commit -m "APK: версия ${APK_VERSION_NAME} (${APK_VERSION_CODE})"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Не удалось опубликовать apk-version.json" >&2
+          exit 1

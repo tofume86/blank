@@ -10,7 +10,7 @@
 
   var home = document.getElementById('appHome');
   if (!home) return;
-  var APP_VERSION = '0.2.0'; /* держать в паре с src-tauri/tauri.conf.json */
+  var APP_VERSION = '0.2.1'; /* держать в паре с src-tauri/tauri.conf.json */
   home.innerHTML =
     '<div class="app-home__in">' +
       '<div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>' +
@@ -32,7 +32,8 @@
           '<li>Результат стал понятнее: крупный тестовый балл, потери и блок «Что повторить».</li>' +
           '<li>История попыток и лучший балл по каждому предмету.</li>' +
           '<li>Тёмная тема «ночная бумага» и переключатель в шапке.</li>' +
-          '<li>Уведомление «Доступна новая версия» в PWA.</li>' +
+          '<li>Уведомление «Доступна новая версия» в PWA и APK.</li>' +
+          '<li>В APK новая версия скачивается по плашке на главном экране.</li>' +
         '</ul>' +
       '</details>' +
     '</div>';

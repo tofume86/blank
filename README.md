@@ -35,6 +35,8 @@
 | `tools/fetch_media.py` | Скачивание картинок в `media/` и карта URL → файл. |
 | `tools/ai-debug/` | AI-отладка: CDP-управление веб-приложением и Android WebView (снимки UI, клики, ввод, сценарии, скриншоты, ошибки, аудит, обход страниц). |
 | `tools/patch_android_webview_debug.py` | Патч `MainActivity.kt` для APK: включает WebView remote debugging по файлу-маркеру `webview_debug`. |
+| `tools/patch_android_appinfo.py` | Патч `MainActivity.kt`: мост `BlankAppInfo` с `versionCode`/`versionName` для проверки обновлений APK. |
+| `tools/apk_version.py` | Автономер сборки APK (`versionCode`), генерация и проверка `apk-version.json`. |
 | `tools/patch_android_deeplinks.py` | Патч Android-проекта для deep links `by.blank://` (intent-filter + мост в `MainActivity.kt`). |
 | `tools/patch_android_build.py` | Патч сгенерированного `BuildTask.kt` для локальной сборки без `package.json`. |
 | `tools/build_apk_local.py` | Повторяемая локальная сборка APK: сайт, init, патчи, подпись, сборка и копирование APK. |
@@ -433,6 +435,22 @@ APK собирается вручную: вкладка Actions → «Build Andr
 APK подписан ключом из секретов репозитория (`ANDROID_KEY_*`), поэтому новая
 версия ставится поверх старой. Android сам такие APK не обновляет — скачать и
 установить нужно вручную.
+
+**Проверка обновлений в APK.** Workflow перед сборкой вызывает
+`python tools/apk_version.py stamp`: подставляет свежий `versionCode` (секунды с
+2020-01-01 UTC, всегда больше предыдущего) в `src-tauri/tauri.conf.json` и
+после сборки возвращает конфиг в исходное состояние. Нативная версия
+установленного APK доступна JS через мост `BlankAppInfo` (`MainActivity.kt`,
+патч `tools/patch_android_appinfo.py`). Главный экран APK (`assets/js/app.js`
+подключается только в сборке Tauri) раз в сутки читает
+`https://tofume86.github.io/blank/apk-version.json`; если там `versionCode`
+больше установленного, появляется плашка «Доступна новая версия» со ссылкой
+на `releases/latest/download/blank.apk` (открывается в системном браузере).
+После релиза workflow сам обновляет и коммитит `apk-version.json` в `main` —
+GitHub Pages отдаёт его с `Access-Control-Allow-Origin: *`. Закрытая плашка не
+показывается для этой версии, но появится снова, когда выйдет следующая.
+Локальная сборка `tools/build_apk_local.py` тоже проставляет растущий
+`versionCode` (в репозитории конфиг не меняет).
 
 `MainActivity.kt` оставляет поля под строку состояния и панель навигации:
 отступы берутся из `WindowInsets` и применяются к контейнеру WebView. Фон
