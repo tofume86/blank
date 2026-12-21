@@ -28,86 +28,133 @@
     return [x1, y1, x2, y2];
   }
 
+  function roundSeg(v) {
+    return Math.round(v * 100) / 100;
+  }
+
+  function polySeg(points, closed) {
+    var out = [];
+    for (var i = 1; i < points.length; i++) {
+      out.push(S(roundSeg(points[i - 1][0]), roundSeg(points[i - 1][1]),
+        roundSeg(points[i][0]), roundSeg(points[i][1])));
+    }
+    if (closed && points.length > 2) {
+      out.push(S(roundSeg(points[points.length - 1][0]), roundSeg(points[points.length - 1][1]),
+        roundSeg(points[0][0]), roundSeg(points[0][1])));
+    }
+    return out;
+  }
+
+  function ellipseSeg(cx, cy, rx, ry, n, rot) {
+    var pts = [];
+    var steps = n || 20;
+    var r = (rot || 0) * Math.PI / 180;
+    for (var i = 0; i < steps; i++) {
+      var a = i / steps * Math.PI * 2;
+      var x = Math.cos(a) * rx;
+      var y = Math.sin(a) * ry;
+      pts.push([cx + x * Math.cos(r) - y * Math.sin(r), cy + x * Math.sin(r) + y * Math.cos(r)]);
+    }
+    return polySeg(pts, true);
+  }
+
+  function segs() {
+    var out = [];
+    for (var i = 0; i < arguments.length; i++) out = out.concat(arguments[i]);
+    return out;
+  }
+
+  function flowerSeg(cx, cy, radius) {
+    var out = ellipseSeg(cx, cy, radius * 0.33, radius * 0.33, 16);
+    for (var i = 0; i < 5; i++) {
+      var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      var px = cx + Math.cos(a) * radius * 0.55;
+      var py = cy + Math.sin(a) * radius * 0.55;
+      out = out.concat(ellipseSeg(px, py, radius * 0.28, radius * 0.46, 12,
+        a * 180 / Math.PI + 90));
+    }
+    return out;
+  }
+
+  var FLOWER_POT = segs(
+    polySeg([[8, 60], [62, 60], [62, 68], [8, 68]], true),
+    polySeg([[14, 68], [56, 68], [50, 90], [20, 90]], true)
+  );
+  var FLOWER_STEM = segs(S(34.5, 40, 34.5, 60), S(35.5, 40, 35.5, 60));
+  var FLOWER_LEAVES_FRONT = segs(
+    polySeg([[34, 52], [24, 43], [12, 42], [8, 45], [20, 52], [34, 55]], true),
+    polySeg([[36, 48], [48, 38], [60, 34], [64, 37], [53, 46], [36, 51]], true)
+  );
+  var FLOWER_LEAVES_SIDE = segs(
+    polySeg([[34, 53], [22, 46], [9, 47], [7, 51], [20, 56], [34, 56]], true),
+    polySeg([[36, 47], [47, 39], [58, 38], [61, 42], [51, 49], [36, 50]], true)
+  );
+  var FLOWER_HEAD = flowerSeg(35, 22, 22);
+  var APPLE_BODY = ellipseSeg(30, 45, 27, 31, 28);
+  var APPLE_DIMPLE = polySeg([[22, 20], [26, 17], [30, 19], [34, 17], [38, 20]], false);
+  var APPLE_STEM = polySeg([[30, 15], [31, 9], [33, 3]], false);
+  var APPLE_LEAF_FRONT = polySeg([[32, 5], [40, 1], [52, 3], [58, 7], [48, 12], [38, 11]], true);
+  var APPLE_LEAF_SIDE = polySeg([[32, 5], [40, 2], [48, 4], [45, 9], [38, 10]], true);
+
   var TICKETS = [
     {
       id: 'flower',
       num: 1,
       name: 'Цветок',
-      dims: '60 × 60 × 65 мм',
-      w: 60, d: 60, h: 65,
-      boxes: [
-        { x: 25, y: 25, z: 0, w: 10, d: 10, h: 50 },
-        { x: 0, y: 25, z: 20, w: 25, d: 10, h: 10 },
-        { x: 35, y: 25, z: 30, w: 25, d: 10, h: 10 },
-        { x: 20, y: 20, z: 50, w: 20, d: 20, h: 15 },
-        { x: 0, y: 25, z: 55, w: 20, d: 10, h: 10 },
-        { x: 40, y: 25, z: 55, w: 20, d: 10, h: 10 },
-        { x: 25, y: 0, z: 55, w: 10, d: 20, h: 10 },
-        { x: 25, y: 40, z: 55, w: 10, d: 20, h: 10 }
-      ],
+      dims: '70 × 70 × 90 мм',
+      isoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 92" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">\n' +
+          '<path d="M48 57 L53 81 Q70 88 87 81 L92 57 Z" fill="#F3F0E5"/>\n' +
+          '<ellipse cx="70" cy="57" rx="22" ry="8" fill="#FFFFFF"/>\n' +
+          '<ellipse cx="70" cy="57" rx="17" ry="5" fill="#E7E3D4"/>\n' +
+          '<path d="M70 56 C68 47 72 37 70 29" stroke-width="2.2"/>\n' +
+          '<path d="M69 48 C60 36 46 34 37 38 C44 47 57 52 69 48 Z" fill="#E7E3D4"/>\n' +
+          '<path d="M71 42 C80 30 95 28 103 32 C96 41 84 47 71 42 Z" fill="#E7E3D4"/>\n' +
+          '<path d="M64 45 C55 40 48 38 42 39M77 39 C85 34 93 32 99 33" stroke-width="1"/>\n' +
+          '<g transform="translate(70 22)">\n' +
+          '<ellipse cx="0" cy="-12" rx="6" ry="9" fill="#FFFFFF"/>\n' +
+          '<ellipse cx="0" cy="-12" rx="6" ry="9" transform="rotate(72)" fill="#FFFFFF"/>\n' +
+          '<ellipse cx="0" cy="-12" rx="6" ry="9" transform="rotate(144)" fill="#FFFFFF"/>\n' +
+          '<ellipse cx="0" cy="-12" rx="6" ry="9" transform="rotate(216)" fill="#FFFFFF"/>\n' +
+          '<ellipse cx="0" cy="-12" rx="6" ry="9" transform="rotate(288)" fill="#FFFFFF"/>\n' +
+          '<circle r="6" fill="#F3F0E5"/>\n' +
+          '<circle r="2.5" fill="#E7E3D4" stroke="none"/>\n' +
+          '</g>\n' +
+          '</svg>\n',
       views: {
-        front: [
-          S(0, 0, 60, 0), S(0, 0, 0, 10), S(20, 0, 20, 15),
-          S(25, 0, 25, 10), S(35, 0, 35, 10), S(40, 0, 40, 15),
-          S(60, 0, 60, 10), S(0, 10, 20, 10), S(25, 10, 35, 10),
-          S(40, 10, 60, 10), S(20, 15, 40, 15), S(25, 15, 25, 65),
-          S(35, 15, 35, 65), S(35, 25, 60, 25), S(60, 25, 60, 35),
-          S(0, 35, 25, 35), S(0, 35, 0, 45), S(35, 35, 60, 35),
-          S(0, 45, 25, 45), S(25, 65, 35, 65)
-        ],
-        top: [
-          S(25, 0, 35, 0), S(25, 0, 25, 20), S(35, 0, 35, 20),
-          S(20, 20, 40, 20), S(20, 20, 20, 40), S(40, 20, 40, 40),
-          S(0, 25, 60, 25), S(0, 25, 0, 35), S(25, 25, 25, 35),
-          S(35, 25, 35, 35), S(60, 25, 60, 35), S(0, 35, 60, 35),
-          S(20, 40, 40, 40), S(25, 40, 25, 60), S(35, 40, 35, 60),
-          S(25, 60, 35, 60)
-        ],
-        side: [
-          S(0, 0, 60, 0), S(0, 0, 0, 10), S(20, 0, 20, 15),
-          S(25, 0, 25, 10), S(35, 0, 35, 10), S(40, 0, 40, 15),
-          S(60, 0, 60, 10), S(0, 10, 20, 10), S(25, 10, 35, 10),
-          S(40, 10, 60, 10), S(20, 15, 40, 15), S(25, 15, 25, 65),
-          S(35, 15, 35, 65), S(25, 25, 35, 25), S(25, 35, 35, 35),
-          S(25, 45, 35, 45), S(25, 65, 35, 65)
-        ]
+        front: segs(FLOWER_POT, FLOWER_STEM, FLOWER_LEAVES_FRONT, FLOWER_HEAD),
+        top: segs(
+          ellipseSeg(35, 35, 27, 27, 24),
+          ellipseSeg(35, 35, 21, 21, 20),
+          flowerSeg(35, 35, 22),
+          polySeg([[30, 35], [16, 30], [6, 32], [12, 38], [28, 38]], true),
+          polySeg([[40, 35], [54, 31], [64, 34], [57, 40], [42, 39]], true)
+        ),
+        side: segs(FLOWER_POT, FLOWER_STEM, FLOWER_LEAVES_SIDE, FLOWER_HEAD)
       }
     },
     {
       id: 'apple',
       num: 2,
       name: 'Яблоко',
-      dims: '65 × 30 × 80 мм',
-      w: 65, d: 30, h: 80,
-      boxes: [
-        { x: 0, y: 0, z: 10, w: 60, d: 30, h: 45 },
-        { x: 10, y: 5, z: 55, w: 40, d: 20, h: 10 },
-        { x: 10, y: 5, z: 0, w: 40, d: 20, h: 10 },
-        { x: 30, y: 10, z: 65, w: 10, d: 10, h: 15 },
-        { x: 40, y: 10, z: 70, w: 25, d: 10, h: 10 }
-      ],
+      dims: '60 × 60 × 80 мм',
+      isoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 92" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">\n' +
+          '<path d="M68 28 C55 20 38 28 38 47 C38 66 51 82 63 82 C66 82 67 80 68 80 C69 80 70 82 73 82 C85 82 98 66 98 47 C98 28 81 20 68 28 Z" fill="#F3F0E5"/>\n' +
+          '<path d="M62 29 Q68 35 74 29" stroke-width="1"/>\n' +
+          '<path d="M56 49 C57 42 61 37 66 34" stroke-width="1"/>\n' +
+          '<path d="M85 39 C93 49 93 64 82 75" stroke-width="1"/>\n' +
+          '<path d="M68 27 C67 20 70 14 76 12" stroke-width="2.4"/>\n' +
+          '<path d="M75 15 C85 8 98 10 103 17 C94 25 82 24 75 15 Z" fill="#E7E3D4"/>\n' +
+          '<path d="M78 15 C86 15 94 16 99 17" stroke-width="1"/>\n' +
+          '</svg>\n',
       views: {
-        front: [
-          S(30, 0, 65, 0), S(30, 0, 30, 15), S(40, 0, 40, 15),
-          S(65, 0, 65, 10), S(40, 10, 65, 10), S(10, 15, 50, 15),
-          S(10, 15, 10, 25), S(50, 15, 50, 25), S(0, 25, 60, 25),
-          S(0, 25, 0, 70), S(60, 25, 60, 70), S(0, 70, 60, 70),
-          S(10, 70, 10, 80), S(50, 70, 50, 80), S(10, 80, 50, 80)
-        ],
-        top: [
-          S(0, 0, 60, 0), S(0, 0, 0, 30), S(60, 0, 60, 30),
-          S(10, 5, 50, 5), S(10, 5, 10, 25), S(50, 5, 50, 25),
-          S(30, 10, 65, 10), S(30, 10, 30, 20), S(40, 10, 40, 20),
-          S(65, 10, 65, 20), S(30, 20, 65, 20), S(10, 25, 50, 25),
-          S(0, 30, 60, 30)
-        ],
-        side: [
-          S(10, 0, 20, 0), S(10, 0, 10, 15), S(20, 0, 20, 15),
-          S(10, 10, 20, 10), S(5, 15, 25, 15), S(5, 15, 5, 25),
-          S(25, 15, 25, 25), S(0, 25, 30, 25), S(0, 25, 0, 70),
-          S(30, 25, 30, 70), S(0, 70, 30, 70), S(5, 70, 5, 80),
-          S(25, 70, 25, 80), S(5, 80, 25, 80)
-        ]
+        front: segs(APPLE_BODY, APPLE_DIMPLE, APPLE_STEM, APPLE_LEAF_FRONT),
+        top: segs(
+          ellipseSeg(30, 30, 27, 27, 24),
+          ellipseSeg(30, 30, 9, 9, 16),
+          ellipseSeg(30, 30, 3, 3, 10),
+          polySeg([[30, 6], [38, 2], [52, 4], [57, 9], [47, 14], [35, 13]], true)
+        ),
+        side: segs(APPLE_BODY, APPLE_DIMPLE, APPLE_STEM, APPLE_LEAF_SIDE)
       }
     },
     {
@@ -115,6 +162,15 @@
       num: 3,
       name: 'Кирпич',
       dims: '80 × 40 × 30 мм',
+      isoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 92" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">\n' +
+          '<polygon points="31.9,46.7 82.7,76.0 82.7,54.0 31.9,24.7" fill="#F3F0E5"/>\n' +
+          '<polygon points="108.1,61.3 82.7,76.0 82.7,54.0 108.1,39.3" fill="#E7E3D4"/>\n' +
+          '<path d="M57.3,10.0 L108.1,39.3 L82.7,54.0 L31.9,24.7 Z M63.6,21.0 L89.1,35.7 L76.4,43.0 L50.9,28.3 Z" fill="#FFFFFF" fill-rule="evenodd"/>\n' +
+          '<polygon points="63.6,21.0 89.1,35.7 76.4,43.0 50.9,28.3" fill="#D8D2C0"/>\n' +
+          '<line x1="50.9" y1="28.3" x2="50.9" y2="37.1"/>\n' +
+          '<line x1="76.4" y1="43.0" x2="76.4" y2="51.8"/>\n' +
+          '<line x1="50.9" y1="37.1" x2="76.4" y2="51.8"/>\n' +
+          '</svg>\n',
       w: 80, d: 40, h: 30,
       boxes: [
         { x: 0, y: 0, z: 0, w: 20, d: 40, h: 30 },
@@ -142,25 +198,30 @@
 
   var VIEW_MAP = {
     front: {
-      x: 210, y: 130,
+      x: 190, y: 85,
       label: 'ВИД СПЕРЕДИ',
       short: 'Спереди',
-      zone: { x: 100, y: 100, w: 430, h: 320 }
+      zone: { x: 25, y: 35, w: 500, h: 340 }
     },
     top: {
-      x: 210, y: 470,
+      x: 190, y: 445,
       label: 'ВИД СВЕРХУ',
       short: 'Сверху',
-      zone: { x: 100, y: 440, w: 430, h: 240 }
+      zone: { x: 25, y: 395, w: 500, h: 280 }
     },
     side: {
-      x: 555, y: 130,
+      x: 605, y: 85,
       label: 'ВИД СБОКУ',
       short: 'Сбоку',
-      zone: { x: 545, y: 100, w: 285, h: 320 }
+      zone: { x: 545, y: 35, w: 300, h: 340 }
     }
   };
   var VIEW_IDS = ['front', 'top', 'side'];
+  /* Четвёртый прямоугольник листа — исходный рисунок (аксонометрия). */
+  var PICTURE_ZONE = {
+    x: 865, y: 35, w: 365, h: 640,
+    label: 'РИСУНОК'
+  };
 
   function mappedSegments(ticket, viewId) {
     var origin = VIEW_MAP[viewId];
@@ -349,7 +410,7 @@
   }
 
   function hasReference(task) {
-    return !!(task && task.views && task.boxes);
+    return !!(task && task.views);
   }
 
   /* ============================================================
@@ -408,6 +469,7 @@
   }
 
   function isoSvg(ticket) {
+    if (ticket.isoSvg) return ticket.isoSvg;
     var geo = isoBuild(ticket, { x: 16, y: 10, w: 108, h: 62 });
     var faces = isoFaces(ticket);
     var parts = [
@@ -440,7 +502,28 @@
     return parts.join('');
   }
 
+  var customIsoCache = {};
+
   function drawIsoOnPaper(g, ticket, area) {
+    if (ticket.isoSvg) {
+      var cached = customIsoCache[ticket.id];
+      if (!cached) {
+        cached = new Image();
+        customIsoCache[ticket.id] = cached;
+        cached.onload = function () {
+          if (activeTask().id === ticket.id) drawPaper();
+        };
+        cached.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ticket.isoSvg);
+      }
+      if (!cached.complete || !cached.naturalWidth) return;
+      var fit = Math.min(area.w / 140, area.h / 92);
+      var iw = 140 * fit;
+      var ih = 92 * fit;
+      g.save();
+      g.drawImage(cached, area.x + (area.w - iw) / 2, area.y + (area.h - ih) / 2, iw, ih);
+      g.restore();
+      return;
+    }
     var geo = isoBuild(ticket, area);
     var faces = isoFaces(ticket);
     faces.forEach(function (face) {
@@ -729,7 +812,45 @@
         g.fillText(VIEW_MAP[id].label, z.x + 10, z.y + 9);
         g.restore();
       });
+
+      /* Четвёртый прямоугольник — рисунок, который нужно перерисовать. */
+      g.save();
+      g.strokeStyle = 'rgba(18,18,14,.28)';
+      g.lineWidth = 1.2;
+      g.setLineDash([6, 5]);
+      g.strokeRect(PICTURE_ZONE.x + 0.5, PICTURE_ZONE.y + 0.5, PICTURE_ZONE.w, PICTURE_ZONE.h);
+      g.setLineDash([]);
+      g.fillStyle = 'rgba(18,18,14,.55)';
+      g.font = '600 11px "JetBrains Mono", monospace';
+      g.textAlign = 'left';
+      g.textBaseline = 'top';
+      g.fillText(PICTURE_ZONE.label, PICTURE_ZONE.x + 10, PICTURE_ZONE.y + 9);
+      g.restore();
     }
+    renderReferencePicture(scored ? task : null);
+  }
+
+  var refPicture = document.getElementById('refPicture');
+
+  function renderReferencePicture(task) {
+    if (!refPicture) return;
+    var svg = task && hasReference(task) ? isoSvg(task) : '';
+    if (!svg) {
+      refPicture.hidden = true;
+      refPicture.innerHTML = '';
+      refPicture.__taskId = '';
+      return;
+    }
+    if (refPicture.__taskId !== task.id) {
+      refPicture.innerHTML = svg;
+      refPicture.__taskId = task.id;
+    }
+    var padX = 18, padTop = 46, padBottom = 24;
+    refPicture.style.left = ((PICTURE_ZONE.x + padX) / W * 100) + '%';
+    refPicture.style.top = ((PICTURE_ZONE.y + padTop) / H * 100) + '%';
+    refPicture.style.width = ((PICTURE_ZONE.w - padX * 2) / W * 100) + '%';
+    refPicture.style.height = ((PICTURE_ZONE.h - padTop - padBottom) / H * 100) + '%';
+    refPicture.hidden = false;
   }
 
   function drawAnswer(show) {
@@ -1399,9 +1520,13 @@
 
   var tabsBox = document.getElementById('subjectTabs');
   var ticketsBox = document.getElementById('tickets');
-  var ticketIso = document.getElementById('ticketIso');
   var ticketMeta = document.getElementById('ticketMeta');
   var ticketTask = document.getElementById('ticketTask');
+  var drawTicketBtn = document.getElementById('drawTicketBtn');
+  var ticketCard = document.getElementById('ticketCard');
+  var toolDrawer = document.getElementById('toolDrawer');
+  var toolcaseBtn = document.getElementById('toolcaseBtn');
+  var sizeRow = document.getElementById('sizeRow');
   var answerBtn = document.getElementById('answerBtn');
   var checkBtn = document.getElementById('checkBtn');
   var soonNote = document.getElementById('soonNote');
@@ -1485,15 +1610,6 @@
       button.setAttribute('aria-pressed', String(i === currentTask));
     });
 
-    if (ticketIso) {
-      if (task.boxes && task.views) {
-        ticketIso.hidden = false;
-        ticketIso.innerHTML = isoSvg(task);
-      } else {
-        ticketIso.hidden = true;
-        ticketIso.innerHTML = '';
-      }
-    }
     if (ticketMeta) ticketMeta.textContent = 'Экзаменационный билет № ' + task.num;
     if (ticketTask) ticketTask.innerHTML = ticketHtml(mode, task);
     if (sideTitle) sideTitle.textContent = mode.name;
@@ -1502,6 +1618,23 @@
     if (checkBtn) checkBtn.hidden = false;
     if (soonNote) soonNote.hidden = true;
     board.setAttribute('aria-label', 'Лист для предмета «' + mode.name + '»');
+  }
+
+  function setTicketOpen(open) {
+    if (!ticketCard || !drawTicketBtn) return;
+    var show = Boolean(open);
+    ticketCard.hidden = !show;
+    drawTicketBtn.setAttribute('aria-expanded', String(show));
+    drawTicketBtn.textContent = show ? 'Скрыть билет' : 'Вытянуть билет';
+  }
+
+  if (drawTicketBtn && !drawTicketBtn.__bound) {
+    drawTicketBtn.__bound = true;
+    drawTicketBtn.addEventListener('click', function () {
+      var open = ticketCard ? ticketCard.hidden : false;
+      setTicketOpen(open);
+      announce(open ? 'Билет открыт' : 'Билет скрыт');
+    });
   }
 
   function boardHasInk() {
@@ -1547,6 +1680,7 @@
     drawPaper();
     renderTasks();
     renderTaskInfo();
+    setTicketOpen(false);
     ctx.clearRect(0, 0, W, H);
     pctx.clearRect(0, 0, W, H);
     restoreSnapshot();
@@ -1582,6 +1716,7 @@
     renderModes();
     renderTasks();
     renderTaskInfo();
+    setTicketOpen(false);
     ctx.clearRect(0, 0, W, H);
     pctx.clearRect(0, 0, W, H);
     restoreSnapshot();
@@ -2554,6 +2689,46 @@
     brush: 'Кисть'
   };
 
+  var openSettings = null;
+
+  function setToolSettings(tool, open) {
+    var mode = activeMode();
+    var show = Boolean(open) && (tool === 'pencil' || tool === 'brush') &&
+      mode.tools.indexOf(tool) !== -1;
+    openSettings = show ? tool : null;
+    if (gradesBox) gradesBox.hidden = openSettings !== 'pencil';
+    if (colorGroup) colorGroup.hidden = openSettings !== 'brush';
+    if (sizeRow) sizeRow.hidden = !openSettings;
+    toolButtons.forEach(function (button) {
+      var name = button.getAttribute('data-tool');
+      var expanded = (name === 'pencil' && openSettings === 'pencil') ||
+        (name === 'brush' && openSettings === 'brush');
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+    if (openSettings) {
+      syncGradesUI();
+      syncSizeUI();
+      markSwatch();
+      syncWaterUI();
+    }
+  }
+
+  function setToolDrawer(open) {
+    if (!toolDrawer) return;
+    var show = Boolean(open);
+    toolDrawer.setAttribute('data-open', show ? '1' : '0');
+    toolDrawer.setAttribute('aria-hidden', String(!show));
+    if (toolcaseBtn) toolcaseBtn.setAttribute('aria-expanded', String(show));
+    if (!show) setToolSettings(null, false);
+  }
+
+  if (toolcaseBtn && !toolcaseBtn.__bound) {
+    toolcaseBtn.__bound = true;
+    toolcaseBtn.addEventListener('click', function () {
+      setToolDrawer(toolDrawer ? toolDrawer.getAttribute('data-open') !== '1' : false);
+    });
+  }
+
   function setTool(tool, quiet) {
     if (!VALID_TOOLS[tool]) return;
     var allowed = activeMode().tools;
@@ -2566,6 +2741,7 @@
     hideRing();
     syncSizeUI();
     syncGradesUI();
+    setToolSettings(null, false);
     if (!quiet) {
       announce(TOOL_NAMES[tool] + ', ' + activeSize() + ' px');
       commit();
@@ -2582,13 +2758,22 @@
     });
     var next = mode.tools.indexOf(state.tool) !== -1 ? state.tool : mode.defaultTool;
     setTool(next, quiet);
-    if (colorGroup) colorGroup.hidden = mode.tools.indexOf('brush') === -1;
+    setToolSettings(null, false);
+    setToolDrawer(false);
     markSwatch();
   }
 
   toolButtons.forEach(function (button) {
     button.addEventListener('click', function () {
-      setTool(button.getAttribute('data-tool'));
+      var tool = button.getAttribute('data-tool');
+      if (tool === 'pencil' || tool === 'brush') {
+        var already = state.tool === tool;
+        if (!already) setTool(tool);
+        setToolSettings(tool, already ? openSettings !== tool : true);
+        return;
+      }
+      setTool(tool);
+      setToolSettings(null, false);
     });
   });
 
@@ -2598,9 +2783,6 @@
   var gradeButtons = Array.prototype.slice.call(document.querySelectorAll('.grades button'));
 
   function syncGradesUI() {
-    if (!gradesBox) return;
-    var show = state.tool === 'pencil' || state.tool === 'line';
-    gradesBox.hidden = !show;
     gradeButtons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-grade') === state.pencilGrade));
     });
@@ -2614,6 +2796,7 @@
       syncGradesUI();
       commit();
       announce('Карандаш ' + PENCIL_GRADES[key].label + ' (' + PENCIL_GRADES[key].hb + ')');
+      setToolSettings(null, false);
     });
   });
 
@@ -2659,6 +2842,7 @@
       if (index >= 0) {
         setSize(values[index]);
         announce(activeSize() + ' px');
+        setToolSettings(null, false);
       }
     });
   });
@@ -2684,6 +2868,7 @@
         syncSizeUI();
         commit();
         announce(item.name);
+        setToolSettings(null, false);
       });
       palette.appendChild(button);
     });
@@ -2713,6 +2898,7 @@
       syncWaterUI();
       commit();
       announce('Влажность: ' + WATER_NAMES[mode]);
+      setToolSettings(null, false);
     });
   });
 

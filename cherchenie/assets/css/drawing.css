@@ -301,14 +301,14 @@ html[data-theme="dark"] .theme-toggle__moon{display:block}
 .tbtn--solid:hover::before{border-color:var(--inverse)}
 
 .side__tools{
-  margin-top:auto;
+  margin-top:0;
   flex:0 0 auto;
   display:flex;flex-direction:column;gap:6px;
   padding-top:8px;
   border-top:1px solid var(--ink);
   min-width:0;
 }
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px}
 .tool{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   --btn-w:100%;--btn-h:var(--vis-tool);
@@ -630,11 +630,9 @@ body.is-sheet .focus{
   .ticket__iso{height:76px}
   .side__tools{
     margin-top:0;
-    position:sticky;bottom:-6px;z-index:2;
-    background:var(--card);
     padding-bottom:2px;
   }
-  .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tools{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
   .stage{padding:6px}
 }
 
@@ -736,3 +734,69 @@ body.is-sheet .focus{
   .pick-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pick-variants{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ---------- настройки карандаша раскрываются по нажатию на «Карандаш» ---------- */
+.pencil-panel{
+  display:flex;flex-direction:column;gap:6px;
+  min-width:0;
+}
+
+/* ---------- кнопка «Вытянуть билет» и скрытый билет ---------- */
+.draw-ticket-btn{
+  width:100%;min-height:44px;padding:0 12px;
+  border:1px solid var(--ink);border-radius:var(--radius);
+  background:var(--inverse);color:var(--on-inverse);
+  font-family:var(--font-mono);font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:opacity .16s ease,background .16s ease,color .16s ease;
+}
+.draw-ticket-btn:hover{opacity:.9}
+.draw-ticket-btn[aria-expanded="true"]{background:transparent;color:var(--ink)}
+.ticket-card{animation:ticket-in .22s ease}
+@keyframes ticket-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- кнопка «Пенал» и плавно выдвигающийся набор инструментов ---------- */
+.toolcase-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:44px;padding:0 10px;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--card);color:var(--ink);
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.toolcase-btn svg{width:19px;height:19px;flex:none}
+.toolcase-btn:hover{border-color:var(--ink);background:var(--hover)}
+.toolcase-btn[aria-expanded="true"]{background:var(--inverse);color:var(--on-inverse);border-color:var(--inverse)}
+.tool-drawer{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1);
+  overflow:hidden;min-width:0;
+}
+.tool-drawer__inner{
+  min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+  padding-top:0;
+  transition:padding-top .3s cubic-bezier(.22,1,.36,1);
+}
+.tool-drawer[data-open="1"]{grid-template-rows:1fr}
+.tool-drawer[data-open="1"] .tool-drawer__inner{padding-top:6px}
+
+/* Плавное появление настроек инструмента внутри пенала. */
+.grades:not([hidden]),
+.colors:not([hidden]),
+.size-row:not([hidden]){
+  animation:tool-settings-in .2s ease;
+}
+@keyframes tool-settings-in{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:none}
+}
+
+/* Исходный рисунок (аксонометрия) в четвёртом прямоугольнике листа. */
+.ref-picture{
+  position:absolute;z-index:0;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  color:#12120E;
+}
+.ref-picture svg{width:100%;height:auto;max-height:100%;display:block}
