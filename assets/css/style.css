@@ -416,6 +416,7 @@ html[data-theme="dark"] .mark-hit::before{height:.88em;bottom:.02em}
 .card__code{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3)}
 .card h3{margin-top:20px;font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.02em}
 .card__desc{margin-top:9px;font-size:14px;line-height:1.55;color:var(--ink-2);min-height:66px;max-width:34ch}
+.card--external .card__desc{min-height:0}
 .card__stats{
   display:grid;grid-template-columns:repeat(3,1fr);gap:0;
   margin-top:20px;border-top:1px solid var(--rule);

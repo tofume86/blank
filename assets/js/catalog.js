@@ -43,7 +43,9 @@
     var parts = subject.parts || {};
     var total = (parts.a || 0) + (parts.b || 0);
     var href = subject.url || ('subject.html?subject=' + encodeURIComponent(subject.id));
-    var open = ready ? '<a class="card" href="' + esc(href) + '">' : '<div class="card card--soon">';
+    var open = ready
+      ? '<a class="card' + (subject.url ? ' card--external' : '') + '" href="' + esc(href) + '">'
+      : '<div class="card card--soon">';
     var close = ready ? '</a>' : '</div>';
     var stats = subject.url
       ? '<div><dt>Разделов</dt><dd>' + esc(subject.sections || 4) + '</dd></div>' +
