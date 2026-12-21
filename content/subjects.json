@@ -10,9 +10,16 @@
       "short": "Русский",
       "desc": "Орфография, пунктуация, лексика и культура речи.",
       "icon": "text",
-      "parts": { "a": 18, "b": 22 },
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
       "options": 5,
-      "formats": ["ct", "ce", "rt"],
+      "formats": [
+        "ct",
+        "ce",
+        "rt"
+      ],
       "status": "ready",
       "import": {
         "partA": 18,
@@ -28,7 +35,10 @@
       "short": "Математика",
       "desc": "Числа и вычисления, уравнения и неравенства, функции, геометрия.",
       "icon": "zap",
-      "parts": { "a": 10, "b": 20 },
+      "parts": {
+        "a": 10,
+        "b": 20
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -45,7 +55,10 @@
       "short": "Физика",
       "desc": "Механика, молекулярная физика и термодинамика, электричество, оптика.",
       "icon": "atom",
-      "parts": { "a": 10, "b": 20 },
+      "parts": {
+        "a": 10,
+        "b": 20
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -62,7 +75,10 @@
       "short": "Английский",
       "desc": "Лексика, грамматика и понимание прочитанного.",
       "icon": "globe",
-      "parts": { "a": 18, "b": 22 },
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -79,7 +95,10 @@
       "short": "Общество",
       "desc": "Человек и общество, экономика, политика, право и духовная культура.",
       "icon": "people",
-      "parts": { "a": 16, "b": 22 },
+      "parts": {
+        "a": 16,
+        "b": 22
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -96,7 +115,10 @@
       "short": "Биология",
       "desc": "Ботаника, зоология, анатомия человека, общая биология.",
       "icon": "leaf",
-      "parts": { "a": 16, "b": 22 },
+      "parts": {
+        "a": 16,
+        "b": 22
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -113,7 +135,10 @@
       "short": "Химия",
       "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
       "icon": "flask",
-      "parts": { "a": 16, "b": 22 },
+      "parts": {
+        "a": 16,
+        "b": 22
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -130,7 +155,10 @@
       "short": "История",
       "desc": "События, даты, личности и документы истории Беларуси; с 2026 года — в контексте всемирной истории.",
       "icon": "columns",
-      "parts": { "a": 16, "b": 22 },
+      "parts": {
+        "a": 16,
+        "b": 22
+      },
       "options": 5,
       "status": "ready",
       "import": {
@@ -140,14 +168,35 @@
       }
     },
     {
+      "id": "cherchenie",
+      "code": "ЧЕР",
+      "index": "09",
+      "name": "Черчение",
+      "short": "Черчение",
+      "desc": "Слив внутреннего экзамена БНТУ.",
+      "icon": "pencil",
+      "parts": {
+        "a": 4,
+        "b": 3
+      },
+      "options": 1,
+      "status": "ready",
+      "url": "cherchenie/index.html",
+      "sections": 4,
+      "variants": 3
+    },
+    {
       "id": "belarusian",
       "code": "БЕЛ",
-      "index": "09",
+      "index": "10",
       "name": "Белорусский язык",
       "short": "Белорусский",
       "desc": "Арфаграфія, пунктуацыя, лексіка і культура маўлення.",
       "icon": "text",
-      "parts": { "a": 18, "b": 22 },
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
       "options": 5,
       "status": "soon",
       "import": {
@@ -155,21 +204,6 @@
         "ct": "https://by-ct.sdamgia.ru",
         "ce": "https://by-ce.sdamgia.ru"
       }
-    },
-    {
-      "id": "cherchenie",
-      "code": "ЧЕР",
-      "index": "10",
-      "name": "Черчение",
-      "short": "Черчение",
-      "desc": "Слив внутреннего экзамена БНТУ.",
-      "icon": "pencil",
-      "parts": { "a": 4, "b": 3 },
-      "options": 1,
-      "status": "ready",
-      "url": "cherchenie/index.html",
-      "sections": 4,
-      "variants": 3
     }
   ]
 }

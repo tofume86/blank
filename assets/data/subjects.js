@@ -132,24 +132,9 @@ window.BLANK_SUBJECTS = {
       "status": "ready"
     },
     {
-      "id": "belarusian",
-      "code": "БЕЛ",
-      "index": "09",
-      "name": "Белорусский язык",
-      "short": "Белорусский",
-      "desc": "Арфаграфія, пунктуацыя, лексіка і культура маўлення.",
-      "icon": "text",
-      "parts": {
-        "a": 18,
-        "b": 22
-      },
-      "options": 5,
-      "status": "soon"
-    },
-    {
       "id": "cherchenie",
       "code": "ЧЕР",
-      "index": "10",
+      "index": "09",
       "name": "Черчение",
       "short": "Черчение",
       "desc": "Слив внутреннего экзамена БНТУ.",
@@ -163,6 +148,21 @@ window.BLANK_SUBJECTS = {
       "url": "cherchenie/index.html",
       "sections": 4,
       "variants": 3
+    },
+    {
+      "id": "belarusian",
+      "code": "БЕЛ",
+      "index": "10",
+      "name": "Белорусский язык",
+      "short": "Белорусский",
+      "desc": "Арфаграфія, пунктуацыя, лексіка і культура маўлення.",
+      "icon": "text",
+      "parts": {
+        "a": 18,
+        "b": 22
+      },
+      "options": 5,
+      "status": "soon"
     }
   ]
 };
