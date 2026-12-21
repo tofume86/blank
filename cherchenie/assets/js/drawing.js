@@ -945,13 +945,7 @@
         ? (2 * v.recall * precision) / (v.recall + precision)
         : 0;
       var empty = v.recall < 0.08 || v.zoneInk === 0;
-      var penalty;
-      if (empty || f1 < 0.3) penalty = 3;
-      else if (f1 < 0.55) penalty = 2;
-      else if (f1 < 0.75) penalty = 1;
-      else penalty = 0;
       if (!empty) filled++;
-      totalPenalty += penalty;
       fsum += f1;
       return {
         id: v.id,
@@ -960,17 +954,17 @@
         precision: precision,
         f1: f1,
         empty: empty,
-        penalty: penalty
+        penalty: 0
       };
     });
 
     var extraPenalty = 0;
     if (totalInk > 0 && extraInk > Math.max(120, totalInk * 0.12)) extraPenalty = 1;
-    var allPenalty = totalPenalty + extraPenalty;
-    var score = Math.max(1, Math.min(10, 10 - allPenalty));
-    var avgMatch = Math.round((fsum / views.length) * 100);
-
+    var avgF1 = fsum / views.length;
+    var avgMatch = Math.round(avgF1 * 100);
+    var score = Math.max(1, Math.min(10, Math.round(1 + 9 * avgF1 - extraPenalty)));
     if (totalInk === 0 || filled === 0) score = 1;
+    var allPenalty = Math.max(0, 10 - score);
 
     return {
       score: score,
@@ -1093,10 +1087,13 @@
     var ink = 0, semi = 0, coreInk = 0, maxAlpha = 0;
     var histAll = new Array(16).fill(0);
     var histCore = new Array(16).fill(0);
+    var cells = new Array(64).fill(0);
+    var hueBuckets = new Array(12).fill(0);
+    var colorWeight = 0, satSum = 0, edgeSamples = 0;
     var sumX = 0, sumY = 0;
     var minX = W, minY = H, maxX = 0, maxY = 0;
     var quadrants = [0, 0, 0, 0];
-    var x, y;
+    var x, y, i;
     for (y = 0; y < H; y += STEP) {
       for (x = 0; x < W; x += STEP) {
         var a0 = data[(y * W + x) * 4 + 3] / 255;
@@ -1104,6 +1101,7 @@
       }
     }
     var coreCut = Math.max(0.35, maxAlpha * 0.86);
+    var gw = W / 8, gh = H / 8;
     for (y = 0; y < H; y += STEP) {
       for (x = 0; x < W; x += STEP) {
         var idx = (y * W + x) * 4;
@@ -1127,19 +1125,87 @@
         if (y > maxY) maxY = y;
         var qi = (x >= W / 2 ? 1 : 0) + (y >= H / 2 ? 2 : 0);
         quadrants[qi]++;
+        var gx = Math.min(7, Math.floor(x / gw));
+        var gy = Math.min(7, Math.floor(y / gh));
+        cells[gy * 8 + gx]++;
+
+        /* Цветовые характеристики: насыщенность и 12 секторов тона. */
+        var rn = r / 255, gn = g / 255, bn = b / 255;
+        var maxc = Math.max(rn, gn, bn);
+        var minc = Math.min(rn, gn, bn);
+        var d = maxc - minc;
+        var sat = maxc > 0 ? d / maxc : 0;
+        if (a > 0.12 && sat > 0.12) {
+          colorWeight += a;
+          satSum += sat * a;
+          var hue = 0;
+          if (d > 0) {
+            if (maxc === rn) hue = ((gn - bn) / d) % 6;
+            else if (maxc === gn) hue = (bn - rn) / d + 2;
+            else hue = (rn - gn) / d + 4;
+            hue /= 6;
+            if (hue < 0) hue += 1;
+          }
+          hueBuckets[Math.floor(hue * 12) % 12] += a;
+        }
+
+        /* Контуры и детализация: перепад альфы или цвета с соседним пикселем. */
+        var edge = false;
+        var rx = x + STEP;
+        var dy = y + STEP;
+        if (rx < W) {
+          var ri = (y * W + rx) * 4;
+          var ra = data[ri + 3] / 255;
+          if (Math.abs(a - ra) > 0.12 ||
+              (a > 0.2 && ra > 0.2 &&
+               Math.abs(r - data[ri]) + Math.abs(g - data[ri + 1]) +
+               Math.abs(b - data[ri + 2]) > 110)) {
+            edge = true;
+          }
+        }
+        if (!edge && dy < H) {
+          var di = (dy * W + x) * 4;
+          var da = data[di + 3] / 255;
+          if (Math.abs(a - da) > 0.12 ||
+              (a > 0.2 && da > 0.2 &&
+               Math.abs(r - data[di]) + Math.abs(g - data[di + 1]) +
+               Math.abs(b - data[di + 2]) > 110)) {
+            edge = true;
+          }
+        }
+        if (edge) edgeSamples++;
       }
     }
     if (!ink) {
       return {
-        ink: 0, coreInk: 0, coverage: 0, semiShare: 0, centerOffset: 1, maxDim: 0,
-        quadrants: [0, 0, 0, 0], histAll: histAll, histCore: histCore,
-        centerX: 0, centerY: 0
+        ink: 0, coreInk: 0, coreShare: 0, coverage: 0, semiShare: 0,
+        centerOffset: 1, maxDim: 0, quadrants: [0, 0, 0, 0],
+        histAll: histAll, histCore: histCore, centerX: 0, centerY: 0,
+        cells: cells, activeCells: 0, tonesUsed: 0,
+        edgeDensity: 0, hueCount: 0, saturation: 0, coloredShare: 0
       };
+    }
+    var activeCells = 0;
+    for (i = 0; i < cells.length; i++) {
+      if (cells[i] / ink >= 0.002) activeCells++;
+    }
+    var tonesUsed = 0;
+    for (i = 0; i < histAll.length; i++) {
+      if (histAll[i] / ink >= 0.015) tonesUsed++;
+    }
+    var coloredTotal = 0;
+    for (i = 0; i < hueBuckets.length; i++) coloredTotal += hueBuckets[i];
+    var hueCount = 0;
+    if (coloredTotal > 0) {
+      for (i = 0; i < hueBuckets.length; i++) {
+        if (hueBuckets[i] / coloredTotal >= 0.04) hueCount++;
+      }
     }
     var cx = sumX / ink, cy = sumY / ink;
     return {
       ink: ink,
       coreInk: coreInk,
+      coreShare: coreInk / ink,
       coverage: ink * STEP * STEP / (W * H),
       semiShare: semi / ink,
       centerOffset: Math.hypot((cx - W / 2) / (W / 2), (cy - H / 2) / (H / 2)),
@@ -1148,7 +1214,14 @@
       histAll: histAll,
       histCore: histCore,
       centerX: cx,
-      centerY: cy
+      centerY: cy,
+      cells: cells,
+      activeCells: activeCells,
+      tonesUsed: tonesUsed,
+      edgeDensity: edgeSamples / ink,
+      hueCount: hueCount,
+      saturation: colorWeight ? satSum / colorWeight : 0,
+      coloredShare: colorWeight / ink
     };
   }
 
@@ -1245,52 +1318,77 @@
     };
   }
 
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function ramp(v, lo, hi) {
+    if (hi === lo) return v >= hi ? 1 : 0;
+    return clamp01((v - lo) / (hi - lo));
+  }
+
+  function rangeScore(v, lo, hi, fade) {
+    if (v >= lo && v <= hi) return 1;
+    if (v < lo) return clamp01(1 - (lo - v) / Math.max(0.0001, fade));
+    return clamp01(1 - (v - hi) / Math.max(0.0001, fade));
+  }
+
+  function balanceOf(q) {
+    var max = Math.max.apply(null, q);
+    var min = Math.min.apply(null, q);
+    return max > 0 ? clamp01(1 - (max - min)) : 0;
+  }
+
+  function pointText(v) {
+    var n = Math.round(v * 10) / 10;
+    return String(n).replace('.', ',');
+  }
+
   function scoreFigure() {
     var m = analyzeCanvas();
     var s = currentStats();
     var labels = [
       { label: 'Компоновка', max: 2 },
       { label: 'Тон', max: 3 },
-      { label: 'Штрих', max: 3 },
+      { label: 'Штрих и детализация', max: 3 },
       { label: 'Завершённость', max: 2 }
     ];
-    if (!m.ink) return emptyResult(labels, ['Покрытие', 'Штрихов', 'Тонов']);
-
+    if (!m.ink) return emptyResult(labels, ['Покрытие', 'Штрихов', 'Тон']);
     var workStrokes = s.pencilStrokes + s.lineStrokes;
     var lineLen = s.pencilLength + s.lineLength;
-    var comp = 0;
-    if (m.centerOffset <= 0.32) comp++;
-    if (m.maxDim >= 0.32 && m.maxDim <= 0.94) comp++;
-
+    var tones = paintTonesHist(m);
     var t = gradeTones(s);
-    var tone = 0;
-    if (t.count >= 1) tone++;
-    if (t.count >= 2 || workStrokes >= 8) tone++;
-    if (t.count >= 3 || (t.count >= 2 && workStrokes >= 6) || (workStrokes >= 16 && m.coverage >= 0.02)) tone++;
-
-    var stroke = 0;
-    if (m.coverage >= 0.005) stroke++;
-    if (workStrokes >= 6) stroke++;
-    if (lineLen / W >= 1.8) stroke++;
-
-    var finish = 0;
-    if (m.coverage >= 0.02) finish++;
-    if (workStrokes >= 12 || m.coverage >= 0.06) finish++;
-
-    var score = Math.max(1, Math.min(10, comp + tone + stroke + finish));
+    var toneGroups = toneCount(tones) / 3;
+    var tonalSpread = clamp01(m.tonesUsed / 8);
+    var gradeScore = clamp01(t.count / 3);
+    var contrast = clamp01((m.coreShare || 0) / 0.55);
+    var comp = 0.80 * clamp01(1 - ramp(m.centerOffset, 0.12, 0.55)) +
+      0.85 * rangeScore(m.maxDim, 0.48, 0.92, 0.32) +
+      0.35 * balanceOf(m.quadrants);
+    var tone = 0.95 * toneGroups + 0.95 * tonalSpread +
+      0.55 * gradeScore + 0.55 * contrast;
+    var stroke = 0.90 * ramp(workStrokes, 2, 36) +
+      0.90 * ramp(lineLen / W, 0.25, 2.2) +
+      0.75 * ramp(m.edgeDensity, 0.02, 0.20) +
+      0.45 * ramp(m.coverage, 0.003, 0.07);
+    var finish = 0.80 * ramp(m.coverage, 0.008, 0.12) +
+      0.70 * ramp(m.activeCells, 3, 24) +
+      0.50 * ramp(workStrokes, 4, 16);
+    var score = Math.max(1, Math.min(10, Math.round(comp + tone + stroke + finish)));
     return {
       score: score,
       empty: false,
       breakdown: [
-        { label: 'Компоновка', value: comp + ' / 2' },
-        { label: 'Тон', value: tone + ' / 3' },
-        { label: 'Штрих', value: stroke + ' / 3' },
-        { label: 'Завершённость', value: finish + ' / 2' }
+        { label: 'Компоновка', value: pointText(comp) + ' / 2' },
+        { label: 'Тон', value: pointText(tone) + ' / 3' },
+        { label: 'Штрих и детализация', value: pointText(stroke) + ' / 3' },
+        { label: 'Завершённость', value: pointText(finish) + ' / 2' }
       ],
       chips: [
         { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
         { name: 'Штрихов', value: String(workStrokes) },
-        { name: 'Тонов', value: String(t.count) }
+        { name: 'Тон', value: m.tonesUsed + '/16' },
+        { name: 'Детализация', value: Math.round(m.edgeDensity * 100) + '%' }
       ],
       verdict: FIGURE_VERDICTS[score] || FIGURE_VERDICTS[1]
     };
@@ -1300,48 +1398,47 @@
     var m = analyzeCanvas();
     var s = currentStats();
     var labels = [
-      { label: 'Компоновка', max: 3 },
-      { label: 'Объём', max: 3 },
-      { label: 'Штриховка', max: 2 },
+      { label: 'Компоновка и баланс', max: 3 },
+      { label: 'Объём и тон', max: 3 },
+      { label: 'Построение и штриховка', max: 2 },
       { label: 'Завершённость', max: 2 }
     ];
     if (!m.ink) return emptyResult(labels, ['Покрытие', 'Штрихов', 'Баланс']);
-
-    var comp = 0;
-    if (m.centerOffset <= 0.30) comp++;
-    if (m.maxDim >= 0.35 && m.maxDim <= 0.96) comp++;
-    var minQ = Math.min.apply(null, m.quadrants);
-    if (minQ >= 0.04) comp++;
-
+    var workStrokes = s.pencilStrokes + s.lineStrokes;
+    var lineLen = s.pencilLength + s.lineLength;
+    var tones = paintTonesHist(m);
     var t = gradeTones(s);
-    var build = 0;
-    if (t.count >= 1) build++;
-    if (t.count >= 2 || s.pencilStrokes >= 8) build++;
-    if (t.count >= 3 || (t.count >= 2 && s.pencilStrokes >= 6) ||
-      (s.pencilStrokes >= 16 && m.coverage >= 0.03)) build++;
-
-    var hatch = 0;
-    if (s.pencilStrokes >= 6) hatch++;
-    if (s.pencilLength / W >= 1.5) hatch++;
-
-    var finish = 0;
-    if (m.coverage >= 0.02) finish++;
-    if (s.pencilStrokes >= 12 || m.coverage >= 0.06) finish++;
-
-    var score = Math.max(1, Math.min(10, comp + build + hatch + finish));
+    var toneGroups = toneCount(tones) / 3;
+    var tonalSpread = clamp01(m.tonesUsed / 8);
+    var gradeScore = clamp01(t.count / 3);
+    var contrast = clamp01((m.coreShare || 0) / 0.55);
+    var comp = 0.80 * clamp01(1 - ramp(m.centerOffset, 0.12, 0.55)) +
+      0.85 * rangeScore(m.maxDim, 0.45, 0.94, 0.32) +
+      0.75 * balanceOf(m.quadrants) +
+      0.60 * ramp(m.activeCells, 4, 28);
+    var tone = 0.90 * toneGroups + 0.90 * tonalSpread +
+      0.60 * gradeScore + 0.60 * contrast;
+    var build = 0.75 * ramp(workStrokes, 2, 30) +
+      0.75 * ramp(lineLen / W, 0.25, 2.0) +
+      0.50 * ramp(m.edgeDensity, 0.02, 0.18);
+    var finish = 0.90 * ramp(m.coverage, 0.01, 0.16) +
+      0.65 * ramp(m.activeCells, 4, 30) +
+      0.45 * ramp(workStrokes, 4, 18);
+    var score = Math.max(1, Math.min(10, Math.round(comp + tone + build + finish)));
     return {
       score: score,
       empty: false,
       breakdown: [
-        { label: 'Компоновка', value: comp + ' / 3' },
-        { label: 'Объём', value: build + ' / 3' },
-        { label: 'Штриховка', value: hatch + ' / 2' },
-        { label: 'Завершённость', value: finish + ' / 2' }
+        { label: 'Компоновка и баланс', value: pointText(comp) + ' / 3' },
+        { label: 'Объём и тон', value: pointText(tone) + ' / 3' },
+        { label: 'Построение и штриховка', value: pointText(build) + ' / 2' },
+        { label: 'Завершённость', value: pointText(finish) + ' / 2' }
       ],
       chips: [
         { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
-        { name: 'Штрихов', value: String(s.pencilStrokes) },
-        { name: 'Баланс', value: Math.round(minQ * 100) + '%' }
+        { name: 'Штрихов', value: String(workStrokes) },
+        { name: 'Баланс', value: Math.round(balanceOf(m.quadrants) * 100) + '%' },
+        { name: 'Детализация', value: Math.round(m.edgeDensity * 100) + '%' }
       ],
       verdict: COMPOSITION_VERDICTS[score] || COMPOSITION_VERDICTS[1]
     };
@@ -1357,45 +1454,42 @@
       { label: 'Завершённость', max: 2 }
     ];
     if (!m.ink) return emptyResult(labels, ['Цветов', 'Мазков', 'Тонов']);
-
     var colorCount = Object.keys(s.colors).length;
     var modesCount = Object.keys(s.waterModes).length;
-    var t = paintTonesHist(m);
-    var tones = toneCount(t);
-
-    var comp = 0;
-    if (m.coverage >= 0.015 && m.maxDim >= 0.30) comp++;
-    if (m.centerOffset <= 0.32) comp++;
-
-    var color = 0;
-    if (colorCount >= 2) color++;
-    if (colorCount >= 3) color++;
-    if (colorCount >= 4) color++;
-
-    var tech = 0;
-    if (s.brushStrokes >= 3) tech++;
-    if (m.semiShare >= 0.22) tech++;
-    if (tones >= 2 || modesCount >= 2) tech++;
-
-    var finish = 0;
-    if (m.coverage >= 0.025) finish++;
-    if (s.brushStrokes >= 8 || m.coverage >= 0.06) finish++;
-
-    var score = Math.max(1, Math.min(10, comp + color + tech + finish));
+    var tones = paintTonesHist(m);
+    var tonesN = toneCount(tones);
+    var actualHues = m.hueCount || 0;
+    var comp = 0.70 * ramp(m.coverage, 0.015, 0.22) +
+      0.65 * rangeScore(m.maxDim, 0.40, 0.95, 0.30) +
+      0.40 * clamp01(1 - ramp(m.centerOffset, 0.12, 0.55)) +
+      0.25 * balanceOf(m.quadrants);
+    var color = 1.15 * clamp01(actualHues / 6) +
+      0.75 * clamp01((m.saturation || 0) / 0.45) +
+      0.60 * ramp(tonesN, 0, 3) +
+      0.50 * clamp01(Math.min(colorCount, 5) / 5);
+    var tech = 0.80 * ramp(s.brushStrokes, 2, 28) +
+      0.65 * ramp(s.brushLength / W, 0.3, 2.5) +
+      0.55 * clamp01(modesCount / 3) +
+      0.55 * ramp(m.semiShare, 0.08, 0.38) +
+      0.45 * ramp(m.edgeDensity, 0.02, 0.16);
+    var finish = 0.95 * ramp(m.coverage, 0.025, 0.32) +
+      0.65 * ramp(m.activeCells, 4, 32) +
+      0.40 * ramp(s.brushStrokes, 4, 14);
+    var score = Math.max(1, Math.min(10, Math.round(comp + color + tech + finish)));
     return {
       score: score,
       empty: false,
       breakdown: [
-        { label: 'Композиция', value: comp + ' / 2' },
-        { label: 'Колорит', value: color + ' / 3' },
-        { label: 'Техника', value: tech + ' / 3' },
-        { label: 'Завершённость', value: finish + ' / 2' }
+        { label: 'Композиция', value: pointText(comp) + ' / 2' },
+        { label: 'Колорит', value: pointText(color) + ' / 3' },
+        { label: 'Техника', value: pointText(tech) + ' / 3' },
+        { label: 'Завершённость', value: pointText(finish) + ' / 2' }
       ],
       chips: [
-        { name: 'Цветов', value: String(colorCount) },
+        { name: 'Цветов', value: String(Math.max(actualHues, colorCount ? 1 : 0)) },
         { name: 'Мазков', value: String(s.brushStrokes) },
         { name: 'Покрытие', value: Math.round(m.coverage * 100) + '%' },
-        { name: 'Тонов', value: String(tones) }
+        { name: 'Тонов', value: String(tonesN) }
       ],
       verdict: PAINTING_VERDICTS[score] || PAINTING_VERDICTS[1]
     };
