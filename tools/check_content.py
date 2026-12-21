@@ -93,8 +93,16 @@ def check_registry(problems):
     for subject in registry:
         sid = subject.get("id")
         ids.add(sid)
+        external = subject.get("url")
         if subject.get("status") == "ready":
-            if sid not in files:
+            if external:
+                url = str(external)
+                target = os.path.normpath(os.path.join(ROOT, url))
+                if ("://" in url or url.startswith("/") or
+                        not target.startswith(ROOT + os.sep) or
+                        not os.path.isfile(target)):
+                    problems.append("%s: битая ссылка url=%s" % (sid, url))
+            elif sid not in files:
                 problems.append("%s: статус ready, но нет content/%s.json" % (sid, sid))
         elif sid in files:
             problems.append("%s: статус %r, но есть content/%s.json" % (sid, subject.get("status"), sid))

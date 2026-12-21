@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = 'aeb30d5e';
+var VERSION = 'c87bf26f';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';
@@ -37,13 +37,30 @@ var PRECACHE = [
   'assets/icons/icon-512.png',
   'assets/icons/icon-512-maskable.png',
   'assets/icons/apple-touch-icon.png',
+  'cherchenie/index.html',
+  'cherchenie/editor-overrides.css',
+  'cherchenie/assets/css/drawing.css',
+  'cherchenie/assets/js/drawing.js',
+  'cherchenie/assets/js/theme.js',
+  'cherchenie/assets/js/boot.js',
+  'cherchenie/assets/vendor/perfect-freehand.js',
+  'cherchenie/assets/blnk-mark.svg',
+  'cherchenie/assets/blnk-mark-night.svg',
+  'cherchenie/assets/icons/apple-touch-icon.png',
   'assets/fonts/fonts.css',
   'assets/fonts/028edbf56089a47f.woff2',
   'assets/fonts/0a7197f9e2dd7a3d.woff2',
   'assets/fonts/465785f870555e20.woff2',
   'assets/fonts/83cb19f9b7b02d1d.woff2',
   'assets/fonts/92a5380fb0d42000.woff2',
-  'assets/fonts/f2b2b22d29b5efaa.woff2'
+  'assets/fonts/f2b2b22d29b5efaa.woff2',
+  'cherchenie/assets/fonts/fonts.css',
+  'cherchenie/assets/fonts/028edbf56089a47f.woff2',
+  'cherchenie/assets/fonts/0a7197f9e2dd7a3d.woff2',
+  'cherchenie/assets/fonts/465785f870555e20.woff2',
+  'cherchenie/assets/fonts/83cb19f9b7b02d1d.woff2',
+  'cherchenie/assets/fonts/92a5380fb0d42000.woff2',
+  'cherchenie/assets/fonts/f2b2b22d29b5efaa.woff2'
 ];
 /* Индексы готовых предметов кладём в отдельный кэш при установке:
    страница предмета открывается офлайн сразу, без первого захода.

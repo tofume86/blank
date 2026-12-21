@@ -47,6 +47,16 @@ SHELL = [
     "assets/icons/icon-512.png",
     "assets/icons/icon-512-maskable.png",
     "assets/icons/apple-touch-icon.png",
+    "cherchenie/index.html",
+    "cherchenie/editor-overrides.css",
+    "cherchenie/assets/css/drawing.css",
+    "cherchenie/assets/js/drawing.js",
+    "cherchenie/assets/js/theme.js",
+    "cherchenie/assets/js/boot.js",
+    "cherchenie/assets/vendor/perfect-freehand.js",
+    "cherchenie/assets/blnk-mark.svg",
+    "cherchenie/assets/blnk-mark-night.svg",
+    "cherchenie/assets/icons/apple-touch-icon.png",
 ]
 
 TEMPLATE = """/* Собрано tools/build_sw.py. Не править вручную. */
@@ -257,6 +267,7 @@ self.addEventListener('fetch', function (event) {
 
 
 FONT_DIR = "assets/fonts"
+CHERCHENIE_FONT_DIR = "cherchenie/assets/fonts"
 
 TEXT_EXT = {".html", ".css", ".js", ".json", ".svg", ".webmanifest"}
 
@@ -276,7 +287,15 @@ def shell_files():
             for name in sorted(os.listdir(folder))
             if name.endswith(".woff2")
         ]
-    return list(SHELL) + fonts
+    cher_fonts = [CHERCHENIE_FONT_DIR + "/fonts.css"]
+    cher_folder = os.path.join(ROOT, CHERCHENIE_FONT_DIR)
+    if os.path.isdir(cher_folder):
+        cher_fonts += [
+            CHERCHENIE_FONT_DIR + "/" + name
+            for name in sorted(os.listdir(cher_folder))
+            if name.endswith(".woff2")
+        ]
+    return list(SHELL) + fonts + cher_fonts
 
 
 def file_bytes(name):

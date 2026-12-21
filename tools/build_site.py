@@ -36,6 +36,11 @@ def prepare():
 
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"), ignore=ignore)
     shutil.copytree(os.path.join(ROOT, "media"), os.path.join(DIST, "media"))
+    # Отдельные разделы со своим фронтендом (например, «Черчение»):
+    # копируем целиком, чтобы карточка из каталога работала и в APK офлайн.
+    cherchenie = os.path.join(ROOT, "cherchenie")
+    if os.path.isdir(cherchenie):
+        shutil.copytree(cherchenie, os.path.join(DIST, "cherchenie"), ignore=ignore)
 
 
 def rewrite_pages():
