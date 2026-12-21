@@ -54,50 +54,51 @@
 
     syncLogos(dark);
 
-    var button = document.getElementById('themeToggle');
-    if (button) {
-      button.setAttribute(
+    var buttons = document.querySelectorAll('.theme-toggle');
+    for (var b = 0; b < buttons.length; b++) {
+      buttons[b].setAttribute(
         'aria-label',
         dark ? 'Тема: тёмная. Включить светлую' : 'Тема: светлая. Включить тёмную'
       );
-      button.title = dark ? 'Тёмная тема · включить светлую' : 'Светлая тема · включить тёмную';
-      button.setAttribute('data-mode', chosen);
+      buttons[b].title = dark ? 'Тёмная тема · включить светлую' : 'Светлая тема · включить тёмную';
+      buttons[b].setAttribute('data-mode', chosen);
     }
   }
 
   apply();
 
   function makeButton() {
-    if (document.getElementById('themeToggle')) return;
-    var host = document.querySelector('.header__in');
-    if (!host) return;
+    var hosts = document.querySelectorAll('.header__in');
+    for (var h = 0; h < hosts.length; h++) {
+      var host = hosts[h];
+      if (host.querySelector('.theme-toggle')) continue;
 
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.id = 'themeToggle';
-    button.className = 'theme-toggle';
-    button.innerHTML =
-      '<svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="4"/>' +
-        '<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>' +
-      '</svg>' +
-      '<svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">' +
-        '<path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/>' +
-      '</svg>';
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'theme-toggle';
+      button.innerHTML =
+        '<svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">' +
+          '<circle cx="12" cy="12" r="4"/>' +
+          '<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>' +
+        '</svg>' +
+        '<svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/>' +
+        '</svg>';
 
-    button.addEventListener('click', function () {
-      var next = mode() === 'dark' ? 'light' : 'dark';
-      try {
-        window.localStorage.setItem(KEY, next);
-      } catch (error) {
-        /* приватный режим — тема просто не запомнится */
-      }
-      apply();
-    });
+      button.addEventListener('click', function () {
+        var next = mode() === 'dark' ? 'light' : 'dark';
+        try {
+          window.localStorage.setItem(KEY, next);
+        } catch (error) {
+          /* приватный режим — тема просто не запомнится */
+        }
+        apply();
+      });
 
-    var source = host.querySelector('.header__src');
-    if (source) host.insertBefore(button, source);
-    else host.appendChild(button);
+      var source = host.querySelector('.header__src');
+      if (source) host.insertBefore(button, source);
+      else host.appendChild(button);
+    }
     apply();
   }
 

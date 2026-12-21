@@ -3,10 +3,11 @@
    ------------------------------------------------------------
    Внутри четыре предмета творческого испытания БНТУ:
    Рисунок, Композиция, Черчение и Живопись. У каждого —
-   свои материалы, задания и набор инструментов. Пока
-   проверяется только «Черчение» (три проекции по аксонометрии);
+   свои материалы, задания и набор инструментов. В каждом
+   предмете три варианта с одной темой: цветок, яблоко, гриб.
+   Пока проверяется только «Черчение» (три проекции по аксонометрии);
    остальные предметы работают как чистый лист с нужными
-   инструментами — задания и оценка появятся позже.
+   инструментами — оценивание и задания появятся позже.
    ============================================================ */
 
 (function () {
@@ -29,83 +30,115 @@
 
   var TICKETS = [
     {
-      id: 'step',
+      id: 'flower',
       num: 1,
-      name: 'Ступенчатая опора',
-      dims: '90 × 60 × 50 мм',
-      w: 90, d: 60, h: 50,
+      name: 'Цветок',
+      dims: '60 × 60 × 65 мм',
+      w: 60, d: 60, h: 65,
       boxes: [
-        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 20 },
-        { x: 0, y: 0, z: 20, w: 30, d: 60, h: 30 }
+        { x: 25, y: 25, z: 0, w: 10, d: 10, h: 50 },
+        { x: 0, y: 25, z: 20, w: 25, d: 10, h: 10 },
+        { x: 35, y: 25, z: 30, w: 25, d: 10, h: 10 },
+        { x: 20, y: 20, z: 50, w: 20, d: 20, h: 15 },
+        { x: 0, y: 25, z: 55, w: 20, d: 10, h: 10 },
+        { x: 40, y: 25, z: 55, w: 20, d: 10, h: 10 },
+        { x: 25, y: 0, z: 55, w: 10, d: 20, h: 10 },
+        { x: 25, y: 40, z: 55, w: 10, d: 20, h: 10 }
       ],
       views: {
         front: [
-          S(0, 0, 30, 0), S(30, 0, 30, 30), S(30, 30, 90, 30),
-          S(90, 30, 90, 50), S(90, 50, 0, 50), S(0, 50, 0, 0)
+          S(0, 0, 60, 0), S(0, 0, 0, 10), S(20, 0, 20, 15),
+          S(25, 0, 25, 10), S(35, 0, 35, 10), S(40, 0, 40, 15),
+          S(60, 0, 60, 10), S(0, 10, 20, 10), S(25, 10, 35, 10),
+          S(40, 10, 60, 10), S(20, 15, 40, 15), S(25, 15, 25, 65),
+          S(35, 15, 35, 65), S(35, 25, 60, 25), S(60, 25, 60, 35),
+          S(0, 35, 25, 35), S(0, 35, 0, 45), S(35, 35, 60, 35),
+          S(0, 45, 25, 45), S(25, 65, 35, 65)
         ],
         top: [
-          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
-          S(0, 60, 0, 0), S(30, 0, 30, 60)
+          S(25, 0, 35, 0), S(25, 0, 25, 20), S(35, 0, 35, 20),
+          S(20, 20, 40, 20), S(20, 20, 20, 40), S(40, 20, 40, 40),
+          S(0, 25, 60, 25), S(0, 25, 0, 35), S(25, 25, 25, 35),
+          S(35, 25, 35, 35), S(60, 25, 60, 35), S(0, 35, 60, 35),
+          S(20, 40, 40, 40), S(25, 40, 25, 60), S(35, 40, 35, 60),
+          S(25, 60, 35, 60)
         ],
         side: [
-          S(0, 0, 60, 0), S(60, 0, 60, 50), S(60, 50, 0, 50),
-          S(0, 50, 0, 0), S(0, 30, 60, 30)
+          S(0, 0, 60, 0), S(0, 0, 0, 10), S(20, 0, 20, 15),
+          S(25, 0, 25, 10), S(35, 0, 35, 10), S(40, 0, 40, 15),
+          S(60, 0, 60, 10), S(0, 10, 20, 10), S(25, 10, 35, 10),
+          S(40, 10, 60, 10), S(20, 15, 40, 15), S(25, 15, 25, 65),
+          S(35, 15, 35, 65), S(25, 25, 35, 25), S(25, 35, 35, 35),
+          S(25, 45, 35, 45), S(25, 65, 35, 65)
         ]
       }
     },
     {
-      id: 'boss',
+      id: 'apple',
       num: 2,
-      name: 'Опора с бобышкой',
-      dims: '90 × 60 × 45 мм',
-      w: 90, d: 60, h: 45,
+      name: 'Яблоко',
+      dims: '65 × 30 × 80 мм',
+      w: 65, d: 30, h: 80,
       boxes: [
-        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 20 },
-        { x: 30, y: 15, z: 20, w: 30, d: 30, h: 25 }
+        { x: 0, y: 0, z: 10, w: 60, d: 30, h: 45 },
+        { x: 10, y: 5, z: 55, w: 40, d: 20, h: 10 },
+        { x: 10, y: 5, z: 0, w: 40, d: 20, h: 10 },
+        { x: 30, y: 10, z: 65, w: 10, d: 10, h: 15 },
+        { x: 40, y: 10, z: 70, w: 25, d: 10, h: 10 }
       ],
       views: {
         front: [
-          S(0, 20, 90, 20), S(90, 20, 90, 45), S(90, 45, 0, 45),
-          S(0, 45, 0, 20), S(30, 0, 60, 0), S(60, 0, 60, 20),
-          S(30, 0, 30, 20)
+          S(30, 0, 65, 0), S(30, 0, 30, 15), S(40, 0, 40, 15),
+          S(65, 0, 65, 10), S(40, 10, 65, 10), S(10, 15, 50, 15),
+          S(10, 15, 10, 25), S(50, 15, 50, 25), S(0, 25, 60, 25),
+          S(0, 25, 0, 70), S(60, 25, 60, 70), S(0, 70, 60, 70),
+          S(10, 70, 10, 80), S(50, 70, 50, 80), S(10, 80, 50, 80)
         ],
         top: [
-          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
-          S(0, 60, 0, 0),
-          S(30, 15, 60, 15), S(60, 15, 60, 45),
-          S(60, 45, 30, 45), S(30, 45, 30, 15)
+          S(0, 0, 60, 0), S(0, 0, 0, 30), S(60, 0, 60, 30),
+          S(10, 5, 50, 5), S(10, 5, 10, 25), S(50, 5, 50, 25),
+          S(30, 10, 65, 10), S(30, 10, 30, 20), S(40, 10, 40, 20),
+          S(65, 10, 65, 20), S(30, 20, 65, 20), S(10, 25, 50, 25),
+          S(0, 30, 60, 30)
         ],
         side: [
-          S(0, 25, 60, 25), S(60, 25, 60, 45), S(60, 45, 0, 45),
-          S(0, 45, 0, 25), S(15, 0, 45, 0), S(45, 0, 45, 25),
-          S(15, 0, 15, 25)
+          S(10, 0, 20, 0), S(10, 0, 10, 15), S(20, 0, 20, 15),
+          S(10, 10, 20, 10), S(5, 15, 25, 15), S(5, 15, 5, 25),
+          S(25, 15, 25, 25), S(0, 25, 30, 25), S(0, 25, 0, 70),
+          S(30, 25, 30, 70), S(0, 70, 30, 70), S(5, 70, 5, 80),
+          S(25, 70, 25, 80), S(5, 80, 25, 80)
         ]
       }
     },
     {
-      id: 'pstand',
+      id: 'mushroom',
       num: 3,
-      name: 'П-образная стойка',
-      dims: '90 × 60 × 50 мм',
-      w: 90, d: 60, h: 50,
+      name: 'Гриб',
+      dims: '70 × 30 × 65 мм',
+      w: 70, d: 30, h: 65,
       boxes: [
-        { x: 0, y: 0, z: 0, w: 90, d: 60, h: 15 },
-        { x: 0, y: 0, z: 15, w: 20, d: 60, h: 35 },
-        { x: 70, y: 0, z: 15, w: 20, d: 60, h: 35 }
+        { x: 25, y: 10, z: 0, w: 20, d: 10, h: 40 },
+        { x: 0, y: 0, z: 40, w: 70, d: 30, h: 15 },
+        { x: 15, y: 5, z: 55, w: 40, d: 20, h: 10 }
       ],
       views: {
         front: [
-          S(0, 0, 20, 0), S(20, 0, 20, 35), S(20, 35, 70, 35),
-          S(70, 35, 70, 0), S(70, 0, 90, 0), S(90, 0, 90, 50),
-          S(90, 50, 0, 50), S(0, 50, 0, 0)
+          S(15, 0, 55, 0), S(15, 0, 15, 10), S(55, 0, 55, 10),
+          S(0, 10, 70, 10), S(0, 10, 0, 25), S(70, 10, 70, 25),
+          S(0, 25, 70, 25), S(25, 25, 25, 65), S(45, 25, 45, 65),
+          S(25, 65, 45, 65)
         ],
         top: [
-          S(0, 0, 90, 0), S(90, 0, 90, 60), S(90, 60, 0, 60),
-          S(0, 60, 0, 0), S(20, 0, 20, 60), S(70, 0, 70, 60)
+          S(0, 0, 70, 0), S(0, 0, 0, 30), S(70, 0, 70, 30),
+          S(15, 5, 55, 5), S(15, 5, 15, 25), S(55, 5, 55, 25),
+          S(25, 10, 45, 10), S(25, 10, 25, 20), S(45, 10, 45, 20),
+          S(25, 20, 45, 20), S(15, 25, 55, 25), S(0, 30, 70, 30)
         ],
         side: [
-          S(0, 0, 60, 0), S(60, 0, 60, 50), S(60, 50, 0, 50),
-          S(0, 50, 0, 0)
+          S(5, 0, 25, 0), S(5, 0, 5, 10), S(25, 0, 25, 10),
+          S(0, 10, 30, 10), S(0, 10, 0, 25), S(30, 10, 30, 25),
+          S(0, 25, 30, 25), S(10, 25, 10, 65), S(20, 25, 20, 65),
+          S(10, 65, 20, 65)
         ]
       }
     }
@@ -113,22 +146,22 @@
 
   var VIEW_MAP = {
     front: {
-      x: 210, y: 170,
+      x: 210, y: 130,
       label: 'ВИД СПЕРЕДИ',
       short: 'Спереди',
-      zone: { x: 100, y: 100, w: 430, h: 250 }
+      zone: { x: 100, y: 100, w: 430, h: 320 }
     },
     top: {
-      x: 210, y: 420,
+      x: 210, y: 470,
       label: 'ВИД СВЕРХУ',
       short: 'Сверху',
-      zone: { x: 100, y: 380, w: 430, h: 260 }
+      zone: { x: 100, y: 440, w: 430, h: 240 }
     },
     side: {
-      x: 555, y: 170,
+      x: 555, y: 130,
       label: 'ВИД СБОКУ',
       short: 'Сбоку',
-      zone: { x: 545, y: 100, w: 285, h: 250 }
+      zone: { x: 545, y: 100, w: 285, h: 320 }
     }
   };
   var VIEW_IDS = ['front', 'top', 'side'];
@@ -159,23 +192,33 @@
       defaultTool: 'pencil',
       tasks: [
         {
-          id: 'risunok-venus',
+          id: 'risunok-flower',
           num: 1,
-          name: 'Рисунок гипсовой головы «Венера»',
+          name: 'Рисунок «Цветок» в виде головы человека',
           meta: 'А2 · 6 часов',
           sheetW: 891, sheetH: 1260,
-          task: '1. Закомпоновать рисунок гипсовой головы на формате А2. ' +
-            '2. Выполнить линейно-конструктивное построение античной гипсовой головы с учётом линейной перспективы. ' +
+          task: '1. Закомпоновать рисунок цветка в виде головы человека на формате А2. ' +
+            '2. Выполнить линейно-конструктивное построение антропоморфного цветка с учётом линейной перспективы. ' +
             '3. Используя тональные градации, передать освещение, объём, материальность модели.'
         },
         {
-          id: 'risunok-avgust',
+          id: 'risunok-apple',
           num: 2,
-          name: 'Рисунок гипсовой головы «Октавиан Август»',
+          name: 'Рисунок «Яблоко» в виде головы человека',
           meta: 'А2 · 6 часов',
           sheetW: 891, sheetH: 1260,
-          task: '1. Закомпоновать рисунок гипсовой головы на формате А2. ' +
-            '2. Выполнить линейно-конструктивное построение античной гипсовой головы с учётом линейной перспективы. ' +
+          task: '1. Закомпоновать рисунок яблока в виде головы человека на формате А2. ' +
+            '2. Выполнить линейно-конструктивное построение антропоморфного яблока с учётом линейной перспективы. ' +
+            '3. Используя тональные градации, передать освещение, объём, материальность модели.'
+        },
+        {
+          id: 'risunok-mushroom',
+          num: 3,
+          name: 'Рисунок «Гриб» в виде головы человека',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: '1. Закомпоновать рисунок гриба в виде головы человека на формате А2. ' +
+            '2. Выполнить линейно-конструктивное построение антропоморфного гриба с учётом линейной перспективы. ' +
             '3. Используя тональные градации, передать освещение, объём, материальность модели.'
         }
       ]
@@ -189,34 +232,49 @@
       defaultTool: 'pencil',
       tasks: [
         {
-          id: 'komp-h',
+          id: 'komp-flower',
           num: 1,
-          name: 'Объёмно-пространственная композиция из геометрических тел',
+          name: 'Объёмно-пространственная композиция «Цветок»',
           meta: 'А3 · 4 часа · горизонталь',
           sheetW: 1260, sheetH: 891,
-          task: 'Построить объёмно-пространственную композицию из геометрических тел. ' +
+          task: 'Построить объёмно-пространственную композицию на тему «Цветок» из геометрических тел. ' +
             'Шесть обязательных: куб, четырёхугольная призма, пирамида, цилиндр, конус, шар. ' +
             'Минимальное количество тел в композиции — 7, максимальное — 12. ' +
             'Дополнительными могут быть любые геометрические тела. ' +
             'Расположение композиции на формате — горизонтальное. Линия горизонта должна быть параллельна формату листа.',
           required: 'Учитывать перспективу, делать врезки геометрических тел с изображением линий пересечения, ' +
             'линии построения и невидимых рёбер сохранять, для выявления объёмности применять штриховку. ' +
-            'Допускается произвольно размещать фигуры композиции в пространстве.'
+            'Тема «Цветок» должна читаться в пластике, группировке и силуэте композиции.'
         },
         {
-          id: 'komp-v',
+          id: 'komp-apple',
           num: 2,
-          name: 'Объёмно-пространственная композиция из геометрических тел',
+          name: 'Объёмно-пространственная композиция «Яблоко»',
           meta: 'А3 · 4 часа · вертикаль',
           sheetW: 891, sheetH: 1260,
-          task: 'Построить объёмно-пространственную композицию из геометрических тел. ' +
+          task: 'Построить объёмно-пространственную композицию на тему «Яблоко» из геометрических тел. ' +
             'Шесть обязательных: куб, четырёхугольная призма, пирамида, цилиндр, конус, шар. ' +
             'Минимальное количество тел в композиции — 7, максимальное — 12. ' +
             'Дополнительными могут быть любые геометрические тела. ' +
             'Расположение композиции на формате — вертикальное. Линия горизонта должна быть параллельна формату листа.',
           required: 'Учитывать перспективу, делать врезки геометрических тел с изображением линий пересечения, ' +
             'линии построения и невидимых рёбер сохранять, для выявления объёмности применять штриховку. ' +
-            'Допускается произвольно размещать фигуры композиции в пространстве.'
+            'Тема «Яблоко» должна читаться в пластике, группировке и силуэте композиции.'
+        },
+        {
+          id: 'komp-mushroom',
+          num: 3,
+          name: 'Объёмно-пространственная композиция «Гриб»',
+          meta: 'А3 · 4 часа · горизонталь',
+          sheetW: 1260, sheetH: 891,
+          task: 'Построить объёмно-пространственную композицию на тему «Гриб» из геометрических тел. ' +
+            'Шесть обязательных: куб, четырёхугольная призма, пирамида, цилиндр, конус, шар. ' +
+            'Минимальное количество тел в композиции — 7, максимальное — 12. ' +
+            'Дополнительными могут быть любые геометрические тела. ' +
+            'Расположение композиции на формате — горизонтальное. Линия горизонта должна быть параллельна формату листа.',
+          required: 'Учитывать перспективу, делать врезки геометрических тел с изображением линий пересечения, ' +
+            'линии построения и невидимых рёбер сохранять, для выявления объёмности применять штриховку. ' +
+            'Тема «Гриб» должна читаться в пластике, группировке и силуэте композиции.'
         }
       ]
     },
@@ -238,8 +296,22 @@
       defaultTool: 'brush',
       tasks: [
         {
-          id: 'zhiv-yabloko',
+          id: 'zhiv-flower',
           num: 1,
+          name: 'Натюрморт с цветком (муляж)',
+          meta: 'А2 · 6 часов',
+          sheetW: 891, sheetH: 1260,
+          task: 'Написать натюрморт из 5-ти предметов, расположенных на фоне 2-х драпировок: ' +
+            'керамический кувшин; стеклянная бутылка; металлическая кружка; фарфоровая тарелка; цветок (муляж).',
+          required: 'Закомпоновать натюрморт на формате листа и выполнить объёмно-пространственный ' +
+            'линейный рисунок натюрморта, точно передав характер и пропорции предметов; прописать цветом ' +
+            'фон и предметы натюрморта, гармонично сочетая линейную, тональную и цветовую перспективу; ' +
+            'создать завершённый целостный и эмоциональный цвето-тональный образ натюрморта; добиться ' +
+            'материальности предметов и воздушности среды.'
+        },
+        {
+          id: 'zhiv-apple',
+          num: 2,
           name: 'Натюрморт с яблоком (муляж)',
           meta: 'А2 · 6 часов',
           sheetW: 891, sheetH: 1260,
@@ -252,13 +324,13 @@
             'материальности предметов и воздушности среды.'
         },
         {
-          id: 'zhiv-grusha',
-          num: 2,
-          name: 'Натюрморт с грушей (муляж)',
+          id: 'zhiv-mushroom',
+          num: 3,
+          name: 'Натюрморт с грибом (муляж)',
           meta: 'А2 · 6 часов',
           sheetW: 891, sheetH: 1260,
           task: 'Написать натюрморт из 5-ти предметов, расположенных на фоне 2-х драпировок: ' +
-            'керамический кувшин; стеклянная бутылка; металлическая кружка; фарфоровая тарелка; груша (муляж).',
+            'керамический кувшин; стеклянная бутылка; металлическая кружка; фарфоровая тарелка; гриб (муляж).',
           required: 'Закомпоновать натюрморт на формате листа и выполнить объёмно-пространственный ' +
             'линейный рисунок натюрморта, точно передав характер и пропорции предметов; прописать цветом ' +
             'фон и предметы натюрморта, гармонично сочетая линейную, тональную и цветовую перспективу; ' +
@@ -420,8 +492,18 @@
   var paper = document.getElementById('paper');
   var overlay = document.getElementById('overlay');
   var wrap = document.getElementById('wrap');
+  var sheet = document.getElementById('sheet');
   var ring = document.getElementById('ring');
   var stage = document.querySelector('.stage');
+  var picker = document.getElementById('picker');
+  var workbench = document.getElementById('workbench');
+  var pickSubjectsBox = document.getElementById('pickSubjects');
+  var pickVariantsBox = document.getElementById('pickVariants');
+  var pickLegend = document.getElementById('pickLegend');
+  var pickStart = document.getElementById('pickStart');
+  var changePick = document.getElementById('changePick');
+  var sideTitle = document.getElementById('sideTitle');
+  var sideSub = document.getElementById('sideSub');
 
   var ctx = board.getContext('2d', { willReadFrequently: true });
   var pctx = preview.getContext('2d');
@@ -431,6 +513,8 @@
   var view = { w: W, h: H };
   var currentMode = 2;
   var currentTask = 0;
+  var pickMode = 2;
+  var pickTask = 0;
   var snapshots = {};
   var answerShown = false;
 
@@ -1416,6 +1500,8 @@
     }
     if (ticketMeta) ticketMeta.textContent = 'Экзаменационный билет № ' + task.num;
     if (ticketTask) ticketTask.innerHTML = ticketHtml(mode, task);
+    if (sideTitle) sideTitle.textContent = mode.name;
+    if (sideSub) sideSub.textContent = mode.code + ' · вариант ' + task.num + (task.dims ? ' · ' + task.dims : '');
     if (answerBtn) answerBtn.hidden = !scored;
     if (checkBtn) checkBtn.hidden = false;
     if (soonNote) soonNote.hidden = true;
@@ -1468,6 +1554,7 @@
     ctx.clearRect(0, 0, W, H);
     pctx.clearRect(0, 0, W, H);
     restoreSnapshot();
+    resetZoom(true);
     fitSheet();
     try { window.localStorage.setItem('blank:v1:drawing:task:' + mode.id, activeTask().id); } catch (error) { /* ок */ }
     if (!opts.quiet) announce('Билет ' + activeTask().num + ': ' + activeTask().name);
@@ -1502,9 +1589,87 @@
     ctx.clearRect(0, 0, W, H);
     pctx.clearRect(0, 0, W, H);
     restoreSnapshot();
+    resetZoom(true);
     fitSheet();
     try { window.localStorage.setItem(MODE_KEY, mode.id); } catch (error) { /* ок */ }
     if (!opts.quiet) announce('Предмет: ' + mode.name + '. ' + mode.material);
+  }
+
+  /* ============================================================
+     ЭКРАН ВЫБОРА: ПРЕДМЕТ (вместо годов) + ВАРИАНТ (билет)
+     ============================================================ */
+
+  function renderPicker() {
+    if (!pickSubjectsBox || !pickVariantsBox) return;
+    pickSubjectsBox.innerHTML = MODES.map(function (mode, i) {
+      return '<button type="button" class="pick-chip" data-pick-mode="' + i + '" ' +
+        'aria-pressed="' + (i === pickMode) + '" title="' + mode.material + '">' + mode.name + '</button>';
+    }).join('');
+    var mode = MODES[pickMode] || MODES[0];
+    if (pickTask < 0 || pickTask >= mode.tasks.length) pickTask = 0;
+    pickVariantsBox.innerHTML = mode.tasks.map(function (task, i) {
+      return '<button type="button" class="pick-variant" data-pick-task="' + i + '" ' +
+        'aria-pressed="' + (i === pickTask) + '" title="' + task.name + '">' + task.num + '</button>';
+    }).join('');
+    var task = mode.tasks[pickTask] || mode.tasks[0];
+    if (pickLegend) {
+      pickLegend.innerHTML = '<b>' + task.name + '</b>' +
+        (task.meta ? ' · ' + task.meta : (task.dims ? ' · ' + task.dims : ''));
+    }
+  }
+
+  function showPicker() {
+    if (!picker || !workbench) return;
+    saveSnapshot();
+    pickMode = currentMode;
+    pickTask = currentTask;
+    if (focusOn()) setFocus(false);
+    hideVerdict();
+    picker.hidden = false;
+    workbench.hidden = true;
+    document.body.classList.remove('is-sheet');
+    renderPicker();
+  }
+
+  function openWorkspace() {
+    if (!picker || !workbench) return;
+    picker.hidden = true;
+    workbench.hidden = false;
+    document.body.classList.remove('is-sheet');
+    activateMode(pickMode, { force: true, quiet: true });
+    activateTask(pickTask, { force: true, quiet: true });
+    fitSheet();
+    announce('Открыт лист: ' + activeMode().name + ', вариант ' + activeTask().num);
+  }
+
+  function bindPickerUI() {
+    if (pickSubjectsBox && !pickSubjectsBox.__bound) {
+      pickSubjectsBox.__bound = true;
+      pickSubjectsBox.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-pick-mode]') : null;
+        if (!btn) return;
+        pickMode = Number(btn.getAttribute('data-pick-mode')) || 0;
+        pickTask = 0;
+        renderPicker();
+      });
+    }
+    if (pickVariantsBox && !pickVariantsBox.__bound) {
+      pickVariantsBox.__bound = true;
+      pickVariantsBox.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-pick-task]') : null;
+        if (!btn) return;
+        pickTask = Number(btn.getAttribute('data-pick-task')) || 0;
+        renderPicker();
+      });
+    }
+    if (pickStart && !pickStart.__bound) {
+      pickStart.__bound = true;
+      pickStart.addEventListener('click', openWorkspace);
+    }
+    if (changePick && !changePick.__bound) {
+      changePick.__bound = true;
+      changePick.addEventListener('click', showPicker);
+    }
   }
 
   /* ============================================================
@@ -2617,9 +2782,60 @@
     setFocus(!focusOn());
   });
 
-  /* ---------- подгонка листа под сцену ---------- */
+  /* ---------- подгонка листа под сцену и масштаб картины ---------- */
 
   var fitFrame = 0;
+  var fitW = 0;
+  var fitH = 0;
+  var zoom = 1;
+  var MIN_ZOOM = 0.5;
+  var MAX_ZOOM = 4;
+  var zoomOutBtn = document.getElementById('zoomOut');
+  var zoomResetBtn = document.getElementById('zoomReset');
+  var zoomInBtn = document.getElementById('zoomIn');
+
+  function applyZoom() {
+    if (!wrap) return;
+    var w = Math.max(80, Math.floor(fitW * zoom));
+    var h = Math.max(60, Math.floor(fitH * zoom));
+    wrap.style.width = w + 'px';
+    wrap.style.height = h + 'px';
+    if (sheet) sheet.classList.toggle('is-zoomed', zoom > 1.001);
+    if (zoomResetBtn) zoomResetBtn.textContent = Math.round(zoom * 100) + '%';
+    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM + 0.001;
+    if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM - 0.001;
+  }
+
+  function resetZoom(silent) {
+    zoom = 1;
+    if (sheet) {
+      sheet.scrollLeft = 0;
+      sheet.scrollTop = 0;
+    }
+    applyZoom();
+    if (!silent) announce('Масштаб 100%');
+  }
+
+  function setZoom(next, opts) {
+    opts = opts || {};
+    if (!sheet || !wrap) return;
+    var value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
+    if (Math.abs(value - zoom) < 0.001) return;
+    var oldW = wrap.offsetWidth || fitW || 1;
+    var oldH = wrap.offsetHeight || fitH || 1;
+    var cx = (sheet.scrollLeft + sheet.clientWidth / 2) / oldW;
+    var cy = (sheet.scrollTop + sheet.clientHeight / 2) / oldH;
+    zoom = value;
+    applyZoom();
+    if (zoom > 1.001) {
+      sheet.scrollLeft = Math.max(0, cx * wrap.offsetWidth - sheet.clientWidth / 2);
+      sheet.scrollTop = Math.max(0, cy * wrap.offsetHeight - sheet.clientHeight / 2);
+    } else {
+      sheet.scrollLeft = 0;
+      sheet.scrollTop = 0;
+    }
+    if (!opts.silent) announce(Math.round(zoom * 100) + '%');
+  }
 
   function fitSheet() {
     if (fitFrame) window.cancelAnimationFrame(fitFrame);
@@ -2633,11 +2849,21 @@
       var availW = Math.max(120, rect.width - padX);
       var availH = Math.max(85, rect.height - padY);
       var ratio = W / H;
-      var w = Math.min(availW, availH * ratio);
-      var h = w / ratio;
-      wrap.style.width = Math.floor(w) + 'px';
-      wrap.style.height = Math.floor(h) + 'px';
+      fitW = Math.min(availW, availH * ratio);
+      fitH = fitW / ratio;
+      applyZoom();
     });
+  }
+
+  if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { setZoom(zoom - 0.1); });
+  if (zoomInBtn) zoomInBtn.addEventListener('click', function () { setZoom(zoom + 0.1); });
+  if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () { setZoom(1); });
+  if (sheet) {
+    sheet.addEventListener('wheel', function (event) {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1), { silent: true });
+    }, { passive: false });
   }
 
   /* ---------- ответ, проверка и закрытие результата ---------- */
@@ -2699,6 +2925,21 @@
       event.preventDefault();
       return;
     }
+    if (key === '+' || key === '=') {
+      setZoom(zoom + 0.1);
+      event.preventDefault();
+      return;
+    }
+    if (key === '-' || key === '_') {
+      setZoom(zoom - 0.1);
+      event.preventDefault();
+      return;
+    }
+    if (key === '0') {
+      setZoom(1);
+      event.preventDefault();
+      return;
+    }
     if (key === 'enter' && verdict && !verdict.hidden) {
       return;
     }
@@ -2732,8 +2973,16 @@
   } catch (error) { /* ок */ }
 
   currentMode = initialMode;
+  bindPickerUI();
   renderModes();
   activateMode(initialMode, { force: true, quiet: true });
+  pickMode = currentMode;
+  pickTask = currentTask;
+  renderPicker();
+  if (picker && workbench) {
+    picker.hidden = false;
+    workbench.hidden = true;
+  }
   fitSheet();
 
   if (window.ResizeObserver) {
@@ -2762,6 +3011,8 @@
     scoreBoard: scoreBoard,
     scoreCurrent: scoreCurrent,
     switchMode: function (index) { activateMode(index); },
-    switchTicket: function (index) { activateTask(index); }
+    switchTicket: function (index) { activateTask(index); },
+    setZoom: setZoom,
+    getZoom: function () { return zoom; }
   };
 })();

@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/drawing.css">
+<link rel="stylesheet" href="editor-overrides.css">
 <script src="assets/js/theme.js"></script>
 </head>
 <body data-page="drawing">
@@ -28,24 +29,48 @@
   </div>
 </div>
 
-<div class="workbench">
+<section class="picker-screen" id="picker" aria-label="Выбор предмета и варианта">
+  <div class="picker-card">
+    <div class="picker-head header__in">
+      <a class="dback" href="../catalog.html" aria-label="Назад к предметам" title="Назад к предметам">←</a>
+      <div class="side__title">
+        <h1>Черчение</h1>
+        <span>4 предмета · выберите предмет и вариант</span>
+      </div>
+      <a class="header__src" href="../catalog.html">К предметам</a>
+    </div>
+
+    <div class="picker-body">
+      <div class="fieldset">
+        <div class="fieldset__label"><b>01</b><span>Предмет</span><i></i></div>
+        <div class="pick-chips" id="pickSubjects" role="group" aria-label="Предмет"></div>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset__label"><b>02</b><span>Вариант</span><i></i></div>
+        <div class="pick-variants" id="pickVariants" role="group" aria-label="Номер варианта"></div>
+        <div class="pick-legend" id="pickLegend"></div>
+      </div>
+
+      <button type="button" class="pick-start" id="pickStart">Начать</button>
+      <p class="pick-hint">Черновик листа сохраняется в браузере автоматически</p>
+    </div>
+  </div>
+</section>
+
+<div class="workbench" id="workbench" hidden>
   <aside class="side" aria-label="Предмет, задание и инструменты">
 
     <div class="side__head header__in">
       <a class="dback" href="../catalog.html" id="backLink" aria-label="Назад к предметам" title="Назад к предметам">←</a>
       <div class="side__title">
-        <h1>Черчение</h1>
-        <span>4 предмета · ЧЕР · 10</span>
+        <h1 id="sideTitle">Черчение</h1>
+        <span id="sideSub">ЧЕР · билет 1</span>
       </div>
-      <a class="header__src side__src" href="../catalog.html">К предметам</a>
-    </div>
-
-    <div class="side__block">
-      <div class="tabs" id="subjectTabs" role="group" aria-label="Предмет"></div>
+      <button type="button" class="header__src side__src" id="changePick" title="Выбрать другой предмет или вариант">Сменить</button>
     </div>
 
     <div class="side__block side__task">
-      <div class="tickets" id="tickets" role="group" aria-label="Выбор билета"></div>
       <article class="ticket-card" tabindex="0" aria-label="Экзаменационный билет">
         <div class="ticket__meta" id="ticketMeta">Загрузка…</div>
         <div class="ticket__task" id="ticketTask">Загрузка…</div>
@@ -126,6 +151,12 @@
           <span class="focus__label" id="focusLabel">Только лист</span>
         </button>
       </div>
+    </div>
+
+    <div class="zoom" id="zoomBar" role="group" aria-label="Масштаб листа">
+      <button type="button" class="zoom__btn" id="zoomOut" aria-label="Уменьшить лист" title="Уменьшить (−)">−</button>
+      <button type="button" class="zoom__val" id="zoomReset" aria-label="Сбросить масштаб" title="Сбросить масштаб (0)">100%</button>
+      <button type="button" class="zoom__btn" id="zoomIn" aria-label="Увеличить лист" title="Увеличить (+)">+</button>
     </div>
 
     <section class="verdict" id="verdict" hidden aria-live="polite" aria-label="Результат проверки">
