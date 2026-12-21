@@ -1206,6 +1206,11 @@ body.is-result .scrim{display:none !important}
 .is-app .theme-toggle{width:34px;height:34px;margin-left:auto}
 .is-app .crumbs{display:none}
 .is-app .subject-layout{padding-top:18px}
+/* В приложении сводка «Бланк ответов» занимает слишком много места:
+   оставляем только выбор формата, года, этапа и варианта. */
+.is-app .picker{grid-template-columns:1fr}
+.is-app .picker__side{display:none}
+.is-app .picker__form{border-right:0;border-bottom:0}
 .is-app[data-page="test"] .header{display:none}
 
 .is-app[data-page="home"] .app-home{display:block}
