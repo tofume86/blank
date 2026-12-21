@@ -908,7 +908,6 @@ window.BLANK_TEST_START = function () {
   }
 
   function showResults() {
-    B.writeAnswers(params, answers);
     /* Результаты показываем с полным интерфейсом и системными панелями. */
     document.body.classList.remove('is-focus');
     applySystemBars(false);
@@ -1029,7 +1028,7 @@ window.BLANK_TEST_START = function () {
             '<div>' +
               '<div class="sec-num mono"><span>Итог</span><i></i><span>' + fmtLabel + ' · ' + params.year + stageHead + ' · ' + B.variantLabel(params.variant) + '</span></div>' +
               '<h2 class="display">' + heading + '</h2>' +
-              '<p>' + subject.name + ' · ' + B.taskCount(total) + '. Ответы сохранены в браузере.</p>' +
+              '<p>' + subject.name + ' · ' + B.taskCount(total) + '. Бланк очищен — результат можно посмотреть в истории.</p>' +
             '</div>' +
             (stamp ? '<div class="result__stamp">' + stamp + '</div>' : '') +
           '</div>' +
@@ -1063,6 +1062,9 @@ window.BLANK_TEST_START = function () {
     submitted = true;
     window.BLANK_TEST_ACTIVE = false;
     if (ok) sheetScore.textContent = String(score.test);
+    /* После получения результата черновик больше не нужен: очищаем бланк,
+       чтобы «Вернуться к бланку» и повторный заход открывали пустой лист. */
+    clearBlankState();
 
     document.body.classList.add('is-result');
     testLayout.hidden = true;
@@ -1085,6 +1087,28 @@ window.BLANK_TEST_START = function () {
   }
 
   /* ---------- сброс ---------- */
+  function clearBlankState() {
+    window.clearTimeout(saveTimer);
+    B.clearAnswers(params);
+    answers = { a: {}, b: {} };
+
+    Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"]'), function (el) {
+      el.checked = false;
+    });
+    Array.prototype.forEach.call(questionsEl.querySelectorAll('.binput'), function (el) {
+      el.value = '';
+    });
+    questions.forEach(function (q) {
+      var art = document.getElementById('q-' + q.id);
+      if (art) updateQuestionState(art, q);
+    });
+
+    renderSheet();
+    updateProgress();
+    saveState.textContent = 'Автосохранение';
+    sheetScore.textContent = '—';
+  }
+
   document.getElementById('resetBtn').addEventListener('click', function () {
     openModal({
       title: 'Очистить бланк?',
@@ -1093,24 +1117,7 @@ window.BLANK_TEST_START = function () {
       confirm: 'Очистить',
       cancel: 'Оставить',
       onConfirm: function () {
-        B.clearAnswers(params);
-        answers = { a: {}, b: {} };
-
-        Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"]'), function (el) {
-          el.checked = false;
-        });
-        Array.prototype.forEach.call(questionsEl.querySelectorAll('.binput'), function (el) {
-          el.value = '';
-        });
-        questions.forEach(function (q) {
-          var art = document.getElementById('q-' + q.id);
-          if (art) updateQuestionState(art, q);
-        });
-
-        renderSheet();
-        updateProgress();
-        saveState.textContent = 'Автосохранение';
-        sheetScore.textContent = '—';
+        clearBlankState();
         toast('Бланк очищен');
       }
     });
