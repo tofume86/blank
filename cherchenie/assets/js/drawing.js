@@ -2618,6 +2618,7 @@
 
   function onDown(event) {
     if (!state.tool) return;
+    if (pinch || touchPoints.size > 1) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.pointerType === 'pen') {
       penActive = true;
@@ -3649,6 +3650,90 @@
       setZoom(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1), { silent: true });
     }, { passive: false });
   }
+
+  /* ---------- зум двумя пальцами на телефоне ---------- */
+
+  var pinch = null;
+  var touchPoints = new Map();
+
+  function pinchPair() {
+    var pts = [];
+    touchPoints.forEach(function (p) { pts.push(p); });
+    if (pts.length < 2) return null;
+    return { a: pts[0], b: pts[1] };
+  }
+
+  function onPinchDown(event) {
+    if (event.pointerType !== 'touch') return;
+    touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touchPoints.size < 2) return;
+    var pair = pinchPair();
+    if (!pair) return;
+    abortStroke();
+    var dx = pair.a.x - pair.b.x;
+    var dy = pair.a.y - pair.b.y;
+    pinch = {
+      startDist: Math.max(1, Math.hypot(dx, dy)),
+      startZoom: zoom,
+      lastMid: { x: (pair.a.x + pair.b.x) / 2, y: (pair.a.y + pair.b.y) / 2 }
+    };
+    event.preventDefault();
+  }
+
+  function onPinchMove(event) {
+    if (event.pointerType !== 'touch' || !touchPoints.has(event.pointerId)) return;
+    touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (!pinch) return;
+    var pair = pinchPair();
+    if (!pair) return;
+    var dx = pair.a.x - pair.b.x;
+    var dy = pair.a.y - pair.b.y;
+    var dist = Math.max(1, Math.hypot(dx, dy));
+    var mid = { x: (pair.a.x + pair.b.x) / 2, y: (pair.a.y + pair.b.y) / 2 };
+    if (sheet && zoom > 1.001) {
+      sheet.scrollLeft += pinch.lastMid.x - mid.x;
+      sheet.scrollTop += pinch.lastMid.y - mid.y;
+    }
+    var next = pinch.startZoom * (dist / pinch.startDist);
+    next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
+    if (Math.abs(next - zoom) > 0.001) {
+      var oldRect = wrap.getBoundingClientRect();
+      var nx = oldRect.width ? (mid.x - oldRect.left) / oldRect.width : 0.5;
+      var ny = oldRect.height ? (mid.y - oldRect.top) / oldRect.height : 0.5;
+      zoom = next;
+      applyZoom();
+      var newRect = wrap.getBoundingClientRect();
+      if (sheet) {
+        if (zoom > 1.001) {
+          sheet.scrollLeft += (newRect.left + nx * newRect.width) - mid.x;
+          sheet.scrollTop += (newRect.top + ny * newRect.height) - mid.y;
+        } else {
+          sheet.scrollLeft = 0;
+          sheet.scrollTop = 0;
+        }
+      }
+    }
+    pinch.lastMid = mid;
+    event.preventDefault();
+  }
+
+  function onPinchUp(event) {
+    if (event.pointerType !== 'touch') return;
+    touchPoints.delete(event.pointerId);
+    if (touchPoints.size < 2) {
+      if (pinch) {
+        pinch = null;
+        announce(Math.round(zoom * 100) + '%');
+      }
+    }
+  }
+
+  if (sheet) {
+    sheet.addEventListener('pointerdown', onPinchDown, true);
+  }
+  window.addEventListener('pointermove', onPinchMove, { passive: false });
+  window.addEventListener('pointerup', onPinchUp, true);
+  window.addEventListener('pointercancel', onPinchUp, true);
 
   /* ---------- ответ, проверка и закрытие результата ---------- */
 

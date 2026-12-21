@@ -1203,3 +1203,9 @@ html:has(#__ve_host) .tool-drawer__inner{overflow:visible}
   body.is-sheet.sheet-rotated .side__tools .tool svg{transform:none}
   body.is-sheet.sheet-rotated .side__tools .tools{width:auto}
 }
+
+/* На телефоне кнопки масштаба не нужны — масштаб меняется двумя пальцами. */
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse){
+  .zoom{display:none !important}
+  .sheet{touch-action:none}
+}
