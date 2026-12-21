@@ -72,20 +72,20 @@
       }
     },
     {
-      "id": "chemistry",
-      "code": "ХИМ",
+      "id": "social",
+      "code": "ОБЩ",
       "index": "05",
-      "name": "Химия",
-      "short": "Химия",
-      "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
-      "icon": "flask",
+      "name": "Обществоведение",
+      "short": "Общество",
+      "desc": "Человек и общество, экономика, политика, право и духовная культура.",
+      "icon": "people",
       "parts": { "a": 16, "b": 22 },
       "options": 5,
       "status": "ready",
       "import": {
         "partA": 16,
-        "ct": "https://chem-ct.sdamgia.ru",
-        "ce": "https://chem-ce.sdamgia.ru"
+        "ct": "https://soc-ct.sdamgia.ru",
+        "ce": "https://soc-ce.sdamgia.ru"
       }
     },
     {
@@ -106,20 +106,20 @@
       }
     },
     {
-      "id": "social",
-      "code": "ОБЩ",
+      "id": "chemistry",
+      "code": "ХИМ",
       "index": "07",
-      "name": "Обществоведение",
-      "short": "Общество",
-      "desc": "Человек и общество, экономика, политика, право и духовная культура.",
-      "icon": "people",
+      "name": "Химия",
+      "short": "Химия",
+      "desc": "Строение вещества, химические реакции, расчёты и эксперимент.",
+      "icon": "flask",
       "parts": { "a": 16, "b": 22 },
       "options": 5,
       "status": "ready",
       "import": {
         "partA": 16,
-        "ct": "https://soc-ct.sdamgia.ru",
-        "ce": "https://soc-ce.sdamgia.ru"
+        "ct": "https://chem-ct.sdamgia.ru",
+        "ce": "https://chem-ce.sdamgia.ru"
       }
     },
     {
