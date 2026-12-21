@@ -1,7 +1,7 @@
 /* Собрано tools/build_sw.py. Не править вручную. */
 'use strict';
 
-var VERSION = 'b0e54498';
+var VERSION = '5163d46f';
 var SHELL = 'blank-shell-' + VERSION;
 var PAGES = 'blank-pages';
 var DATA = 'blank-data';

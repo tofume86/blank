@@ -853,19 +853,6 @@ window.BLANK_TEST_START = function () {
     '</section>';
   }
 
-  function sources(score) {
-    var list = (score.profile && score.profile.sources) || [];
-    if (!list.length) return '';
-    var items = list.map(function (src) {
-      return '<li><a href="' + esc(src.url) + '" target="_blank" rel="noopener">' +
-        esc(src.label) + ' <span aria-hidden="true">↗</span></a></li>';
-    }).join('');
-    return '<div class="res-sources">' +
-      '<span class="mono">Источники схемы и таблицы</span>' +
-      '<ul>' + items + '</ul>' +
-    '</div>';
-  }
-
   function resultNote(score) {
     if (!score.available) {
       var text;
@@ -890,28 +877,9 @@ window.BLANK_TEST_START = function () {
       return '<div class="note note--plain"><span class="note__ico">!</span><p>' + text + '</p></div>';
     }
 
-    if (score.approximate) {
-      var approxText = params.format === 'rt'
-        ? '<strong>Ориентировочный балл.</strong> Для РТ ' + esc(params.year) +
-          ' учебного года официальной таблицы перевода нет: используется приблизительный расчёт по новой системе. ' +
-          'Погрешность — ±5–10 баллов.'
-        : '<strong>Ориентировочный балл.</strong> ' +
-          'Для ЦТ до 2019 года официальной таблицы перевода нет: используется усреднённая модель по весам заданий. ' +
-          'Погрешность — ±5–10 баллов.';
-      return '<div class="note note--plain"><span class="note__ico">≈</span><p>' + approxText +
-        '</p></div>';
-    }
-
-    if (params.format === 'rt') {
-      return '<div class="note note--plain"><span class="note__ico">i</span><p><strong>Балл рассчитан по официальной схеме ' +
-        'РТ ' + esc(params.year) + (params.stage ? ' (' + esc(B.stageTitle(params.stage).toLowerCase()) + ')' : '') +
-        '.</strong> Первичный балл — сумма начисленных баллов за задания, тестовый — ' +
-        'перевод по официальной таблице соответствия РИКЗ.</p></div>';
-    }
-
-    return '<div class="note note--plain"><span class="note__ico">i</span><p><strong>Балл рассчитан по официальной схеме ' +
-      params.year + ' года.</strong> Первичный балл — сумма начисленных баллов за задания, тестовый — ' +
-      'перевод по таблице соответствия РИКЗ.</p></div>';
+    /* Для успешного расчёта плашку «откуда взят балл» не показываем:
+       официальность/ориентировочность уже видны в заголовке и штампе. */
+    return '';
   }
 
   function showResults() {
@@ -1056,7 +1024,6 @@ window.BLANK_TEST_START = function () {
             resultNote(score) +
             focusSection(score) +
             (ok ? breakdown(score) : '') +
-            (ok ? sources(score) : '') +
             '<div class="result__actions">' +
               '<button class="btn" type="button" id="backToTest">Вернуться к бланку</button>' +
               '<a class="btn btn--solid" href="subject.html?subject=' + encodeURIComponent(subject.id) + '">Другой вариант <span class="ar" aria-hidden="true">→</span></a>' +
