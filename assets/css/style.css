@@ -1317,6 +1317,13 @@ html[data-theme="dark"] .q__media img:not(.tex){
   box-shadow:var(--shadow-sm);
 }
 .app-hotfix__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-hotfix__meta{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.app-hotfix__close{
+  display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;
+  border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:18px;line-height:1;cursor:pointer;
+}
+.app-hotfix__close:hover{color:var(--pen);border-color:var(--pen)}
 .app-hotfix__tag{
   display:inline-flex;align-items:center;padding:2px 6px;
   border:1px solid var(--ink);border-radius:var(--radius);

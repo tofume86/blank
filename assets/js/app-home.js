@@ -10,7 +10,7 @@
 
   var home = document.getElementById('appHome');
   if (!home) return;
-  var APP_VERSION = '0.3.0'; /* держать в паре с src-tauri/tauri.conf.json */
+  var APP_VERSION = '0.3.1'; /* держать в паре с src-tauri/tauri.conf.json */
   home.innerHTML =
     '<div class="app-home__in">' +
       '<div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>' +
@@ -89,13 +89,21 @@
     var date = typeof data.date === 'string' ? data.date.trim() : '';
     var empty = typeof data.empty === 'string' ? data.empty.trim() : '';
     if (!items.length && !empty) return;
+    var STORAGE_KEY = 'blank:v1:news-dismissed';
+    var signature = JSON.stringify([label, date, items]);
+    try {
+      if (window.localStorage.getItem(STORAGE_KEY) === signature) return;
+    } catch (error) { /* приватный режим */ }
     var host = home.querySelector('.app-hotfix-host');
     if (!host) return;
     host.innerHTML =
       '<div class="app-hotfix" role="note">' +
         '<div class="app-hotfix__head">' +
-          '<span class="app-hotfix__tag mono">' + esc(label) + '</span>' +
-          (date ? '<span class="app-hotfix__date mono">' + esc(date) + '</span>' : '') +
+          '<div class="app-hotfix__meta">' +
+            '<span class="app-hotfix__tag mono">' + esc(label) + '</span>' +
+            (date ? '<span class="app-hotfix__date mono">' + esc(date) + '</span>' : '') +
+          '</div>' +
+          '<button type="button" class="app-hotfix__close" aria-label="Скрыть список «Что нового»">×</button>' +
         '</div>' +
         (items.length
           ? '<ul class="app-hotfix__list">' + items.map(function (item) {
@@ -103,6 +111,13 @@
             }).join('') + '</ul>'
           : '<p class="app-hotfix__empty">' + esc(empty) + '</p>') +
       '</div>';
+    var close = host.querySelector('.app-hotfix__close');
+    if (close) {
+      close.addEventListener('click', function () {
+        try { window.localStorage.setItem(STORAGE_KEY, signature); } catch (error) { /* приватный режим */ }
+        host.innerHTML = '';
+      });
+    }
   }
 
   renderHotfix();

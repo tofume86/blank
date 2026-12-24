@@ -126,9 +126,12 @@
   PNG → WebP), старые 2011–2018 остаются на внешних ссылках;
 - [x] На сайте и в приложении при входе показывается краткий список «Что нового»
   (`assets/data/hotfix.js`, `assets/js/news.js`, `assets/js/app-home.js`);
-- [x] APK 0.3.0 собран локально через `tools/build_apk_local.py`:
-  `dist/android/blank-0.3.0.apk` (82,2 МБ, versionCode 220307184,
-  SHA-256 `D93CA7447806918544BC6A1202F369C56B0CF4E83BE344F03742F94952B293B5`).
+- [x] Список «Что нового» можно закрыть крестиком: выбор запоминается в
+  `localStorage` (`blank:v1:news-dismissed`) и не показывается до следующего
+  изменения списка — и на сайте, и в приложении;
+- [x] APK 0.3.1 собран локально через `tools/build_apk_local.py`:
+  `dist/android/blank-0.3.1.apk` (82,2 МБ, versionCode 220307793,
+  SHA-256 `634836BF44258F7FBD609DE389624C78EFECB2548AD5E9993C17A07DDEDB3402`).
 
 ### APK 0.2.0 и реальное устройство (Pixel 7)
 
