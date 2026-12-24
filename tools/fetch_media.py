@@ -51,7 +51,7 @@ REFERERS = {
 def collect_urls():
     urls = set()
     for name in sorted(os.listdir(CONTENT)):
-        if not name.endswith(".json") or name in ("media-map.json", "subjects.json"):
+        if not name.endswith(".json") or name in ("media-map.json", "web-media-map.json", "subjects.json"):
             # subjects.json — реестр предметов и адреса импорта, картинок там нет
             continue
         with open(os.path.join(CONTENT, name), encoding="utf-8") as fh:

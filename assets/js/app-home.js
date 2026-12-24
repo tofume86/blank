@@ -10,12 +10,13 @@
 
   var home = document.getElementById('appHome');
   if (!home) return;
-  var APP_VERSION = '0.2.1'; /* держать в паре с src-tauri/tauri.conf.json */
+  var APP_VERSION = '0.3.0'; /* держать в паре с src-tauri/tauri.conf.json */
   home.innerHTML =
     '<div class="app-home__in">' +
       '<div class="app-home__eyebrow mono"><span class="square"></span>blank · тренажёр</div>' +
       '<h1 class="app-home__title">Выбери предмет</h1>' +
-      '<p class="app-home__sub">Бланк ответов и баллы ЦТ и ЦЭ. Черновик сохраняется автоматически.</p>' +
+      '<p class="app-home__sub">Бланк ответов и баллы ЦТ, ЦЭ и РТ. Черновик сохраняется автоматически.</p>' +
+      '<div class="app-hotfix-host"></div>' +
       '<a class="app-continue" id="appContinue" href="#" hidden></a>' +
       '<div class="app-home__head">' +
         '<h2>Предметы</h2>' +
@@ -29,11 +30,11 @@
       '<details class="app-about">' +
         '<summary><span class="mono">Версия ' + APP_VERSION + '</span><span class="app-about__more">Что нового</span></summary>' +
         '<ul>' +
-          '<li>Результат стал понятнее: крупный тестовый балл, потери и блок «Что повторить».</li>' +
-          '<li>История попыток и лучший балл по каждому предмету.</li>' +
-          '<li>Тёмная тема «ночная бумага» и переключатель в шапке.</li>' +
-          '<li>Уведомление «Доступна новая версия» в PWA и APK.</li>' +
-          '<li>В APK новая версия скачивается по плашке на главном экране.</li>' +
+          '<li>Варианты и официальные баллы ЦТ, ЦЭ и РТ 2026.</li>' +
+          '<li>Картинки официальных вариантов 2019–2026 хранятся локально — быстрее и работает офлайн.</li>' +
+          '<li>Радиокнопки в части А у английского, биологии, обществоведения и истории.</li>' +
+          '<li>Ссылка «К тексту» у заданий с общим текстом.</li>' +
+          '<li>Своя страница 404 и превью ссылок; исправлены проблемные варианты.</li>' +
         '</ul>' +
       '</details>' +
     '</div>';
@@ -48,13 +49,17 @@
     if (!Array.isArray(list)) return null;
     var count = 0;
     var best = null;
+    var bestApprox = false;
     list.forEach(function (item) {
       if (!item || item.subject !== subjectId) return;
       if (typeof item.test !== 'number' || !isFinite(item.test)) return;
       count++;
-      if (best === null || item.test > best) best = item.test;
+      if (best === null || item.test > best) {
+        best = item.test;
+        bestApprox = !!item.approximate;
+      }
     });
-    return count ? { attempts: count, best: best } : null;
+    return count ? { attempts: count, best: best, approximate: bestApprox } : null;
   }
 
   function esc(value) {
@@ -72,6 +77,35 @@
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
     return many;
   }
+
+  /* Плашка «Хотфикс»: список уже исправленного, данные — assets/data/hotfix.js. */
+  function renderHotfix() {
+    var data = window.BLANK_HOTFIX;
+    if (!data || typeof data !== 'object') return;
+    var items = Array.isArray(data.items) ? data.items.filter(function (item) {
+      return typeof item === 'string' && item.trim();
+    }) : [];
+    var label = typeof data.label === 'string' && data.label.trim() ? data.label.trim() : 'Хотфикс';
+    var date = typeof data.date === 'string' ? data.date.trim() : '';
+    var empty = typeof data.empty === 'string' ? data.empty.trim() : '';
+    if (!items.length && !empty) return;
+    var host = home.querySelector('.app-hotfix-host');
+    if (!host) return;
+    host.innerHTML =
+      '<div class="app-hotfix" role="note">' +
+        '<div class="app-hotfix__head">' +
+          '<span class="app-hotfix__tag mono">' + esc(label) + '</span>' +
+          (date ? '<span class="app-hotfix__date mono">' + esc(date) + '</span>' : '') +
+        '</div>' +
+        (items.length
+          ? '<ul class="app-hotfix__list">' + items.map(function (item) {
+              return '<li>' + esc(item) + '</li>';
+            }).join('') + '</ul>'
+          : '<p class="app-hotfix__empty">' + esc(empty) + '</p>') +
+      '</div>';
+  }
+
+  renderHotfix();
 
   function icon(name, cls) {
     return '<span class="' + cls + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -179,7 +213,7 @@
       ? (subject.sections || 4) + ' раздела · ' + (subject.variants || 3) + ' варианта'
       : ready
       ? total + ' ' + plural(total, 'задание', 'задания', 'заданий') +
-        (progress ? ' · лучший ' + progress.best : '')
+        (progress ? ' · лучший ' + (progress.approximate ? '≈ ' : '') + progress.best : '')
       : 'Скоро';
     var inner =
       '<span class="app-subject__top">' +

@@ -4,7 +4,9 @@
 Быстрые проверки (по умолчанию):
   build_subjects.py --check     assets/data/subjects.js актуален
   build_scoring.py --check      ct/core/scoring.json и assets/data/scoring.js
+  build_sitemap.py --check      sitemap.xml актуален
   build_data.py --check      content/*.json ↔ assets/data/*.js
+  build_web_media.py --check карта локальных медиа и assets/media
   build_sw.py --check        sw.js актуален
   check_content.py           контент, ключи, структура, HTML заданий, сайт
   node --test tools/tests/               движок и хранилище
@@ -39,7 +41,9 @@ def run_core():
     commands = [
         [sys.executable, os.path.join("tools", "build_subjects.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_scoring.py"), "--check"],
+        [sys.executable, os.path.join("tools", "build_sitemap.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_data.py"), "--check"],
+        [sys.executable, os.path.join("tools", "build_web_media.py"), "--check"],
         [sys.executable, os.path.join("tools", "build_sw.py"), "--check"],
         [sys.executable, os.path.join("tools", "apk_version.py"), "check"],
         [sys.executable, os.path.join("tools", "check_content.py"), "--quiet"],

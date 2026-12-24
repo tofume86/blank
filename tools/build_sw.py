@@ -32,6 +32,7 @@ SHELL = [
     "assets/blnk-mark.svg",
     "assets/blnk-mark-night.svg",
     "assets/js/catalog.js",
+    "assets/js/news.js",
     "assets/js/app-home.js",
     "assets/js/data.js",
     "assets/js/engine.js",
@@ -41,6 +42,7 @@ SHELL = [
     "assets/js/boot.js",
     "assets/js/theme.js",
     "assets/data/subjects.js",
+    "assets/data/hotfix.js",
     "assets/data/scoring.js",
     "assets/data/keys.js",
     "assets/icons/icon-192.png",
@@ -217,7 +219,8 @@ async function cacheFirst(request) {
   return response;
 }
 
-/* Медиа (в APK-сборке локальные): кэш с ограничением по количеству. */
+/* Медиа (локальные картинки официальных вариантов и APK-сборки):
+   кэш с ограничением по количеству. */
 async function mediaFirst(request) {
   var cache = await caches.open(MEDIA);
   var hit = await cache.match(request);
@@ -249,7 +252,8 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (url.pathname.indexOf('/media/') !== -1) {
+  if (url.pathname.indexOf('/media/') !== -1 ||
+      url.pathname.indexOf('/assets/media/') !== -1) {
     event.respondWith(mediaFirst(request));
     return;
   }

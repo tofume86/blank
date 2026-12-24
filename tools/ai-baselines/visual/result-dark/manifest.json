@@ -75,7 +75,7 @@
   "full": false,
   "threshold": 0.5,
   "tolerance": 24,
-  "baselineAt": "2026-12-20T15:21:38.820Z",
+  "baselineAt": "2026-12-24T20:17:26.243Z",
   "files": {
     "360x800": "tools\\ai-baselines\\visual\\result-dark\\360x800.png",
     "412x915": "tools\\ai-baselines\\visual\\result-dark\\412x915.png",

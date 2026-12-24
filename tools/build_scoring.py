@@ -15,7 +15,7 @@
 
 Скрипт проверяет данные, пишет полный агрегат ct/core/scoring.json
 (нужен импорту и эталонным тестам ядра) и компактный JS для сайта
-(только официальные годы и нужные РТ-профили).
+(официальные годы, нужные РТ-профили и приблизительные профили старых лет).
 
 Запуск: python tools/build_scoring.py
 Проверка без записи: python tools/build_scoring.py --check
@@ -31,7 +31,7 @@ COMMON = os.path.join(SOURCE_DIR, "common.json")
 CORE_OUT = os.path.join(ROOT, "ct", "core", "scoring.json")
 OUT = os.path.join(ROOT, "assets", "data", "scoring.js")
 REGISTRY = os.path.join(ROOT, "content", "subjects.json")
-NOTE = "Официальные схемы начисления и таблицы перевода РИКЗ: ЦТ/ЦЭ 2019–2026, РТ 2024/25–2025/26; старые годы РТ — приблизительно."
+NOTE = "Официальные схемы начисления и таблицы перевода РИКЗ: ЦТ/ЦЭ 2019–2026, РТ 2024/25–2025/26; старые годы ЦТ и РТ — приблизительно."
 DEFAULT_OFFICIAL_FROM = 2019
 
 
@@ -294,7 +294,10 @@ def site_payload(aggregate, official_from):
         for year, profile in by_year.items():
             # Профили РТ хранятся под учебным годом «rt:2024/25»:
             # официальные этапы и приблизительные старые годы нужны на сайте все.
-            if str(year).startswith("rt:") or int(year) >= official_from:
+            # Приблизительные шаблоны ЦТ до 2019 (русский, математика, физика)
+            # тоже отдаём на сайт: интерфейс умеет помечать их «Ориентировочно».
+            if (str(year).startswith("rt:") or int(year) >= official_from
+                    or profile.get("approximate")):
                 active[year] = profile
         if active:
             profiles[subject_id] = active

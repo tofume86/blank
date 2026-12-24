@@ -21,6 +21,9 @@ window.BLANK_TEST_START = function () {
 
   var subject = B.getSubject(params.subject);
   var format = B.getFormat(params.format);
+  /* У английского, биологии, обществоведения и истории в части А
+     всегда один верный ответ: там радиокнопки, а не флажки. */
+  var singleChoice = !!(subject && subject.singleAnswer);
   var valid = !!subject && !!format &&
     B.yearsFor(subject.id, params.format).indexOf(params.year) !== -1 &&
     (params.format !== 'rt' ||
@@ -98,6 +101,17 @@ window.BLANK_TEST_START = function () {
   var titleText = subject.name + ' · ' + B.variantLabel(params.variant);
 
   document.title = subject.name + ' · ' + fmtLabel + ' ' + params.year + stageHead + ' — blank';
+  var pageDesc = 'Бланк ответов ' + fmtLabel + ' ' + params.year + stageHead +
+    ' по предмету «' + subject.name + '»: ' + B.taskCount(total) + ', часть А и часть В.';
+  var pageMeta = document.querySelector('meta[name="description"]');
+  if (pageMeta) pageMeta.setAttribute('content', pageDesc);
+  [['meta[property="og:title"]', document.title],
+   ['meta[property="og:description"]', pageDesc],
+   ['meta[name="twitter:title"]', document.title],
+   ['meta[name="twitter:description"]', pageDesc]].forEach(function (pair) {
+    var el = document.querySelector(pair[0]);
+    if (el) el.setAttribute('content', pair[1]);
+  });
   document.getElementById('testTitle').textContent = titleText;
   var subText = fmtLabel + ' · ' + params.year + stageHead + ' · ' + B.taskCount(total) + ' · часть А ' +
     struct.a + ' / часть В ' + struct.b + ' · ' + B.KEY_STATUS_LABEL[keyStatus];
@@ -143,6 +157,7 @@ window.BLANK_TEST_START = function () {
 
   /* ---------- состояние ---------- */
   var questions = B.buildQuestions(subject.id, params.year, params.format, params.variant, params.stage);
+  var passageOf = buildPassageMap(questions);
   var answers = B.readAnswers(params);
   var saveTimer = null;
   var submitted = false;
@@ -159,6 +174,7 @@ window.BLANK_TEST_START = function () {
             .map(Number)
             .filter(function (n) { return q.options.indexOf(n) !== -1; })
             .sort(function (x, y) { return x - y; });
+          if (singleChoice && selected.length > 1) selected = selected.slice(0, 1);
           if (selected.length) a[q.id] = selected;
         }
       } else {
@@ -222,6 +238,7 @@ window.BLANK_TEST_START = function () {
     });
   }
   window.addEventListener('resize', syncBottomScrim);
+  document.addEventListener('blank:theme', syncBottomScrim);
 
   function isFilled(q) {
     if (q.part === 'A') return (answers.a[q.id] || []).length > 0;
@@ -268,6 +285,59 @@ window.BLANK_TEST_START = function () {
     if (img.complete && img.naturalWidth === 0) pictureFallback(img);
   }
 
+  function accessibleText(node) {
+    var out = '';
+    for (var child = node.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType === 3) out += child.nodeValue;
+      else if (child.nodeType === 1) {
+        if (child.tagName === 'IMG') out += ' ' + (child.getAttribute('alt') || '') + ' ';
+        else out += accessibleText(child);
+      }
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  /* Общий текст к группе заданий лежит в первом задании группы
+     (класс q__passage). Для остальных заданий группы запоминаем, к какому
+     тексту они относятся, чтобы показать ссылку «К тексту». */
+  function plainText(html) {
+    return String(html || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&[a-z0-9#]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function refersToPassage(html) {
+    var text = plainText(html);
+    if (!text) return false;
+    if (text.indexOf('текст') !== -1) return true;
+    return /предложени[а-яё]*\s*(?:№\s*)?\d/.test(text) ||
+      /\d\s*[-−–]\s*\d+[а-яё]*\s+предложени/.test(text) ||
+      /предложени[а-яё]*\s+\d+\s*[-−–]/.test(text) ||
+      /(?:^|\s)(?:в|из|во)\s+\d+(?:-[а-яё]+)?\s+предложени/.test(text);
+  }
+
+  function buildPassageMap(list) {
+    var map = {};
+    var current = null;
+    list.forEach(function (q) {
+      var html = (q.media && q.media.html) || '';
+      if (!html) {
+        current = null;
+        return;
+      }
+      if (html.indexOf('q__passage') !== -1) {
+        current = q;
+        return;
+      }
+      if (current && refersToPassage(html)) map[q.id] = current;
+      else current = null;
+    });
+    return map;
+  }
+
   function createQuestion(q) {
     var art = document.createElement('article');
     art.className = 'q';
@@ -281,6 +351,17 @@ window.BLANK_TEST_START = function () {
         '<span class="q__tag">Часть ' + q.part + '</span>' +
       '</div>' +
       '<span class="q__state" data-state>не заполнено</span>';
+    var passage = passageOf[q.id];
+    if (passage) {
+      var passageNo = (passage.part === 'A' ? 'А' : 'В') + passage.n;
+      var toText = document.createElement('button');
+      toText.type = 'button';
+      toText.className = 'q__to-text';
+      toText.setAttribute('aria-label', 'К тексту к заданию ' + passageNo);
+      toText.textContent = 'К тексту · ' + passageNo + ' ↑';
+      toText.addEventListener('click', function () { jumpTo(passage.id); });
+      head.querySelector('.q__label').appendChild(toText);
+    }
     art.appendChild(head);
 
     var body = document.createElement('div');
@@ -331,7 +412,9 @@ window.BLANK_TEST_START = function () {
     prompt.className = 'q__prompt';
 
     if (q.part === 'A') {
-      prompt.textContent = 'Отметьте номера верных ответов';
+      prompt.textContent = singleChoice
+        ? 'Выберите один вариант ответа'
+        : 'Отметьте номера верных ответов';
       body.appendChild(prompt);
 
       var opts = document.createElement('div');
@@ -342,11 +425,10 @@ window.BLANK_TEST_START = function () {
         label.className = 'opt';
         if (q.media && q.media.options && q.media.options.length) label.className += ' opt--text';
         var input = document.createElement('input');
-        input.type = 'checkbox';
+        input.type = singleChoice ? 'radio' : 'checkbox';
         input.name = 'q-' + q.id;
         input.value = String(n);
         input.checked = (answers.a[q.id] || []).indexOf(n) !== -1;
-        input.setAttribute('aria-label', 'Задание А' + q.n + ', ответ ' + n);
         var txt = document.createElement('span');
         var option = null;
         if (q.media && q.media.options) {
@@ -356,6 +438,9 @@ window.BLANK_TEST_START = function () {
         else txt.textContent = option ? n + ') ' + option.text : n;
         label.appendChild(input);
         label.appendChild(txt);
+        var optionText = accessibleText(txt).replace(/^\d+\)\s*/, '');
+        input.setAttribute('aria-label', 'Задание А' + q.n + ', ответ ' + n +
+          (optionText ? ': ' + optionText : ''));
 
         input.addEventListener('change', function () {
           var selected = Array.prototype.slice
@@ -404,7 +489,7 @@ window.BLANK_TEST_START = function () {
     clear.hidden = !isFilled(q);
     clear.addEventListener('click', function () {
       if (q.part === 'A') {
-        Array.prototype.forEach.call(art.querySelectorAll('input[type="checkbox"]'), function (el) {
+        Array.prototype.forEach.call(art.querySelectorAll('input[type="checkbox"], input[type="radio"]'), function (el) {
           el.checked = false;
         });
         delete answers.a[q.id];
@@ -796,8 +881,14 @@ window.BLANK_TEST_START = function () {
       ? 'Потеряно ' + B.formatNumber(lost) + ' из ' + score.maxPrimaryLabel + ' первичных'
       : 'Первичных потерь нет';
 
-    function mistakes(list) {
-      if (!list.length) return '<p class="res-focus__empty">Ошибок нет — все ответы верные.</p>';
+    function mistakes(list, missedCount) {
+      if (!list.length) {
+        return '<p class="res-focus__empty">' +
+          (missedCount
+            ? 'Ошибок нет — остались только задания без ответа.'
+            : 'Ошибок нет — все ответы верные.') +
+          '</p>';
+      }
       var shown = list.slice(0, 6);
       var html = '<div class="res-mistakes">' + shown.map(function (row) {
         var lostRow = Math.max(0, (Number(row.max) || 0) - (Number(row.points) || 0));
@@ -835,7 +926,7 @@ window.BLANK_TEST_START = function () {
       '<div class="res-focus__grid">' +
         '<div class="res-focus__card">' +
           '<div class="res-focus__title mono"><span>Ошибки и частичные</span><b>' + bad.length + '</b></div>' +
-          mistakes(bad) +
+          mistakes(bad, missed.length) +
         '</div>' +
         '<div class="res-focus__card">' +
           '<div class="res-focus__title mono"><span>Без ответа</span><b>' + missed.length + '</b></div>' +
@@ -875,6 +966,13 @@ window.BLANK_TEST_START = function () {
         text = '<strong>Нет профиля расчёта.</strong> Для выбранного года не найдена схема начисления и таблица перевода.';
       }
       return '<div class="note note--plain"><span class="note__ico">!</span><p>' + text + '</p></div>';
+    }
+
+    if (score.model === 'fallback') {
+      return '<div class="note note--plain"><span class="note__ico">!</span><p>' +
+        '<strong>Официальной схемы для этого года нет.</strong> Балл ориентировочный: ' +
+        'часть А — 1 балл, часть В — 2 балла за точный ответ, частичные баллы не начисляются. ' +
+        'Тестовый балл пересчитан по шкале ЦТ 2019 по этому предмету.</p></div>';
     }
 
     /* Для успешного расчёта плашку «откуда взят балл» не показываем:
@@ -919,16 +1017,21 @@ window.BLANK_TEST_START = function () {
       ? (score.approximate ? 'Ориентировочно' : (score.status === 'ready' ? 'Проверено' : ''))
       : 'Бланк сдан';
 
+    var fallbackModel = ok && score.model === 'fallback';
     var primaryCaption = ok
       ? (score.approximate
-        ? 'взвешенный балл по модели года'
+        ? (fallbackModel ? 'условный балл: А1, В2' : 'взвешенный балл по модели года')
         : 'начислено по схеме ' + (params.format === 'rt' ? 'РТ ' : '') +
           params.year + stageSuffix)
       : (score.reason === 'profile'
         ? 'схема начисления для этого года не заведена'
         : 'балл не начислен');
     var testCaption = ok
-      ? 'перевод по таблице ' + (params.format === 'rt' ? 'РТ ' : '') + params.year
+      ? (fallbackModel
+        ? 'ориентировочно по шкале ЦТ 2019'
+        : (score.approximate
+          ? 'ориентировочный перевод'
+          : 'перевод по таблице ' + (params.format === 'rt' ? 'РТ ' : '') + params.year))
       : 'перевод баллов не заведён';
 
     var resultRows = ok ? (score.rows || []) : [];
@@ -1066,7 +1169,7 @@ window.BLANK_TEST_START = function () {
     B.clearAnswers(params);
     answers = { a: {}, b: {} };
 
-    Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"]'), function (el) {
+    Array.prototype.forEach.call(questionsEl.querySelectorAll('input[type="checkbox"], input[type="radio"]'), function (el) {
       el.checked = false;
     });
     Array.prototype.forEach.call(questionsEl.querySelectorAll('.binput'), function (el) {

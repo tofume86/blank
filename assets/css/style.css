@@ -703,13 +703,19 @@ html[data-theme="dark"] .mark-hit::before{height:.88em;bottom:.02em}
 .q:hover{border-color:var(--ink-3)}
 .q.is-filled{border-color:var(--ink)}
 .q.is-flash{border-color:var(--ink);box-shadow:var(--shadow-sm)}
-.q__head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;border-bottom:1px solid var(--rule-soft)}
-.q__label{display:flex;align-items:center;gap:10px;min-width:0}
+.q__head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule-soft)}
+.q__label{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .q__no{
   font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.06em;
   background:var(--ink);color:var(--paper);border-radius:var(--radius);padding:3px 7px;flex:none;
 }
 .q__tag{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.q__to-text{
+  background:transparent;border:0;border-bottom:1px dashed var(--rule);padding:0 0 2px;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-2);cursor:pointer;white-space:nowrap;
+}
+.q__to-text:hover{color:var(--pen);border-color:var(--pen)}
 .q__state{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
 .q__state.is-ok{color:var(--ok)}
 .q__body{padding:16px}
@@ -1138,17 +1144,74 @@ body.is-result .scrim{display:none !important}
   .boot__comet{animation:none;stroke-dasharray:80 247}
 }
 
-/* Текстовые задания (русский язык) */
+/* Текстовые задания */
 .q__text{
   margin:0 0 16px;max-width:72ch;font-size:14.5px;line-height:1.6;
   color:var(--ink);overflow-wrap:break-word;
 }
+.q__text::after{content:"";display:table;clear:both}
 .q__text p{margin:0 0 8px}
 .q__text p:last-child{margin-bottom:0}
 .q__text i,.q__text em{font-style:italic}
-.q__text table{border-collapse:collapse;margin:8px 0;max-width:100%}
+.q__text table{
+  display:block;max-width:100%;overflow-x:auto;
+  border-collapse:collapse;margin:8px 0;
+}
 .q__text td,.q__text th{border:1px solid var(--rule);padding:4px 7px;font-size:13px}
-.q__text img{max-width:100%;height:auto}
+/* Инлайн-стили из заданий (max-width:none, float:right) не должны
+   выталкивать картинку за карточку или сжимать текст на телефоне. */
+.q__text img{max-width:100% !important;height:auto !important}
+.q__text img[style*="float:right"]{max-width:calc(100% - 20px) !important}
+/* Группы картинок и колонки-таблицы из заданий (биология, химия, физика). */
+.q__text .flex-img{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:8px 14px;margin:10px 0;max-width:100%;
+}
+.q__text .flex-img > p:empty,
+.q__text .wrap_flex_table > p:empty{display:none}
+.q__text .flex-img > div{flex:0 1 auto;min-width:0;max-width:100%;text-align:center}
+.q__text .flex-img img{margin:6px auto !important}
+.q__text .wrap_flex_table{
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 20px;
+  max-width:100%;margin:8px 0;
+}
+.q__text .wrap_flex_table_col{flex:1 1 220px;min-width:0;max-width:100%}
+.q__text .col_name{font-weight:600;margin-bottom:4px}
+.q__text .col_content{min-width:0}
+.q__text .col_content::after,
+.q__text .wrap_flex_table_col::after,
+.q__text .wrap_flex_table::after{content:"";display:table;clear:both}
+@media (max-width:660px){
+  .q__text img[style*="float:right"]{
+    float:none !important;display:block !important;
+    margin:10px auto !important;max-width:100% !important;
+  }
+  .q__text .flex-img[style*="float:right"]{float:none !important}
+}
+/* Общий текст к группе заданий (чтение): отдельная вклейка перед вопросами. */
+.q__passage{
+  margin:0 0 14px;padding:11px 13px;
+  border:1px solid var(--rule);border-left:3px solid var(--ink);
+  border-radius:var(--radius);background:var(--card);
+}
+.q__passage p{margin:0 0 8px}
+.q__passage p:last-child{margin-bottom:0}
+.q__passage center{display:block;text-align:center}
+/* Тёмная тема: формулы (.tex) — чёрная векторная графика на прозрачном фоне,
+   поэтому инвертируем их в светлые. Остальные картинки (схемы, карты, фото)
+   не инвертируем, чтобы не превращать фото в негатив: прозрачным и
+   бесфоновым рисункам даём светлую бумажную подложку. */
+html[data-theme="dark"] .q__text img.tex,
+html[data-theme="dark"] .opt--text img.tex,
+html[data-theme="dark"] .q__media img.tex{
+  filter:invert(1) hue-rotate(180deg) brightness(.92);
+}
+html[data-theme="dark"] .q__text img:not(.tex),
+html[data-theme="dark"] .opt--text img:not(.tex),
+html[data-theme="dark"] .q__media img:not(.tex){
+  background:#F3EFE3;
+  border-radius:var(--radius);
+}
 .opts--text{grid-template-columns:1fr;gap:6px}
 .opt--text{
   height:auto;min-height:42px;display:flex;align-items:flex-start;
@@ -1246,6 +1309,37 @@ body.is-result .scrim{display:none !important}
   font-size:16px;line-height:1;cursor:pointer;
 }
 .app-update__close:hover{border-color:var(--on-inverse-a70)}
+
+/* Плашка «Хотфикс»: что уже исправлено. */
+.app-hotfix{
+  margin-top:16px;padding:12px 13px;border:1px solid var(--ink);
+  border-radius:var(--radius-md);background:var(--card);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+}
+.app-hotfix__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-hotfix__tag{
+  display:inline-flex;align-items:center;padding:2px 6px;
+  border:1px solid var(--ink);border-radius:var(--radius);
+  background:var(--mark);color:var(--on-mark);
+  font-size:8.5px;font-weight:700;letter-spacing:.12em;line-height:1.4;
+}
+.app-hotfix__date{font-size:8px;letter-spacing:.1em;color:var(--ink-3)}
+.app-hotfix__empty,
+.app-hotfix__list{margin:9px 0 0}
+.app-hotfix__empty{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.app-hotfix__list{display:grid;gap:6px}
+.app-hotfix__list li{position:relative;padding-left:15px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.app-hotfix__list li::before{
+  content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;
+  background:var(--mark);border:1px solid var(--ink);
+}
+
+.site-news{padding:18px 0 0}
+.site-news[hidden]{display:none}
+.site-news .app-hotfix{margin-top:0}
+@media (min-width:820px){
+  .site-news .app-hotfix__list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+}
 
 .app-continue{display:block;margin-top:18px;padding:13px 14px 14px;background:var(--card);border:1px solid var(--ink);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);color:var(--ink);text-decoration:none;transition:transform .14s ease,box-shadow .14s ease}
 .app-continue:active{transform:translateY(1px);box-shadow:none}

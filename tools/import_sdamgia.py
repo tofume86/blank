@@ -173,6 +173,43 @@ def split_parts(tasks, expected_a=None):
     return count_a
 
 
+def _div_inner(html_text, open_match):
+    """Возвращает содержимое div, открывающегося в open_match, с учётом вложенности."""
+    tag_re = re.compile(r"<div\b[^>]*>|</div>", re.I)
+    depth = 1
+    for match in tag_re.finditer(html_text, open_match.end()):
+        if match.group(0).lower().startswith("</"):
+            depth -= 1
+            if depth == 0:
+                return html_text[open_match.end():match.start()]
+        else:
+            depth += 1
+    return None
+
+
+def extract_probtext(block, base):
+    """Общий текст к группе заданий (probtext) из блока sdamgia.
+
+    Возвращает (data_text_id, html). На странице варианта текст повторяется
+    в каждом задании группы, поэтому при импорте его кладём один раз —
+    в первое задание группы."""
+    open_match = re.search(r'<div\b[^>]*class="[^"]*\bprobtext\b[^"]*"[^>]*>', block)
+    if not open_match:
+        return None, None
+    tag = open_match.group(0)
+    tid_match = re.search(r'data-text_id="(\d+)"', tag)
+    text_id = int(tid_match.group(1)) if tid_match else None
+    outer = _div_inner(block, open_match)
+    if outer is None:
+        return text_id, None
+    pbody_match = re.search(r'<div\b[^>]*class="[^"]*\bpbody\b[^"]*"[^>]*>', outer)
+    inner = _div_inner(outer, pbody_match) if pbody_match else outer
+    if inner is None:
+        inner = outer
+    passage = clean_html(inner, base).replace("\u00ad", "").strip()
+    return text_id, (passage or None)
+
+
 def parse_variant(page, base, part_a, part_total):
     """Задания варианта: [(номер, часть, n, html, options, problem_url)]."""
     tasks = []
@@ -210,6 +247,7 @@ def parse_variant(page, base, part_a, part_total):
         problem = re.search(r'href="/problem\?id=(\d+)"', block)
         part = "A" if num <= part_a else "B"
         n = num if part == "A" else num - part_a
+        text_id, passage = extract_probtext(block, base)
         tasks.append({
             "num": num,
             "part": part,
@@ -217,7 +255,18 @@ def parse_variant(page, base, part_a, part_total):
             "html": statement,
             "options": options,
             "problem": problem.group(1) if problem else None,
+            "text_id": text_id,
+            "passage": passage,
         })
+    # Общий текст группы кладём один раз — в первое задание группы.
+    seen_text = set()
+    for task in tasks:
+        text_id = task.pop("text_id", None)
+        passage = task.pop("passage", None)
+        if passage and (text_id is None or text_id not in seen_text):
+            if text_id is not None:
+                seen_text.add(text_id)
+            task["html"] = '<div class="q__passage">' + passage + '</div>' + task["html"]
     return tasks
 
 

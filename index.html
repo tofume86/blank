@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>blank — баллы ЦТ и ЦЭ по бланку ответов</title>
-<meta name="description" content="blank — сервис для проверки ответов и расчёта баллов ЦТ и ЦЭ по основным предметам: математика, физика, русский и белорусский язык, английский, химия, биология, обществоведение.">
+<title>blank — баллы ЦТ, ЦЭ и РТ по бланку ответов</title>
+<meta name="description" content="blank — проверка ответов и баллы ЦТ, ЦЭ и РТ: русский и английский язык, математика, физика, химия, биология, обществоведение, история Беларуси, черчение.">
+<link rel="canonical" href="https://tofume86.github.io/blank/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="blank">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="blank — баллы ЦТ, ЦЭ и РТ по бланку ответов">
+<meta property="og:description" content="Проверка ответов и баллы ЦТ, ЦЭ и РТ: русский и английский язык, математика, физика, химия, биология, обществоведение, история Беларуси, черчение.">
+<meta property="og:url" content="https://tofume86.github.io/blank/">
+<meta property="og:image" content="https://tofume86.github.io/blank/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="blank — бланк ответов и баллы ЦТ, ЦЭ и РТ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="blank — баллы ЦТ, ЦЭ и РТ по бланку ответов">
+<meta name="twitter:description" content="Проверка ответов и баллы ЦТ, ЦЭ и РТ: русский и английский язык, математика, физика, химия, биология, обществоведение, история Беларуси, черчение.">
+<meta name="twitter:image" content="https://tofume86.github.io/blank/assets/og-cover.png">
+<meta name="twitter:image:alt" content="blank — бланк ответов и баллы ЦТ, ЦЭ и РТ">
 <link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12120E">
@@ -31,17 +48,17 @@
 
 <div class="strip mono-sm">
   <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
-  <div class="strip__mid">ЦТ и ЦЭ · основные предметы</div>
-  <div class="strip__r"><span>Лист 01 / 01</span></div>
+  <div class="strip__mid">ЦТ · ЦЭ · РТ · основные предметы</div>
+  <div class="strip__r"><span>Лист 01 / 02</span></div>
 </div>
 
 <header class="header">
   <div class="wrap header__in">
-    <a class="brand" href="index.html" aria-label="blank, ЦТ · ЦЭ · баллы — на главную">
+    <a class="brand" href="index.html" aria-label="blank, ЦТ · ЦЭ · РТ · баллы — на главную">
       <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
       <span>
         <span class="brand__app">blank</span>
-        <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+        <span class="brand__sub">ЦТ · ЦЭ · РТ · баллы</span>
       </span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
@@ -53,20 +70,21 @@
 </header>
 
 <main>
+  <section class="site-news" id="siteNews" aria-label="Что нового" hidden></section>
   <section class="app-home" id="appHome" aria-label="Главная" hidden></section>
 
   <section class="hero">
     <div class="wrap hero__in">
       <div>
-        <div class="hero__eyebrow mono"><span class="square"></span>ЦТ · ЦЭ · 2026</div>
-        <h1 class="display">Узнай свой<br><span class="mark-hit">реальный балл</span><br>на ЦТ и ЦЭ</h1>
-        <p class="hero__lead">Выберите предмет, год и вариант — заполните бланк ответов так же, как на экзамене. Отметьте варианты в <b>части А</b>, впишите ответы в <b>части В</b> и получите первичный и тестовый балл.</p>
+        <div class="hero__eyebrow mono"><span class="square"></span>ЦТ · ЦЭ · РТ · 2026</div>
+        <h1 class="display">Узнай свой<br><span class="mark-hit">реальный балл</span><br>на ЦТ, ЦЭ и РТ</h1>
+        <p class="hero__lead">Выберите предмет, формат, год и вариант — заполните бланк ответов так же, как на экзамене. Отметьте варианты в <b>части А</b>, впишите ответы в <b>части В</b> и получите первичный и тестовый балл.</p>
         <div class="hero__actions">
           <a class="btn btn--solid" href="catalog.html">Выбрать предмет <span class="ar" aria-hidden="true">→</span></a>
           <a class="link-underline" href="#how">Как это работает</a>
         </div>
         <ul class="hero__facts">
-          <li>ЦТ и ЦЭ</li>
+          <li>ЦТ, ЦЭ и РТ</li>
           <li>Части А и В</li>
           <li>100-балльная шкала</li>
         </ul>
@@ -121,7 +139,7 @@
           <div class="sec-num mono"><span>01</span><i></i><span>Каталог</span></div>
           <h2 class="display">Выберите предмет</h2>
         </div>
-        <p class="sec-head__lead">Для каждого предмета — бланк ответов по структуре работы: часть А и часть В. Доступны ЦТ и ЦЭ разных лет и все варианты года.</p>
+        <p class="sec-head__lead">Для каждого предмета — бланк ответов по структуре работы: часть А и часть В. Доступны ЦТ и ЦЭ разных лет, а для русского и английского языка — ещё и РТ.</p>
       </div>
 
       <div class="grid" data-subjects></div>
@@ -143,7 +161,7 @@
           <span class="step__bar"></span>
           <span class="step__num">01</span>
           <h3>Выберите предмет и вариант</h3>
-          <p>В каталоге — все основные предметы ЦТ и ЦЭ. Укажите предмет, ЦТ или ЦЭ, год и номер варианта.</p>
+          <p>В каталоге — основные предметы ЦТ, ЦЭ и РТ. Укажите предмет, формат, год и номер варианта.</p>
         </li>
         <li class="step">
           <span class="step__bar"></span>
@@ -161,7 +179,7 @@
 
       <div class="note">
         <span class="note__ico">!</span>
-        <p><strong>Правила различаются по годам.</strong> Для каждого года ЦТ и ЦЭ действуют своя схема начисления первичных баллов и своя таблица перевода в тестовые. Сервис использует правила именно того года, к которому относится выбранный вариант. Если ответы варианта ещё не сверены с официальными, балл не считается — вместо догадок показываем прочерк.</p>
+        <p><strong>Правила различаются по годам.</strong> Для ЦТ, ЦЭ и РТ действуют свои схемы начисления первичных баллов и таблицы перевода в тестовые. Сервис использует правила именно того года, к которому относится выбранный вариант. Если ответы варианта ещё не сверены с официальными, балл не считается — вместо догадок показываем прочерк.</p>
       </div>
     </div>
   </section>
@@ -185,10 +203,10 @@
           <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
           <span>
             <span class="brand__name">blank</span>
-            <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+            <span class="brand__sub">ЦТ · ЦЭ · РТ · баллы</span>
           </span>
         </a>
-        <p>Среда для проверки ответов и расчёта баллов по материалам централизованного тестирования и централизованного экзамена.</p>
+        <p>Среда для проверки ответов и расчёта баллов по материалам ЦТ, ЦЭ и РТ.</p>
       </div>
       <nav class="footer__links" aria-label="Полезные ссылки">
         <a href="catalog.html"><span>Все предметы</span><span aria-hidden="true">→</span></a>
@@ -204,8 +222,10 @@
 </footer>
 
 <script src="assets/data/subjects.js"></script>
+<script src="assets/data/hotfix.js"></script>
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/boot.js"></script>
+<script src="assets/js/news.js"></script>
 <script src="assets/js/deeplink.js"></script>
 <script src="assets/js/app-home.js"></script>
 <script src="assets/js/pwa.js"></script>

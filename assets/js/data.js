@@ -549,13 +549,106 @@
     return n + ' ' + plural(n, 'задание', 'задания', 'заданий');
   }
 
+  function referenceProfile2019(subjectId, formatId) {
+    if (formatId !== 'ct') return null;
+    var ref = profilesFor(subjectId)['2019'];
+    if (!ref || ref.approximate || !profileSupports(ref, formatId)) return null;
+    if (!Array.isArray(ref.table) || !ref.maxPrimary) return null;
+    return ref;
+  }
+
+  function hasFallbackProfile(subjectId, formatId, year) {
+    return formatId === 'ct' && Number(year) <= 2018 &&
+      !!referenceProfile2019(subjectId, formatId);
+  }
+
+  /* Режим расчёта для года: official / approximate / fallback / null. */
+  function scoringMode(subjectId, formatId, year, stage) {
+    var prof = profile(subjectId, year, formatId, stage, 1);
+    if (prof && profileSupports(prof, formatId)) {
+      return prof.approximate ? 'approximate' : 'official';
+    }
+    if (hasFallbackProfile(subjectId, formatId, year)) return 'fallback';
+    return null;
+  }
+
+  /* Простая общая приблизительная модель для лет без своего профиля:
+     А — 1 балл, В — 2 балла, только точные ответы; шкала — таблица
+     ЦТ 2019 по этому же предмету, масштабированная на максимум варианта. */
+  function fallbackScore(Engine, tasks, answers, ref) {
+    var primary = 0;
+    var maxKnown = 0;
+    var unknown = 0;
+    var uncertain = 0;
+    var correct = 0;
+    var partial = 0;
+    var wrong = 0;
+    var perTask = [];
+    for (var i = 0; i < tasks.length; i++) {
+      var task = tasks[i];
+      if (!task.answer) {
+        unknown++;
+        perTask.push({ index: i, status: 'unknown', points: 0, max: 0 });
+        continue;
+      }
+      if (task.answerUncertain) uncertain++;
+      var maxTask = task.part === 'A' ? 1 : 2;
+      maxKnown += maxTask;
+      var points = 0;
+      if (task.part === 'A') {
+        var digits = (task.answer.match(/[1-5]/g) || []).map(Number);
+        points = Engine.scoreA((answers.a && answers.a[i]) || [], digits, { max: 1, partial: false });
+      } else {
+        points = Engine.scoreB(answers.b && answers.b[i], task.answer, false) ? 2 : 0;
+      }
+      primary += points;
+      var status = points === maxTask ? 'correct' : (points > 0 ? 'partial' : 'wrong');
+      if (status === 'correct') correct++;
+      else if (status === 'partial') partial++;
+      else wrong++;
+      perTask.push({ index: i, status: status, points: points, max: maxTask });
+    }
+    var percent = maxKnown ? (primary / maxKnown) * 100 : 0;
+    var refMax = Number(ref.maxPrimary) || 0;
+    var index = maxKnown && refMax ? Math.round(refMax * (primary / maxKnown)) : 0;
+    index = Math.max(0, Math.min(refMax, index));
+    var testValue = Array.isArray(ref.table) ? ref.table[index] : null;
+    if (typeof testValue !== 'number') testValue = 0;
+    return {
+      profileFound: true,
+      approximate: true,
+      model: 'fallback',
+      primary: primary,
+      percent: percent,
+      test: testValue,
+      maxKnown: maxKnown,
+      maxPrimary: maxKnown,
+      unknown: unknown,
+      uncertain: uncertain,
+      correct: correct,
+      partial: partial,
+      wrong: wrong,
+      perTask: perTask
+    };
+  }
+
   function calculateScore(payload) {
     var Engine = window.CTEngine;
     if (!Engine) return { available: false, reason: 'engine' };
 
     var prof = profile(payload.subject, payload.year, payload.format, payload.stage, payload.variant);
-    if (!prof) return { available: false, reason: 'profile' };
-    if (!profileSupports(prof, payload.format)) return { available: false, reason: 'format' };
+    var fallback = false;
+    var ref = null;
+    if (!prof) {
+      ref = referenceProfile2019(payload.subject, payload.format);
+      if (payload.format === 'ct' && Number(payload.year) <= 2018 && ref) {
+        fallback = true;
+      } else {
+        return { available: false, reason: 'profile' };
+      }
+    } else if (!profileSupports(prof, payload.format)) {
+      return { available: false, reason: 'format' };
+    }
 
     var keys = keysFor(payload.subject, payload.format, payload.year, payload.variant, payload.stage);
     if (!keys) return { available: false, reason: 'keys' };
@@ -592,7 +685,9 @@
       }
     });
 
-    var result = Engine.scoreWithProfile(prof, tasks, { a: answersA, b: answersB });
+    var result = fallback
+      ? fallbackScore(Engine, tasks, { a: answersA, b: answersB }, ref)
+      : Engine.scoreWithProfile(prof, tasks, { a: answersA, b: answersB });
     if (!result || !result.profileFound) return { available: false, reason: 'profile' };
 
     var rows = questions.map(function (q, i) {
@@ -614,10 +709,26 @@
       };
     });
 
+    var model = result.model || (result.approximate ? 'approx-profile' : 'official');
+    var profileInfo = fallback ? {
+      id: String(payload.year) + ':fallback',
+      label: 'Ориентировочная модель',
+      exam: 'ЦТ',
+      sources: []
+    } : {
+      id: String(payload.year) +
+        (payload.format === 'rt' && payload.stage ? ':' + payload.stage : '') +
+        (payload.format === 'rt' && payload.variant ? ':в' + payload.variant : ''),
+      label: prof.label,
+      exam: prof.exam,
+      sources: prof.sources || []
+    };
+
     return {
       available: true,
       status: keys.status,
       approximate: !!result.approximate,
+      model: model,
       primary: result.primary,
       primaryLabel: formatNumber(result.primary),
       maxPrimary: result.maxPrimary,
@@ -630,14 +741,7 @@
       unknown: result.unknown,
       uncertain: result.uncertain,
       rows: rows,
-      profile: {
-        id: String(payload.year) +
-          (payload.format === 'rt' && payload.stage ? ':' + payload.stage : '') +
-          (payload.format === 'rt' && payload.variant ? ':в' + payload.variant : ''),
-        label: prof.label,
-        exam: prof.exam,
-        sources: prof.sources || []
-      }
+      profile: profileInfo
     };
   }
 
@@ -806,8 +910,11 @@
     };
   }
 
-  /* Статистика за несколько попыток: средний балл, части А/В и задания,
-     в которых ошибки встречаются чаще всего. */
+  /* Статистика за несколько попыток: средний балл и части А/В.
+     TODO: вернуть «Чаще всего ошибки», когда в истории появится
+     идентификатор задания вместе с вариантом/годом/этапом или тема.
+     Сейчас ошибки хранят только метку «А5», и группировка по ней
+     смешивает разные варианты — блок убран из интерфейса. */
   function historyStats(subjectId) {
     var list = historyFor(subjectId);
     if (!list.length) return null;
@@ -819,12 +926,10 @@
       parts: {
         A: { total: 0, correct: 0, partial: 0, wrong: 0, unanswered: 0 },
         B: { total: 0, correct: 0, partial: 0, wrong: 0, unanswered: 0 }
-      },
-      topErrors: []
+      }
     };
     var sum = 0;
     var scored = 0;
-    var counts = {};
     var fields = ['total', 'correct', 'partial', 'wrong', 'unanswered'];
 
     list.forEach(function (item) {
@@ -842,24 +947,9 @@
           }
         });
       });
-      (Array.isArray(item.errors) ? item.errors : []).forEach(function (err) {
-        if (!err || typeof err.label !== 'string' || !err.label) return;
-        var rec = counts[err.label] || {
-          label: err.label, count: 0, given: '', key: ''
-        };
-        rec.count++;
-        rec.given = err.given || '';
-        rec.key = err.key || '';
-        counts[err.label] = rec;
-      });
     });
 
     out.avgTest = scored ? Math.round(sum / scored * 10) / 10 : 0;
-    out.topErrors = Object.keys(counts).map(function (label) {
-      return counts[label];
-    }).sort(function (a, b) {
-      return b.count - a.count || a.label.localeCompare(b.label, 'ru');
-    }).slice(0, 10);
     return out;
   }
 
@@ -1013,6 +1103,7 @@
     getSubject: getSubject,
     getFormat: getFormat,
     profile: profile,
+    scoringMode: scoringMode,
     profileSupports: profileSupports,
     yearsFor: yearsFor,
     formatsFor: formatsFor,

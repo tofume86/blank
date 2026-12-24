@@ -6,12 +6,22 @@
 
   var KEY = 'blank:theme';
   var root = document.documentElement;
+  var fallback = 'light';
 
   function mode() {
     try {
       return window.localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
     } catch (error) {
-      return 'light';
+      return fallback;
+    }
+  }
+
+  function store(chosen) {
+    fallback = chosen;
+    try {
+      window.localStorage.setItem(KEY, chosen);
+    } catch (error) {
+      /* приватный режим или нет места — тема останется до перезагрузки */
     }
   }
 
@@ -22,13 +32,15 @@
     var images = document.querySelectorAll('img[src]');
     for (var i = 0; i < images.length; i++) {
       var src = images[i].getAttribute('src') || '';
-      if (src.indexOf('blnk-mark') !== -1) images[i].setAttribute('src', want);
+      if (src.indexOf('blnk-mark') !== -1 && src !== want) {
+        images[i].setAttribute('src', want);
+      }
     }
 
     var icon = document.querySelector('link[rel~="icon"]');
     if (icon) {
       var href = icon.getAttribute('href') || '';
-      if (href.indexOf('blnk-mark') !== -1) icon.setAttribute('href', want);
+      if (href.indexOf('blnk-mark') !== -1 && href !== want) icon.setAttribute('href', want);
     }
   }
 
@@ -63,9 +75,32 @@
       buttons[b].title = dark ? 'Тёмная тема · включить светлую' : 'Светлая тема · включить тёмную';
       buttons[b].setAttribute('data-mode', chosen);
     }
+
+    try {
+      var detail = { dark: dark, mode: chosen };
+      var themeEvent;
+      if (typeof window.CustomEvent === 'function') {
+        themeEvent = new window.CustomEvent('blank:theme', { detail: detail });
+      } else {
+        themeEvent = document.createEvent('CustomEvent');
+        themeEvent.initCustomEvent('blank:theme', false, false, detail);
+      }
+      document.dispatchEvent(themeEvent);
+    } catch (error) { /* старые WebView — обновим при следующем применении */ }
   }
 
   apply();
+
+  /* Синхронизация темы между вкладками/окнами, после возврата из bfcache и
+     при возвращении на страницу (APK, Android back, переключение вкладок). */
+  window.addEventListener('storage', function (event) {
+    if (!event || event.key === null || event.key === KEY) apply();
+  });
+  window.addEventListener('pageshow', function () { apply(); });
+  window.addEventListener('focus', function () { apply(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) apply();
+  });
 
   function makeButton() {
     var hosts = document.querySelectorAll('.header__in');
@@ -86,12 +121,7 @@
         '</svg>';
 
       button.addEventListener('click', function () {
-        var next = mode() === 'dark' ? 'light' : 'dark';
-        try {
-          window.localStorage.setItem(KEY, next);
-        } catch (error) {
-          /* приватный режим — тема просто не запомнится */
-        }
+        store(mode() === 'dark' ? 'light' : 'dark');
         apply();
       });
 

@@ -10,7 +10,7 @@ dist/
 
 # Downloaded source PDFs
 ct/source-pdfs/
-media/
+/media/
 
 # OS / editor
 .DS_Store

@@ -27,8 +27,12 @@ import os
 import re
 import sys
 
+import formula_alt
+import web_media
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "assets", "data")
+WEB_MEDIA = web_media.load_map()
 HEADER = "/* Сгенерировано tools/build_data.py. Личное использование. */\n"
 
 
@@ -122,7 +126,10 @@ def subject_files(subject_id, content):
                             "window.BLANK_VARIANTS[",
                             json.dumps(variant_key(subject_id, "rt", academic_year, variant, stage)),
                             "] = ",
-                            json.dumps(tasks, ensure_ascii=False, separators=(",", ":")),
+                            json.dumps(
+                                web_media.rewrite_tasks(
+                                    formula_alt.humanize_tasks(tasks), WEB_MEDIA),
+                                ensure_ascii=False, separators=(",", ":")),
                             ";\n",
                         ]
                         files[name] = "".join(body)
@@ -136,7 +143,10 @@ def subject_files(subject_id, content):
                     "window.BLANK_VARIANTS[",
                     json.dumps(variant_key(subject_id, fmt, year, variant)),
                     "] = ",
-                    json.dumps(tasks, ensure_ascii=False, separators=(",", ":")),
+                    json.dumps(
+                        web_media.rewrite_tasks(
+                            formula_alt.humanize_tasks(tasks), WEB_MEDIA),
+                        ensure_ascii=False, separators=(",", ":")),
                     ";\n",
                 ]
                 files[name] = "".join(body)

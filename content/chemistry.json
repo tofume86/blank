@@ -1124,6 +1124,1170 @@
       "html": "<p class=\"left_margin\">В герметичном сосуде объемом 11&#8239;дм<sup>3</sup>, заполненном воздухом при н.&#8239;у. (объемная доля кислорода 21%), подожгли уголек массой 288&#8239;мг. Вычислите объемную долю (%) кислорода в газовой смеси (н.&#8239;у.), полученной в результате полного сгорания уголька. Образованием угарного газа пренебречь."
      }
     ]
+   },
+   "ce": {
+    "1": [
+     {
+      "part": "A",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Укажите простые вещества, названия которых совпадают с названиями образующих их химических элементов:",
+      "options": [
+       {
+        "n": 1,
+        "text": "литий;"
+       },
+       {
+        "n": 2,
+        "text": "алмаз;"
+       },
+       {
+        "n": 3,
+        "text": "кислород;"
+       },
+       {
+        "n": 4,
+        "text": "вода;"
+       },
+       {
+        "n": 5,
+        "text": "графит."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Атомам элементов третьего периода в основном состоянии соответствуют электронные конфигурации:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/da/da5069888c4eb2432903b7038f70158f.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"\\rm 1s в квадрате \" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/28/28c94e5364ca69ee2476ebaf39c4c1db.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\rm 1s в квадрате 2s в квадрате 2p в степени 6 3s в квадрате 3p в кубе \" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/2e/2ecc5640818b1262bcb3240ac4ac2c77.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\rm 1s в квадрате 2s в квадрате 2p в кубе \" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/b5/b5a9ed041cbce242a8c826e67c64fcd8.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"\\rm 1s в степени 1 \" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/39/3983b3d4dba01299a3833fb07ff155ef.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\rm 1s в квадрате 2s в квадрате 2p в степени 6 3s в квадрате 3p в степени 1 \" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Согласно положению элементов в периодической системе основные свойства наиболее выражены у гидроксида:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/9c/9ccca7c80830fd52ba294ad94f14ef99.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMg левая круглая скобка OH правая круглая скобка _2\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c4/c48763bde08621b1bdab14c764fe4639.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormLiOH\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/09/0923e2fa69f2235d0cb874385d802ad0.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCa левая круглая скобка OH правая круглая скобка _2\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/28/28216b7eef2ac031123dc79fc2693a4b.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormKOH\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/e5/e51981f89db0296bb48fc1f1e88f876b.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormNaOH\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Степени окисления атомов элементов в соединении <img src=\"https://reshu.by/formula/svg/a4/a4ecd0887532e291639a2e6cb5f911dd.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormBa левая круглая скобка H_2PO_4 правая круглая скобка _2\" /> в порядке уменьшения указаны в ряду:",
+      "options": [
+       {
+        "n": 1,
+        "text": "+5, +2, +1, −2;"
+       },
+       {
+        "n": 2,
+        "text": "−2, −1, +2, +5;"
+       },
+       {
+        "n": 3,
+        "text": "+3, +1, −1, −2;"
+       },
+       {
+        "n": 4,
+        "text": "+5, +3, +1, −1;"
+       },
+       {
+        "n": 5,
+        "text": "+3, +2, −1, −2."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Как ковалентная, так и ионная связи содержатся в:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/60/6019d54f5cac4e22748fece5bdf6db80.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormS_8\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/da/daff98d8d5246b331f932369064a562a.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNH_4Cl\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/7f/7fa22a0e50bb31eeae3480612e88e6b4.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormLiBr\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/af/affa1be4153653d435184dc157682519.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormCO\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/22/220a5085bd91f69b937d08e9581126ab.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormHNO_3\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 6,
+      "html": "<p class=\"left_margin\"><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16709\" style=\"float:right;margin:10px;max-width:100%\">С помощью установки (см.&#8239;рис.) можно очистить:",
+      "options": [
+       {
+        "n": 1,
+        "text": "водоводород от воды;"
+       },
+       {
+        "n": 2,
+        "text": "воду от глицерина;"
+       },
+       {
+        "n": 3,
+        "text": "порошок мела от песка;"
+       },
+       {
+        "n": 4,
+        "text": "медные опилки от алюминиевых;"
+       },
+       {
+        "n": 5,
+        "text": "глюкозу от воды."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Соль серной кислоты образуется в результате взаимодействия:",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/37/376848817f7602f2f0eca517e59f114f.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormKOH плюс KHSO_3 arrow;\" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/1a/1a6a8424479e73dafaf80329ec3cc1c9.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormHCl плюс Li_2SO_3 arrow;\" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/fb/fbca4b828e48fa4cae1df9d8e4bc8ce6.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormSO_3 плюс NaOH arrow;\" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/8c/8c8fbd02eb843b64414f2a0d25f12505.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCaSO_4 левая круглая скобка р минус р правая круглая скобка плюс Fe arrow;\" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/5e/5e239af081a9b2e8d3485b46625e63e8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormSO_2 плюс CaO arrow.\" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Определите число веществ, которые вступают в химическое взаимодействие (20&#8239;°C) с водным раствором гидроксида лития, из указанных:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/76/762152bf811af23593831de3637923a2.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormAl; K; ZnO; SrO; SO_2.\" /><p class=\"left_margin\"></center>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 9,
+      "html": "<p class=\"left_margin\"><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16724\" style=\"float:right;margin:10px;max-width:100%\">С помощью установки (см.&#8239;рис.) можно получить и с наименьшими потерями собрать:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/7a/7aad754609b60d62ffadee28ee5b6e6b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCl_2\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/71/71b4c0cb1684edea5738616a34661670.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/07/07bd3ef63bc001f1621d0fd57c92f497.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormO_2\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/0f/0f991abe77ca6eecdcdebd31d5d2d1f8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCl_2O\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/7a/7a5afe6431ef3682be2c29b60ce02ef1.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormHCl\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Определите число действий, которые могут уменьшить временную жёсткость воды, из указанных:<p class=\"left_margin\"><center><p>добавление известковой воды;<p>добавление калийной селитры;<p>пропускание углекислого газа;<p>добавление поташа;<p>кипячение.<p class=\"left_margin\"></center>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1;"
+       },
+       {
+        "n": 2,
+        "text": "2;"
+       },
+       {
+        "n": 3,
+        "text": "3;"
+       },
+       {
+        "n": 4,
+        "text": "4;"
+       },
+       {
+        "n": 5,
+        "text": "5."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Вещество, 1&#8239;моль которого при диссоциации в водном растворе образует 3&#8239;моль анионов (гидролиз не учитывать), имеет формулу:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/6d/6d6d38ef2772eaa81e5154d1ad7977c9.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCoCl_2\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/a9/a94a45d130b14edbaaa013b287f75d53.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemForm левая круглая скобка NH_4 правая круглая скобка _3PO_4\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/70/70acf06456667e84b4a0243d93492375.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormAl левая круглая скобка OH правая круглая скобка _3\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/76/7607364a8b801832326a611a47f7a8ed.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFe_2 левая круглая скобка SO_4 правая круглая скобка _3\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/3b/3b9dfff78079cd495f7cc8957075325e.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNa_2SO_4\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 12,
+      "html": "<p class=\"left_margin\">К смещению химического равновесия <img src=\"https://reshu.by/formula/svg/ba/ba17a9603feb0292d2aeac34ed782719.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemForm2NOCl левая круглая скобка г правая круглая скобка \\Equilibarrow 2NO левая круглая скобка г правая круглая скобка плюс Cl_2 левая круглая скобка г правая круглая скобка минус Q\" /> в сторону исходных веществ (влево) приведут одновременно оба воздействия:",
+      "options": [
+       {
+        "n": 1,
+        "text": "понижение температуры и понижение давления;"
+       },
+       {
+        "n": 2,
+        "text": "уменьшение концентрации NO и уменьшение концентрации",
+        "html": "уменьшение концентрации NO и уменьшение концентрации <img src=\"https://reshu.by/formula/svg/d0/d0456dba186a40738584568b3980e0ab.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCl_2;\" />"
+       },
+       {
+        "n": 3,
+        "text": "повышение температуры и повышение давления;"
+       },
+       {
+        "n": 4,
+        "text": "повышение температуры и уменьшение концентрации",
+        "html": "повышение температуры и уменьшение концентрации <img src=\"https://reshu.by/formula/svg/6a/6ad9aaa28a9a5f3a2b64f68837d37b72.svg\" class=\"tex\" style=\"vertical-align:-2.2pt\" alt=\"\\ChemFormNO;\" />"
+       },
+       {
+        "n": 5,
+        "text": "понижение температуры и повышение давления."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 13,
+      "html": "<p class=\"left_margin\">Фенол имеет структурную формулу:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/8a/8af0010c066957e4f5bd18c3c7da656c.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv2==CH_2$OH\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/ab/abda0c1e67f2818ff852c0cce8c5ddfc.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv2==NO_2$\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/9d/9dbbb9364f9ef55a7bb661ce6f0c478a.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv2==OH\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c2/c2267d5b2bf085b14fc99122fb142543.svg\" class=\"tex\" style=\"vertical-align:-0.8pt\" alt=\"\\ChemForm\\put левая круглая скобка 200, минус 200 правая круглая скобка \\tetrahedral0==C левая круглая скобка CH_3$ правая круглая скобка ;1==OH;2==CH_3$;4==\\tetrahedral0==CH;1==CH_3$;4==CH_3$;2== левая круглая скобка yl правая круглая скобка ;\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/94/945b515b827208de6ea0d203d7c25c84.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Если значение pH водного раствора метиламина 10, то фенолфталеин в этом растворе имеет окраску:",
+      "options": [
+       {
+        "n": 1,
+        "text": "малиновую;"
+       },
+       {
+        "n": 2,
+        "text": "жёлтую;"
+       },
+       {
+        "n": 3,
+        "text": "синюю;"
+       },
+       {
+        "n": 4,
+        "text": "красную;"
+       },
+       {
+        "n": 5,
+        "text": "фиолетовую."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Укажите углеводород, 1 моль которого может присоединить НЕ более 1 моль хлора:<p><div class=\"flex-img\"><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16710\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>1)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16021\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>2)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16711\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>3)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16018\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>4)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16020\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>5)</nobr><p></div><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1;"
+       },
+       {
+        "n": 2,
+        "text": "2;"
+       },
+       {
+        "n": 3,
+        "text": "3;"
+       },
+       {
+        "n": 4,
+        "text": "4;"
+       },
+       {
+        "n": 5,
+        "text": "5."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 16,
+      "html": "<p class=\"left_margin\">В качестве мономера для синтеза капрона используют:",
+      "options": [
+       {
+        "n": 1,
+        "text": "глицин;"
+       },
+       {
+        "n": 2,
+        "text": "этиленгликоль;"
+       },
+       {
+        "n": 3,
+        "text": "изопрен;"
+       },
+       {
+        "n": 4,
+        "text": "6-аминогексановую кислоту;"
+       },
+       {
+        "n": 5,
+        "text": "терефталевую кислоту."
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Установите соответствие между названием органического соединения и общей формулой гомологического ряда, к которому оно принадлежит.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;пропановая кислота;<p class=\"left_margin\">Б)&#8239;&#8239;3-этилпентан;<p class=\"left_margin\">В)&#8239;&#8239;пентен-1;<p class=\"left_margin\">Г)&#8239;&#8239;пропанол-1.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/65/65c4783c09c79c41adf214fdcc64d64f.svg\" class=\"tex\" style=\"vertical-align:-4.6pt\" alt=\"\\ChemFormC_nH_2n плюс 2;\" /><p class=\"left_margin\">2)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/ec/ecbf4dcb35cd85b0285ff98b4f6a17ba.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2n;\" /><p class=\"left_margin\">3)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/63/6305ca38eb4a311ab3fbe1aa708ec7ec.svg\" class=\"tex\" style=\"vertical-align:-4.6pt\" alt=\"\\ChemFormC_nH_2n плюс 2O;\" /><p class=\"left_margin\">4)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/70/702f3808d60d6b68de708674197c9d1a.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2nO;\" /><p class=\"left_margin\">5)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/4f/4f0cc765e68437380f9af22befaa097b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2nO_2.\" /><p></div><p></div><p></div><p>&nbsp;</p><p class=\"left_margin\">Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А2Б3В5Г4.</b>"
+     },
+     {
+      "part": "B",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Установите соответствие между превращением и названием органического продукта реакции.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/30/30be379a8c638563e5347fd30372a8b0.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv левая круглая скобка 1 моль правая круглая скобка \\reactrarrow0pt3.5 cm\\scriptsize 3 моль H_2, t, p, кат.;\" /><p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/ea/eaa08533ef9ec9aa8413a41b0a3b3586.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCaC_2 \\reactrarrow0pt1 cm\\scriptsize H_2O;\" /><p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/35/35c9fa3d7305ae4e6b2b8113a9e66c3b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_3C минус CH_2 минус Cl \\reactrarrow0pt2.5 cm\\scriptsize NaOH левая круглая скобка спирт правая круглая скобка , t;\" /><p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;этилен;<p class=\"left_margin\">2)&#8239;&#8239;гексан;<p class=\"left_margin\">3)&#8239;&#8239;этанол;<p class=\"left_margin\">4)&#8239;&#8239;ацетилен;<p class=\"left_margin\">5)&#8239;&#8239;циклогексан.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А2Б3В5.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Определите сумму молярных масс (г/моль) органических веществ А и Б (оба имеют молекулярное строение), полученных в результате превращений (<img src=\"https://reshu.by/formula/svg/a5/a5cc10a77c024e63baa4712ef233c7c5.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormX_3\" /> имеет немолекулярное строение):<p>&nbsp;</p><p><div style=\"display:flex;align-items:center\"><p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/91/91611cc30be91defa48f0b05b338dbf7.svg\" class=\"tex\" style=\"vertical-align:-2.1pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 30,0 правая круглая скобка \\reactrarrow0pt2.8 cm\\scriptsize Ag_2O левая круглая скобка амм. р минус р правая круглая скобка , t A\" /><p><img src=\"https://reshu.by/formula/svg/65/6566d1bca56dbea1d4a1f067b45bc7e7.svg\" class=\"tex\" style=\"vertical-align:-33.9pt\" alt=\"\\ChemForm глюкоза \\reactnearrow0pt1 cm \\put левая круглая скобка минус 280, минус 300 правая круглая скобка \\reactsearrow0pt1 cm \\reactrarrow0pt2 cm\\scriptsize дрожжи X_1 \\reactrarrow0pt3.9 cm\\scriptsize C_2H_5COOH, H_2SO_4 левая круглая скобка конц. правая круглая скобка , t X_2 \\reactrarrow0pt2 cm\\scriptsize KOH/H_2O, t X_3 \\reactrarrow0pt2 cm\\scriptsize HBr левая круглая скобка р минус р правая круглая скобка Б\" /><p class=\"left_margin\"></center><p>"
+     },
+     {
+      "part": "B",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Ненасыщенные углеводороды А и Б (оба легче воздуха) вступают в реакции гидратации в разных условиях. Углеводород А реагирует с водой в присутствии серной кислоты, в результате чего образуется органическое соединение В. При взаимодействии В с металлическим калием одним из продуктов является сложное вещество Г. Гидратация Б протекает в присутствии солей <img src=\"https://reshu.by/formula/svg/b1/b19d2d07121195aa41b15a60789bb740.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\ChemFormHg в степени левая круглая скобка 2 плюс правая круглая скобка \" /> в кислой среде, продуктом этой реакции является кислородсодержащее соединение Д. Установите соответствие между веществом, обозначенным буквой, и его молярной массой (г/моль).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;А;<p class=\"left_margin\">Б)&#8239;&#8239;Б;<p class=\"left_margin\">В)&#8239;&#8239;В;<p class=\"left_margin\">Г)&#8239;&#8239;Г;<p class=\"left_margin\">Д)&#8239;&#8239;Д.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;84;<p class=\"left_margin\">2)&#8239;&#8239;60;<p class=\"left_margin\">3)&#8239;&#8239;46;<p class=\"left_margin\">4)&#8239;&#8239;44;<p class=\"left_margin\">5)&#8239;&#8239;28;<p class=\"left_margin\">6)&#8239;&#8239;26.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А4Б5В3Г1Д2.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Определите сумму коэффициентов перед формулой восстановителя и формулой продукта восстановления в уравнении химической реакции, протекающей по схеме:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/56/569ab79920b476979726a3ba9887a4f1.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormK_2Cr_2O_7 плюс H_2S плюс H_2SO_4 arrow Cr_2 левая круглая скобка SO_4 правая круглая скобка _3 плюс S плюс K_2SO_4 плюс H_2O.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Выберите верные утверждения относительно растворимости веществ в воде.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">повышение давления приводит к увеличению растворимости аммиака</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">растворимость хлорида калия при повышении давления уменьшается</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">при охлаждении увеличивается растворимость водорода</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">растворимость всех жидких веществ уменьшается при нагревании</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">понижение температуры увеличивает растворимость уксусной кислоты</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">растворимость нитрата натрия при нагревании увеличивается</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 145.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Дана схема химической реакции <img src=\"https://reshu.by/formula/svg/72/72b0573e13b7f175fdb8b270676db587.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFeS левая круглая скобка тв правая круглая скобка плюс HCl левая круглая скобка р минус р правая круглая скобка arrow FeCl_2 левая круглая скобка р минус р правая круглая скобка плюс H_2S левая круглая скобка г правая круглая скобка .\" /><p class=\"left_margin\">Установите соответствие между воздействием на реакцию и изменением её скорости в результате этого воздействия.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;понижение температуры;<p class=\"left_margin\">Б)&#8239;&#8239;увеличение концентрации хлороводорода;<p class=\"left_margin\">В)&#8239;&#8239;повышение температуры;<p class=\"left_margin\">Г)&#8239;&#8239;добавление хлорида железа(II).<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;увеличивается;<p class=\"left_margin\">2)&#8239;&#8239;не изменяется;<p class=\"left_margin\">3)&#8239;&#8239;уменьшается.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б3В3Г2.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Определите число веществ из указанных&#8239;&#8239;—<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/59/59aec25abbb4cf1b69760b445d4fc787.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCa левая круглая скобка HCO_3 правая круглая скобка _2, CuO, Ba левая круглая скобка OH правая круглая скобка _2, Al_2 левая круглая скобка SO_4 правая круглая скобка _3, Zn левая круглая скобка OH правая круглая скобка _2, Fe,\" /><p class=\"left_margin\"></center><p>которые не растворяются в воде, но вступают в реакцию с соляной кислотой.<p>&nbsp;</p><p><i>Ответ запишите цифрой, <b>например: 4.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 9,
+      "html": "<p class=\"left_margin\">Определите сумму молярных масс (г/моль) алюминийсодержащих веществ А и Г, полученных в результате превращений:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/e6/e65b38908a1ed245e8d579a3d0895fce.svg\" class=\"tex\" style=\"vertical-align:-2.1pt\" alt=\"\\ChemFormAl \\reactrarrow0pt2 cm\\scriptsize HBr A \\reactrarrow0pt2 cm\\scriptsize CH_3COOAg Б \\reactrarrow0pt2 cm\\scriptsize NH_3/H_2O В \\reactrarrow0pt2 cm\\scriptsize LiOH левая круглая скобка тв правая круглая скобка , t Г.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Установите соответствие между парой реагентов и суммой коэффициентов в сокращенном ионном уравнении реакции. Растворимые в воде вещества взяты в виде разбавленных водных растворов при 20&#8239;°C (гидролиз не учитывать).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/73/7354bebff170f1b84360ce8cdd9dbab5.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormFe левая круглая скобка OH правая круглая скобка _3 плюс HBr левая круглая скобка изб правая круглая скобка ;\" /><p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/cf/cf9474e15fb6869f16c56428b19fc313.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormZnO плюс H_2SO_4;\" /><p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/55/55bd121ade113db0b0ba2a05b9ef3a67.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormAl_2 левая круглая скобка SO_4 правая круглая скобка _3 плюс BaCl_2;\" /><p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/10/10eef97dde4ae74b21aa6b93af7e2f69.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCaCO_3 плюс HNO_3 левая круглая скобка изб правая круглая скобка .\" /><p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;8;<p class=\"left_margin\">2)&#8239;&#8239;6;<p class=\"left_margin\">3)&#8239;&#8239;3;<p class=\"left_margin\">4)&#8239;&#8239;4;<p class=\"left_margin\">5)&#8239;&#8239;5.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б2В4Г5.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Установите соответствие между неметаллом и одной из его характеристик.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;расположен в большом периоде;<p class=\"left_margin\">Б)&#8239;&#8239;атомы в молекуле связаны кратной связью;<p class=\"left_margin\">В)&#8239;&#8239;простое вещество имеет атомную кристаллическую структуру;<p class=\"left_margin\">Г)&#8239;&#8239;в природе существует в виде одноатомных молекул.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;гелий;<p class=\"left_margin\">2)&#8239;&#8239;водород;<p class=\"left_margin\">3)&#8239;&#8239;иод;<p class=\"left_margin\">4)&#8239;&#8239;бор;<p class=\"left_margin\">5)&#8239;&#8239;азот;<p class=\"left_margin\">6)&#8239;&#8239;хлор.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А2Б3В4Г6.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 12,
+      "html": "<p class=\"left_margin\">Установите соответствие между парой веществ и реактивом, позволяющим обнаружить каждое вещество пары. Все вещества взяты в виде разбавленных водных растворов при 20&#8239;°C (гидролиз не учитывать).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/27/2722642bce090a30630de34ff11379c2.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFe левая круглая скобка NO_3 правая круглая скобка _2\" /> и <img src=\"https://reshu.by/formula/svg/13/1380cd49ef418bd7f53491da4ec41584.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormZnSO_4\" />;<p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/19/19a3fbbb576a5ef40be7e65642eda2ef.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormK_2CO_3\" /> и <img src=\"https://reshu.by/formula/svg/47/474a3d5ac6b75ca8c315f38c8acbe843.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNa_2S\" />;<p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/28/28216b7eef2ac031123dc79fc2693a4b.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormKOH\" /> и <img src=\"https://reshu.by/formula/svg/7e/7e5ad8f043893f6918276ec1ac2361a6.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\ChemFormAgF\" />;<p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/be/befe9d2d894455ea711455bf87b6b893.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMgSO_4\" /> и <img src=\"https://reshu.by/formula/svg/53/53774af11df2b6ca6550b03e1de3e4f4.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNH_4NO_3\" />.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/da/daff98d8d5246b331f932369064a562a.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNH_4Cl\" />;<p class=\"left_margin\">2)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/44/4446ce45cf5a6f66bea32eceb331d90e.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormHBr\" />;<p class=\"left_margin\">3)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/c3/c33ae8bb4869362efb6e6ae34cf5ffeb.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNaNO_3\" />;<p class=\"left_margin\">4)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/21/210698c1234dcf03a8a6ece08d8a5c18.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormSr левая круглая скобка OH правая круглая скобка _2\" />.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б1В3Г4.</b> Помните, что некоторые данные правого столбца могут использоваться несколько раз или вообще не использоваться.</i>"
+     },
+     {
+      "part": "B",
+      "n": 13,
+      "html": "<p class=\"left_margin\">Установите соответствие между веществом и одной из его характеристик.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/19/197297da9b6483de7600f748b6fb0eef.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormZn левая круглая скобка OH правая круглая скобка _2\" />;<p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/99/99ad198c3c41f060fdaf9d405f074548.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormHF\" />;<p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/c4/c48763bde08621b1bdab14c764fe4639.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormLiOH\" />;<p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/34/347e19665054ca2d42759533fd590b87.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNa_2HPO_4\" />.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;кислая соль;<p class=\"left_margin\">2)&#8239;&#8239;амфотерный гидроксид;<p class=\"left_margin\">3)&#8239;&#8239;соль сильной кислоты;<p class=\"left_margin\">4)&#8239;&#8239;сильная кислота;<p class=\"left_margin\">5)&#8239;&#8239;слабая кислота;<p class=\"left_margin\">6)&#8239;&#8239;основный гидроксид.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б6В3Г4.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Выберите утверждения, верно характеризующие красный фосфор.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">при 20 °C реагирует с водородом</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">атомы соединены одинарными связями</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">имеет характерный чесночный запах</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">химически менее активен, чем белый фосфор</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">при взаимодействии с литием образует фосфид</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">является основным сырьем при производстве цемента</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 236.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Выберите утверждения, верно характеризующие воду.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">в реакции с оксидом кремния(IV) образует кислоту (20 °C)</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">является сильным электролитом</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">существует в трех агрегатных состояниях</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">с молекулами уксусной кислоты образует водородные связи</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">вступает в реакции замещения (20 °C) со всеми металлами</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">имеет наименьшую молярную массу среди оксидов</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 135.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 16,
+      "html": "<p class=\"left_margin\">Массовая доля неметалла в его оксиде (степень окисления неметалла +4) составляет 27,27%. Определите порядковый номер неметалла в периодической системе химических элементов."
+     },
+     {
+      "part": "B",
+      "n": 17,
+      "html": "<p class=\"left_margin\">В газообразной смеси объемом 5,6&#8239;дм<sup>3</sup> (н.&#8239;у.), состоящей из этена и <nobr>бутадиена-1,3,</nobr> объемная доля этена 80%. Вычислите, какую максимальную массу (г) бромной воды с массовой долей брома, равной 24%, может обесцветить данная смесь газов."
+     },
+     {
+      "part": "B",
+      "n": 18,
+      "html": "<p class=\"left_margin\">Оксид фосфора(III) полностью сожгли на воздухе, в результате чего выделилась теплота количеством 767&#8239;кДж. Рассчитайте объем (дм<sup>3</sup>, н.&#8239;у.) воздуха (объемная доля кислорода 21%), израсходованного на сжигание данной порции оксида фосфора(III) в соответствии с термохимическим уравнением:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/df/dfb1e928fd0e58bb1426e2bf51a63d11.svg\" class=\"tex\" style=\"vertical-align:-5.8pt\" alt=\"\\ChemFormP_2O_3 левая круглая скобка тв правая круглая скобка плюс O_2 левая круглая скобка г правая круглая скобка = P_2O_5 левая круглая скобка тв правая круглая скобка плюс 1300 кДж.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 19,
+      "html": "<p class=\"left_margin\">Минерал массой 210&#8239;г, в котором массовая доля гидроксида алюминия 39%, прокалили на воздухе до постоянной массы. Образовавшийся алюминийсодержащий продукт сплавили с гидроксидом кальция. Определите массу (г) полученной соли, учитывая, что реакция сплавления протекала с выходом 88% и другие алюминийсодержащие вещества в минерале отсутствуют."
+     },
+     {
+      "part": "B",
+      "n": 20,
+      "html": "<p class=\"left_margin\">В лаборатории требуется приготовить насыщенный при 20&#8239;°C раствор гидроксида бария с массовой долей щёлочи 3,7%. Рассчитайте массу (г) оксида бария, который необходимо растворить в воде массой 1000&#8239;г, чтобы получить указанный раствор гидроксида бария."
+     },
+     {
+      "part": "B",
+      "n": 21,
+      "html": "<p class=\"left_margin\">В результате реакции аммиака с раствором фосфорной кислоты массой 294&#8239;г с массовой долей кислоты 10% образовалась смесь гидрофосфата и дигидрофосфата аммония в соотношении химических количеств 1 : 1. Вычислите объем (дм<sup>3</sup>, н.&#8239;у.) аммиака, израсходованного на образование смеси солей."
+     },
+     {
+      "part": "B",
+      "n": 22,
+      "html": "<p class=\"left_margin\">Пластинку из неизвестного металла (Ме) массой 24&#8239;г поместили в раствор, содержащий нитрат меди(II) массой 37,6&#8239;г, взятый в недостатке. По окончании реакции масса пластинки уменьшилась на 40% и в растворе образовалась соль <img src=\"https://reshu.by/formula/svg/e9/e922aeac9e79b51fcfc34a15dcd6ba72.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMe левая круглая скобка NO_3 правая круглая скобка _2\" />. Найдите относительную атомную массу неизвестного металла (Ме)."
+     }
+    ],
+    "2": [
+     {
+      "part": "A",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Укажите простые вещества, названия которых совпадают с названиями образующих их химических элементов:",
+      "options": [
+       {
+        "n": 1,
+        "text": "кислород;"
+       },
+       {
+        "n": 2,
+        "text": "графит;"
+       },
+       {
+        "n": 3,
+        "text": "алмаз;"
+       },
+       {
+        "n": 4,
+        "text": "аммиак;"
+       },
+       {
+        "n": 5,
+        "text": "магний."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Атомам элементов первого периода в основном состоянии соответствуют электронные конфигурации:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/75/758e1b1f8a4fbe290a8e7eeee0c0e14c.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"\\rm 1s в квадрате 2s в степени 1 \" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/da/da5069888c4eb2432903b7038f70158f.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"\\rm 1s в квадрате \" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/39/3983b3d4dba01299a3833fb07ff155ef.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\rm 1s в квадрате 2s в квадрате 2p в степени 6 3s в квадрате 3p в степени 1 \" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/b5/b5a9ed041cbce242a8c826e67c64fcd8.svg\" class=\"tex\" style=\"vertical-align:-1.8pt\" alt=\"\\rm 1s в степени 1 \" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/30/3009a890865408c82034ddf7abb7f4ee.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\rm 1s в квадрате 2s в квадрате 2p в степени 6 3s в квадрате \" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Согласно положению элементов в периодической системе основные свойства наиболее выражены у гидроксида:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c4/c45b6e756907dc0dac47c075b703d0c4.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormBe левая круглая скобка OH правая круглая скобка _2\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/9c/9ccca7c80830fd52ba294ad94f14ef99.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMg левая круглая скобка OH правая круглая скобка _2\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/e5/e51981f89db0296bb48fc1f1e88f876b.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormNaOH\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c4/c48763bde08621b1bdab14c764fe4639.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormLiOH\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/70/70acf06456667e84b4a0243d93492375.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormAl левая круглая скобка OH правая круглая скобка _3\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Степени окисления атомов элементов в соединении <img src=\"https://reshu.by/formula/svg/20/200e41172c858554ced8a8919c0143ae.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMg левая круглая скобка H_2PO_4 правая круглая скобка _2\" /> в порядке уменьшения указаны в ряду:",
+      "options": [
+       {
+        "n": 1,
+        "text": "+3, +2, +1, −1;"
+       },
+       {
+        "n": 2,
+        "text": "+5, +2, +1, −2;"
+       },
+       {
+        "n": 3,
+        "text": "−2, +1, +2, +5;"
+       },
+       {
+        "n": 4,
+        "text": "+5, +3, +2, −3;"
+       },
+       {
+        "n": 5,
+        "text": "+3, +2, −1, −2."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Как ковалентная, так и ионная связи содержатся в:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/2c/2c17663d3aad249faa38903f21b23f4b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormNH_4Br\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c2/c266b541ca3f63dce990aeefd390dd18.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2S\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/89/89b6a279927637a823c519afadd70a6e.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCaBr_2\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/60/6019d54f5cac4e22748fece5bdf6db80.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormS_8\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/78/78420033b1dcab55c7eb01aa7cf8ef77.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormSO_2\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 6,
+      "html": "<p class=\"left_margin\"><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16709\" style=\"float:right;margin:10px;max-width:100%\">С помощью установки (см.&#8239;рис.) можно очистить:",
+      "options": [
+       {
+        "n": 1,
+        "text": "алюминиевые опилки от железных;"
+       },
+       {
+        "n": 2,
+        "text": "метанол от воды;"
+       },
+       {
+        "n": 3,
+        "text": "глюкозу от песка;"
+       },
+       {
+        "n": 4,
+        "text": "поваренную соль от воды;"
+       },
+       {
+        "n": 5,
+        "text": "бромоводород от воды."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Соль серной кислоты образуется в результате взаимодействия:",
+      "options": [
+       {
+        "n": 1,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/44/445ea8ff5a2f13e423a1a960fef6da6f.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2S плюс LiOH arrow;\" />"
+       },
+       {
+        "n": 2,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/8b/8beaf81afbed2570a88e3c29542d6ca8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMgO плюс SO_2 arrow;\" />"
+       },
+       {
+        "n": 3,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/97/97cd85eb032f8075e1f772c68a07d477.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNaHSO_3 плюс NaOH arrow;\" />"
+       },
+       {
+        "n": 4,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/6e/6ec21e2ba2e9a8b3df28b2b51db5cb0b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMgSO_4 плюс Zn arrow;\" />"
+       },
+       {
+        "n": 5,
+        "text": "",
+        "html": "<img src=\"https://reshu.by/formula/svg/a7/a7d49207706e957ee1b42a6983698706.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormSO_3 плюс KOH arrow.\" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Определите число веществ, которые вступают в химическое взаимодействие (20&#8239;°C) с водным раствором гидроксида калия, из указанных:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/c4/c4fb0cf50184cb6a5c3d9adde0a54d0b.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormFeO; CaCO_3; Al; Na; NO.\" /><p class=\"left_margin\"></center>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1"
+       },
+       {
+        "n": 2,
+        "text": "2"
+       },
+       {
+        "n": 3,
+        "text": "3"
+       },
+       {
+        "n": 4,
+        "text": "4"
+       },
+       {
+        "n": 5,
+        "text": "5"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 9,
+      "html": "<p class=\"left_margin\"><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16725\" style=\"float:right;margin:10px;max-width:100%\">С помощью установки (см.&#8239;рис.) можно получить и с наименьшими потерями собрать:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c2/c266b541ca3f63dce990aeefd390dd18.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2S\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/16/1611b62cd08243e148933e73ff3f5b44.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormSO_3\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/71/71b4c0cb1684edea5738616a34661670.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/78/78420033b1dcab55c7eb01aa7cf8ef77.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormSO_2\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/07/07bd3ef63bc001f1621d0fd57c92f497.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormO_2\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Определите число действий, которые могут уменьшить временную жёсткость воды, из указанных:<p class=\"left_margin\"><center><p>добавление измельчённого мела;<p>добавление карбоната магния;<p>пропускание кислорода;<p>добавление фосфата кальция;<p>кипячение.<p class=\"left_margin\"></center>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1;"
+       },
+       {
+        "n": 2,
+        "text": "2;"
+       },
+       {
+        "n": 3,
+        "text": "3;"
+       },
+       {
+        "n": 4,
+        "text": "4;"
+       },
+       {
+        "n": 5,
+        "text": "5."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Вещество, 1&#8239;моль которого при диссоциации в водном растворе образует 3&#8239;моль анионов (гидролиз не учитывать), имеет формулу:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/7d/7d7e54b0fca240233f9652698f10da3d.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormK_3PO_4\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/67/67960bf831c7694b59073f57163f6af8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFe левая круглая скобка OH правая круглая скобка _3\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/47/475a39d147b7260cf90b73943d9af281.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNa_2CO_3\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/a9/a94a45d130b14edbaaa013b287f75d53.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemForm левая круглая скобка NH_4 правая круглая скобка _3PO_4\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/f2/f27ba2019661ae4cf591a0b281b322ae.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormAl_2 левая круглая скобка SO_4 правая круглая скобка _3\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 12,
+      "html": "<p class=\"left_margin\">К смещению химического равновесия <img src=\"https://reshu.by/formula/svg/82/82cb2db295bdf48f1c8d986df0766053.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCH_3OH левая круглая скобка г правая круглая скобка \\Equilibarrow CO левая круглая скобка г правая круглая скобка плюс 2H_2 левая круглая скобка г правая круглая скобка минус Q\" /> в сторону исходных веществ (влево) приведут одновременно оба воздействия:",
+      "options": [
+       {
+        "n": 1,
+        "text": "повышение температуры и повышение давления;"
+       },
+       {
+        "n": 2,
+        "text": "понижение температуры и уменьшение концентрации",
+        "html": "понижение температуры и уменьшение концентрации <img src=\"https://reshu.by/formula/svg/51/51cb42c509fe353b97000077e6175499.svg\" class=\"tex\" style=\"vertical-align:-2.2pt\" alt=\"\\ChemFormCO;\" />"
+       },
+       {
+        "n": 3,
+        "text": "повышение температуры и понижение давления;"
+       },
+       {
+        "n": 4,
+        "text": "понижение температуры и повышение давления;"
+       },
+       {
+        "n": 5,
+        "text": "уменьшение концентрации и увеличение концентрации",
+        "html": "уменьшение концентрации <img src=\"https://reshu.by/formula/svg/71/71b4c0cb1684edea5738616a34661670.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2\" /> и увеличение концентрации <img src=\"https://reshu.by/formula/svg/d5/d555162b5b6ef52f24effaaae527cb98.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCH_3OH.\" />"
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 13,
+      "html": "<p class=\"left_margin\">Фенол имеет структурную формулу:",
+      "options": [
+       {
+        "n": 1,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/9c/9c7626a6164845d8321aed27b0388ea2.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\sixheterov\" />;"
+       },
+       {
+        "n": 2,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/9d/9dbbb9364f9ef55a7bb661ce6f0c478a.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv2==OH\" />;"
+       },
+       {
+        "n": 3,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/c2/c2267d5b2bf085b14fc99122fb142543.svg\" class=\"tex\" style=\"vertical-align:-0.8pt\" alt=\"\\ChemForm\\put левая круглая скобка 200, минус 200 правая круглая скобка \\tetrahedral0==C левая круглая скобка CH_3$ правая круглая скобка ;1==OH;2==CH_3$;4==\\tetrahedral0==CH;1==CH_3$;4==CH_3$;2== левая круглая скобка yl правая круглая скобка ;\" />;"
+       },
+       {
+        "n": 4,
+        "text": ";",
+        "html": "<img src=\"https://reshu.by/formula/svg/e1/e1f0743923a2263e580a4d84c927eb5e.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\bzdrv2==NH_2$\" />;"
+       },
+       {
+        "n": 5,
+        "text": ".",
+        "html": "<img src=\"https://reshu.by/formula/svg/62/62a4e683ca8eeba30122a34cdcdff588.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\sixheterov2==OH\" />."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Если значение pH водного раствора пропиламина 11, то метилоранж в этом растворе имеет окраску:",
+      "options": [
+       {
+        "n": 1,
+        "text": "синюю;"
+       },
+       {
+        "n": 2,
+        "text": "малиновую;"
+       },
+       {
+        "n": 3,
+        "text": "жёлтую;"
+       },
+       {
+        "n": 4,
+        "text": "фиолетовую;"
+       },
+       {
+        "n": 5,
+        "text": "красную."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Укажите углеводород, 1 моль которого может присоединить НЕ более 1 моль хлора:<p><div class=\"flex-img\"><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16019\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>1)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16020\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>2)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16018\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>3)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16017\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>4)</nobr><p></div><p><div><p><img src=\"https://chem-ct.sdamgia.ru/get_file?id=16712\" style=\"margin:10px auto;display:block;max-width:none\"><p><nobr>5)</nobr><p></div><p>",
+      "options": [
+       {
+        "n": 1,
+        "text": "1;"
+       },
+       {
+        "n": 2,
+        "text": "2;"
+       },
+       {
+        "n": 3,
+        "text": "3;"
+       },
+       {
+        "n": 4,
+        "text": "4;"
+       },
+       {
+        "n": 5,
+        "text": "5."
+       }
+      ]
+     },
+     {
+      "part": "A",
+      "n": 16,
+      "html": "<p class=\"left_margin\">В качестве мономера для синтеза капрона используют:",
+      "options": [
+       {
+        "n": 1,
+        "text": "аланин;"
+       },
+       {
+        "n": 2,
+        "text": "терефталевую кислоту;"
+       },
+       {
+        "n": 3,
+        "text": "глицерин;"
+       },
+       {
+        "n": 4,
+        "text": "изопрен;"
+       },
+       {
+        "n": 5,
+        "text": "6-аминогексановую кислоту."
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "n": 1,
+      "html": "<p class=\"left_margin\">Установите соответствие между названием органического соединения и общей формулой гомологического ряда, к которому оно принадлежит.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;муравьиный альдегид;<p class=\"left_margin\">Б)&#8239;&#8239;пальмитиновая кислота;<p class=\"left_margin\">В)&#8239;&#8239;<nobr>бутанол-2;</nobr><p class=\"left_margin\">Г)&#8239;&#8239;этилен.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/ec/ecbf4dcb35cd85b0285ff98b4f6a17ba.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2n;\" /><p class=\"left_margin\">2)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/65/65c4783c09c79c41adf214fdcc64d64f.svg\" class=\"tex\" style=\"vertical-align:-4.6pt\" alt=\"\\ChemFormC_nH_2n плюс 2;\" /><p class=\"left_margin\">3)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/63/6305ca38eb4a311ab3fbe1aa708ec7ec.svg\" class=\"tex\" style=\"vertical-align:-4.6pt\" alt=\"\\ChemFormC_nH_2n плюс 2O;\" /><p class=\"left_margin\">4)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/70/702f3808d60d6b68de708674197c9d1a.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2nO;\" /><p class=\"left_margin\">5)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/4f/4f0cc765e68437380f9af22befaa097b.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormC_nH_2nO_2.\" /><p></div><p></div><p></div><p>&nbsp;</p><p class=\"left_margin\">Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А2Б3В5Г4.</b>"
+     },
+     {
+      "part": "B",
+      "n": 2,
+      "html": "<p class=\"left_margin\">Установите соответствие между превращением и названием органического продукта реакции.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/e6/e6c768e347d24c930928cfecf98f19e6.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCH_3CH левая круглая скобка Br правая круглая скобка CH_2CH_3 \\reactrarrow0pt2.5 cm\\scriptsize KOH левая круглая скобка спирт правая круглая скобка , t;\" /><p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/27/2712a34b4aec9d6535516f993d791ea2.svg\" class=\"tex\" style=\"vertical-align:-16.9pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 200, минус 400 правая круглая скобка \\sixheterov \\reactrarrow0pt1.5 cm\\scriptsize t, кат.\\scriptsize минус 3H_2;\" /><p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/51/51618368b5c5ffda3265a3c3f462e299.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCaC_2 \\reactrarrow0pt1 cm\\scriptsize H_2O.\" /><p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;<nobr>бутанол-2;</nobr><p class=\"left_margin\">2)&#8239;&#8239;этин;<p class=\"left_margin\">3)&#8239;&#8239;бензол;<p class=\"left_margin\">4)&#8239;&#8239;гексан;<p class=\"left_margin\">5)&#8239;&#8239;<nobr>бутен-2.</nobr><p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А2Б3В4.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 3,
+      "html": "<p class=\"left_margin\">Определите сумму молярных масс (г/моль) органических веществ А и Б (оба имеют молекулярное строение), полученных в результате превращений (<img src=\"https://reshu.by/formula/svg/a5/a5cc10a77c024e63baa4712ef233c7c5.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormX_3\" /> имеет немолекулярное строение):<p>&nbsp;</p><p><div style=\"display:flex;align-items:center\"><p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/91/91611cc30be91defa48f0b05b338dbf7.svg\" class=\"tex\" style=\"vertical-align:-2.1pt\" alt=\"\\ChemForm\\put левая круглая скобка минус 30,0 правая круглая скобка \\reactrarrow0pt2.8 cm\\scriptsize Ag_2O левая круглая скобка амм. р минус р правая круглая скобка , t A\" /><p><img src=\"https://reshu.by/formula/svg/51/51ffde2e0d5cf68f6a95b2e0c6937107.svg\" class=\"tex\" style=\"vertical-align:-33.9pt\" alt=\"\\ChemFormглюкоза \\reactnearrow0pt1 cm \\put левая круглая скобка минус 280, минус 300 правая круглая скобка \\reactsearrow0pt1 cm \\reactrarrow0pt2 cm\\scriptsize дрожжи X_1 \\reactrarrow0pt3.9 cm\\scriptsize C_4H_9COOH, H_2SO_4 левая круглая скобка конц. правая круглая скобка , t X_2 \\reactrarrow0pt2 cm\\scriptsize NaOH/H_2O, t X_3 \\reactrarrow0pt2 cm\\scriptsize HCl левая круглая скобка р минус р правая круглая скобка Б\" /><p class=\"left_margin\"></center><p>"
+     },
+     {
+      "part": "B",
+      "n": 4,
+      "html": "<p class=\"left_margin\">Ненасыщенные углеводороды А и Б (оба легче воздуха) вступают в реакции гидратации в разных условиях. Углеводород А реагирует с водой в присутствии солей <img src=\"https://reshu.by/formula/svg/b1/b19d2d07121195aa41b15a60789bb740.svg\" class=\"tex\" style=\"vertical-align:-3.2pt\" alt=\"\\ChemFormHg в степени левая круглая скобка 2 плюс правая круглая скобка \" /> в кислой среде, продуктом этой реакции является кислородсодержащее соединение В. Гидратация Б протекает в присутствии серной кислоты, в результате чего образуется органическое соединение Г. При взаимодействии Г с бромоводородом получается органическое соединение Д. Установите соответствие между веществом, обозначенным буквой, и его молярной массой (г/моль).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;А;<p class=\"left_margin\">Б)&#8239;&#8239;Б;<p class=\"left_margin\">В)&#8239;&#8239;В;<p class=\"left_margin\">Г)&#8239;&#8239;Г;<p class=\"left_margin\">Д)&#8239;&#8239;Д.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;26;<p class=\"left_margin\">2)&#8239;&#8239;28;<p class=\"left_margin\">3)&#8239;&#8239;30;<p class=\"left_margin\">4)&#8239;&#8239;44;<p class=\"left_margin\">5)&#8239;&#8239;46;<p class=\"left_margin\">6)&#8239;&#8239;109.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А5Б4В3Г1Д2.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 5,
+      "html": "<p class=\"left_margin\">Определите сумму коэффициентов перед формулой окислителя и формулой продукта окисления в уравнении химической реакции, протекающей по схеме:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/31/315789c00980fab68d1c8d76fab683bb.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormPbO_2 плюс MnSO_4 плюс HNO_3 arrow HMnO_4 плюс Pb левая круглая скобка NO_3 правая круглая скобка _2 плюс PbSO_4 плюс H_2O.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 6,
+      "html": "<p class=\"left_margin\">Выберите верные утверждения относительно растворимости веществ в воде.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">растворимость хлорида натрия при понижении давления уменьшается</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">растворимость азота при повышении давления увеличивается</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">нагревание приводит к увеличению растворимости нитрата калия</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">при нагревании растворимость этилового спирта уменьшается</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">при охлаждении растворимость азота увеличивается</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">нагревание увеличивает растворимость всех твердых и жидких веществ</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 126.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 7,
+      "html": "<p class=\"left_margin\">Дана схема химической реакции <img src=\"https://reshu.by/formula/svg/20/201061c57d14b0eebaf016037c973837.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFeS левая круглая скобка тв правая круглая скобка плюс HBr левая круглая скобка р минус р правая круглая скобка arrow FeBr_2 левая круглая скобка р минус р правая круглая скобка плюс H_2S левая круглая скобка г правая круглая скобка .\" /><p class=\"left_margin\">Установите соответствие между воздействием на реакцию и изменением её скорости в результате этого воздействия.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;повышение температуры;<p class=\"left_margin\">Б)&#8239;&#8239;измельчение сульфида железа(II);<p class=\"left_margin\">В)&#8239;&#8239;уменьшение концентрации бромоводорода;<p class=\"left_margin\">Г)&#8239;&#8239;добавление бромида железа(II).<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;увеличивается;<p class=\"left_margin\">2)&#8239;&#8239;уменьшается;<p class=\"left_margin\">3)&#8239;&#8239;не изменяется.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б3В3Г2.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 8,
+      "html": "<p class=\"left_margin\">Определите число веществ из указанных&#8239;&#8239;—<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/03/0309254ad892580d5bee54da1a85b43e.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormFe_2O_3, Mg левая круглая скобка HCO_3 правая круглая скобка _2, AgF, BaSO_4, NO, KOH,\" /><p class=\"left_margin\"></center><p>которые не растворяются в воде, но вступают в реакцию с соляной кислотой.<p>&nbsp;</p><p><i>Ответ запишите цифрой, <b>например: 3.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 9,
+      "html": "<p class=\"left_margin\">Определите сумму молярных масс (г/моль) алюминийсодержащих веществ В и Г, полученных в результате превращений:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/2c/2ceff73867ab858f225980b9f347e9d0.svg\" class=\"tex\" style=\"vertical-align:-2.1pt\" alt=\"\\ChemFormAl \\reactrarrow0pt2 cm\\scriptsize HCl A \\reactrarrow0pt2 cm\\scriptsize HCOOAg Б \\reactrarrow0pt2 cm\\scriptsize NH_3/H_2O В \\reactrarrow0pt2 cm\\scriptsize NaOH левая круглая скобка тв правая круглая скобка , t Г.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 10,
+      "html": "<p class=\"left_margin\">Установите соответствие между парой реагентов и суммой коэффициентов в сокращенном ионном уравнении реакции. Растворимые в воде вещества взяты в виде разбавленных водных растворов при 20&#8239;°C (гидролиз не учитывать).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/1e/1e0296462482817c495d67f034500d32.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCaCO_3 плюс HNO_3 левая круглая скобка изб правая круглая скобка ;\" /><p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/f5/f599e162af781d00621cc9ee879c42ad.svg\" class=\"tex\" style=\"vertical-align:-2.2pt\" alt=\"\\ChemFormKOH плюс HCl;\" /><p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/77/77ca8867da8dd3c3f582af3e4024714c.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNaHSO_3 плюс HBr;\" /><p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/de/dea2cfc78b01df6a10b08efb961b81d5.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMgO плюс H_2SO_4.\" /><p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;8;<p class=\"left_margin\">2)&#8239;&#8239;6;<p class=\"left_margin\">3)&#8239;&#8239;3;<p class=\"left_margin\">4)&#8239;&#8239;4;<p class=\"left_margin\">5)&#8239;&#8239;5.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б2В4Г5.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 11,
+      "html": "<p class=\"left_margin\">Установите соответствие между неметаллом и одной из его характеристик.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;имеет наибольшее значение электроотрицательности;<p class=\"left_margin\">Б)&#8239;&#8239;расположен в большом периоде;<p class=\"left_margin\">В)&#8239;&#8239;простое вещество имеет немолекулярное строение;<p class=\"left_margin\">Г)&#8239;&#8239;в природе существует в виде одноатомных молекул.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;аргон;<p class=\"left_margin\">2)&#8239;&#8239;азот;<p class=\"left_margin\">3)&#8239;&#8239;бор;<p class=\"left_margin\">4)&#8239;&#8239;бром;<p class=\"left_margin\">5)&#8239;&#8239;водород;<p class=\"left_margin\">6)&#8239;&#8239;фтор.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А4Б2В1Г5.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 12,
+      "html": "<p class=\"left_margin\">Установите соответствие между парой веществ и реактивом, позволяющим обнаружить каждое вещество пары. Все вещества взяты в виде разбавленных водных растворов при 20&#8239;°C (гидролиз не учитывать).<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/d9/d9ba5f0f1b231ca55fe52176c5604900.svg\" class=\"tex\" style=\"vertical-align:-1.0pt\" alt=\"\\ChemFormNaBr\" /> и <img src=\"https://reshu.by/formula/svg/6a/6a9f6b55254126fae169583d29aa4137.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormKI\" />;<p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/53/53774af11df2b6ca6550b03e1de3e4f4.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormNH_4NO_3\" /> и <img src=\"https://reshu.by/formula/svg/9e/9e89c3a4280bd12a3dcd505a3453b7c8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMg левая круглая скобка NO_3 правая круглая скобка _2\" />;<p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/87/8709d9cc47c3346c376ec0846c4a7072.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormLiHCO_3\" /> и <img src=\"https://reshu.by/formula/svg/aa/aac9293525027f82d6b8eb285d024e27.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormBa левая круглая скобка NO_3 правая круглая скобка _2\" />;<p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/d6/d65af57493fa6c4208868b411b0934de.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormKF\" /> и <img src=\"https://reshu.by/formula/svg/c4/c4b4bb2f1c1bdec0bbb4058330835fc8.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormZnCl_2\" />.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/25/256399cc76cb28ab4d388bee32ecc047.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormH_2SO_4\" />;<p class=\"left_margin\">2)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/17/17da9e49b3b3f5fe7c59182d50bfba63.svg\" class=\"tex\" style=\"vertical-align:-0.9pt\" alt=\"\\ChemFormKBr\" />;<p class=\"left_margin\">3)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/09/0923e2fa69f2235d0cb874385d802ad0.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormCa левая круглая скобка OH правая круглая скобка _2\" />;<p class=\"left_margin\">4)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/21/21a0ffa393763e2bc1cdef9687631fde.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCH_3COOAg\" />.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А3Б1В1Г2.</b> Помните, что некоторые данные правого столбца могут использоваться несколько раз или вообще не использоваться.</i>"
+     },
+     {
+      "part": "B",
+      "n": 13,
+      "html": "<p class=\"left_margin\">Установите соответствие между веществом и одной из его характеристик.<p>&nbsp;</p><p><div class=\"wrap_flex_table\"><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">А)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/58/58c6d447feb04013e8a335e21109c0be.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormKNO_3\" />;<p class=\"left_margin\">Б)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/b7/b7c0b15fe331a691dc967264cdef0f42.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormBa левая круглая скобка OH правая круглая скобка _2\" />;<p class=\"left_margin\">В)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/f9/f924377fdff4c10966e3cbe340cbe70d.svg\" class=\"tex\" style=\"vertical-align:-4.0pt\" alt=\"\\ChemFormCuSO_3\" />;<p class=\"left_margin\">Г)&#8239;&#8239;<img src=\"https://reshu.by/formula/svg/19/197297da9b6483de7600f748b6fb0eef.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormZn левая круглая скобка OH правая круглая скобка _2\" />.<p></div><p></div><p><div class=\"wrap_flex_table_col\"><p><div class=\"col_name\"></div><p><div class=\"col_content\"><p class=\"left_margin\">1)&#8239;&#8239;кислая соль;<p class=\"left_margin\">2)&#8239;&#8239;амфотерный гидроксид;<p class=\"left_margin\">3)&#8239;&#8239;соль слабой кислоты;<p class=\"left_margin\">4)&#8239;&#8239;соль сильной кислоты;<p class=\"left_margin\">5)&#8239;&#8239;основный гидроксид;<p class=\"left_margin\">6)&#8239;&#8239;слабая кислота.<p></div><p></div><p></div><p>&nbsp;</p><p><i>Ответ запишите в виде сочетания букв и цифр, соблюдая алфавитную последовательность букв левого столбца, <b>например: А1Б2В4Г3.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 14,
+      "html": "<p class=\"left_margin\">Выберите утверждения, верно характеризующие красный фосфор.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">атомы между собой соединены одинарными связями</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">химически более активен, чем белый фосфор</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">сгорает в кислороде с образованием оксидов</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">не растворяется в воде (20 °C)</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">в реакции с кальцием образует фосфат</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">является основным сырьем при производстве бумаги</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 235.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 15,
+      "html": "<p class=\"left_margin\">Выберите утверждения, верно характеризующие воду.<p><table style=\"margin:auto\"><tr><td style=\"text-align:center\">1</td><td style=\"text-align:left\">имеет наименьшую молярную массу среди оксидов</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:left\">образует водородные связи с молекулами муравьиной кислоты</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:left\">реагирует (20 °C) с оксидом железа(II) с образованием гидроксида</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:left\">является сильным электролитом</td></tr><tr><td style=\"text-align:center\">5</td><td style=\"text-align:left\">молекула представляет собой диполь</td></tr><tr><td style=\"text-align:center\">6</td><td style=\"text-align:left\">вступает в реакции замещения со всеми металлами</td></tr></table><p>&nbsp;</p><p><i>Ответ запишите цифрами (порядок записи цифр не имеет значения), <b>например: 246.</b></i>"
+     },
+     {
+      "part": "B",
+      "n": 16,
+      "html": "<p class=\"left_margin\">Массовая доля металла в его оксиде (степень окисления металла +1) составляет 74,19%. Определите порядковый номер металла в периодической системе химических элементов."
+     },
+     {
+      "part": "B",
+      "n": 17,
+      "html": "<p class=\"left_margin\">В газообразной смеси объемом 13,44&#8239;дм<sup>3</sup> (н.&#8239;у.), состоящей из этена и <nobr>бутадиена-1,3,</nobr> объемная доля этена 60%. Вычислите, какую максимальную массу (г) бромной воды с массовой долей брома, равной 24%, может обесцветить данная смесь газов."
+     },
+     {
+      "part": "B",
+      "n": 18,
+      "html": "<p class=\"left_margin\">Оксид железа(II) полностью сожгли на воздухе, в результате чего выделилась теплота количеством 613,2&#8239;кДж. Рассчитайте объем (дм<sup>3</sup>, н.&#8239;у.) воздуха (объемная доля кислорода 21%), израсходованного на сжигание данной порции оксида железа(II) в соответствии с термохимическим уравнением:<p class=\"left_margin\"><center><p><img src=\"https://reshu.by/formula/svg/52/52e0c926d5ef2ecdab92681db8c6b0f5.svg\" class=\"tex\" style=\"vertical-align:-5.8pt\" alt=\"\\ChemForm4FeO_ левая круглая скобка тв правая круглая скобка плюс O_2 левая круглая скобка г правая круглая скобка = 2Fe_2O_3 левая круглая скобка тв правая круглая скобка плюс 584 кДж.\" /><p class=\"left_margin\"></center>"
+     },
+     {
+      "part": "B",
+      "n": 19,
+      "html": "<p class=\"left_margin\">Минерал массой 200&#8239;г, в котором массовая доля гидроксида алюминия 39%, прокалили на воздухе до постоянной массы. Образовавшийся алюминийсодержащий продукт сплавили с гидроксидом кальция. Определите массу (г) полученной соли, учитывая, что реакция сплавления протекала с выходом 76% и другие алюминийсодержащие вещества в минерале отсутствуют."
+     },
+     {
+      "part": "B",
+      "n": 20,
+      "html": "<p class=\"left_margin\">В лаборатории требуется приготовить насыщенный при 20&#8239;°C раствор гидроксида бария с массовой долей щёлочи 3,7%. Рассчитайте массу (г) оксида бария, который необходимо растворить в воде массой 1400&#8239;г, чтобы получить указанный раствор гидроксида бария."
+     },
+     {
+      "part": "B",
+      "n": 21,
+      "html": "<p class=\"left_margin\">В результате реакции аммиака с раствором фосфорной кислоты массой 882&#8239;г с массовой долей кислоты 10% образовалась смесь гидрофосфата и дигидрофосфата аммония в соотношении химических количеств 1 : 1. Вычислите объем (дм<sup>3</sup>, н.&#8239;у.) аммиака, израсходованного на образование смеси солей."
+     },
+     {
+      "part": "B",
+      "n": 22,
+      "html": "<p class=\"left_margin\">Пластинку из неизвестного металла (Ме) массой 71&#8239;г поместили в раствор, содержащий нитрат свинца(II) массой 66,2&#8239;г, взятый в недостатке. По окончании реакции масса пластинки увеличилась на 40% и в растворе образовалась соль <img src=\"https://reshu.by/formula/svg/e9/e922aeac9e79b51fcfc34a15dcd6ba72.svg\" class=\"tex\" style=\"vertical-align:-3.9pt\" alt=\"\\ChemFormMe левая круглая скобка NO_3 правая круглая скобка _2\" />. Найдите относительную атомную массу неизвестного металла (Ме)."
+     }
+    ]
    }
   },
   "2025": {
@@ -67946,6 +69110,474 @@
         "n": 22,
         "p": "B",
         "a": "68",
+        "u": false
+       }
+      ]
+     }
+    },
+    "2026": {
+     "1": {
+      "status": "ready",
+      "tasks": [
+       {
+        "n": 1,
+        "p": "A",
+        "a": "13",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "A",
+        "a": "25",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 1,
+        "p": "B",
+        "a": "А5Б1В2Г3",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "B",
+        "a": "А5Б4В1",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "B",
+        "a": "270",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "B",
+        "a": "А5Б6В3Г1Д4",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "B",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "B",
+        "a": "136|163|316|361|631|613",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "B",
+        "a": "А3Б1В1Г2",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "B",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "B",
+        "a": "333",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "B",
+        "a": "А1Б5В3Г2",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "B",
+        "a": "А3Б5В4Г1",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "B",
+        "a": "А4Б2В1Г4",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "B",
+        "a": "А2Б5В6Г1",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "B",
+        "a": "245|254|425|452|542|524",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "B",
+        "a": "346|364|436|463|643|634",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "B",
+        "a": "6",
+        "u": false
+       },
+       {
+        "n": 17,
+        "p": "B",
+        "a": "200",
+        "u": false
+       },
+       {
+        "n": 18,
+        "p": "B",
+        "a": "63",
+        "u": false
+       },
+       {
+        "n": 19,
+        "p": "B",
+        "a": "73",
+        "u": false
+       },
+       {
+        "n": 20,
+        "p": "B",
+        "a": "34",
+        "u": false
+       },
+       {
+        "n": 21,
+        "p": "B",
+        "a": "10",
+        "u": false
+       },
+       {
+        "n": 22,
+        "p": "B",
+        "a": "112",
+        "u": false
+       }
+      ]
+     },
+     "2": {
+      "status": "ready",
+      "tasks": [
+       {
+        "n": 1,
+        "p": "A",
+        "a": "15",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "A",
+        "a": "24",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "A",
+        "a": "4",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "A",
+        "a": "2",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "A",
+        "a": "3",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "A",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "A",
+        "a": "5",
+        "u": false
+       },
+       {
+        "n": 1,
+        "p": "B",
+        "a": "А4Б5В3Г1",
+        "u": false
+       },
+       {
+        "n": 2,
+        "p": "B",
+        "a": "А5Б3В2",
+        "u": false
+       },
+       {
+        "n": 3,
+        "p": "B",
+        "a": "298",
+        "u": false
+       },
+       {
+        "n": 4,
+        "p": "B",
+        "a": "А1Б2В4Г5Д6",
+        "u": false
+       },
+       {
+        "n": 5,
+        "p": "B",
+        "a": "7",
+        "u": false
+       },
+       {
+        "n": 6,
+        "p": "B",
+        "a": "235|253|325|352|532|523",
+        "u": false
+       },
+       {
+        "n": 7,
+        "p": "B",
+        "a": "А1Б1В2Г3",
+        "u": false
+       },
+       {
+        "n": 8,
+        "p": "B",
+        "a": "1",
+        "u": false
+       },
+       {
+        "n": 9,
+        "p": "B",
+        "a": "160",
+        "u": false
+       },
+       {
+        "n": 10,
+        "p": "B",
+        "a": "А2Б3В4Г5",
+        "u": false
+       },
+       {
+        "n": 11,
+        "p": "B",
+        "a": "А6Б4В3Г1",
+        "u": false
+       },
+       {
+        "n": 12,
+        "p": "B",
+        "a": "А4Б3В1Г3",
+        "u": false
+       },
+       {
+        "n": 13,
+        "p": "B",
+        "a": "А4Б5В3Г2",
+        "u": false
+       },
+       {
+        "n": 14,
+        "p": "B",
+        "a": "134|143|341|314|431|413",
+        "u": false
+       },
+       {
+        "n": 15,
+        "p": "B",
+        "a": "125|152|521|512|215|251",
+        "u": false
+       },
+       {
+        "n": 16,
+        "p": "B",
+        "a": "11",
+        "u": false
+       },
+       {
+        "n": 17,
+        "p": "B",
+        "a": "560",
+        "u": false
+       },
+       {
+        "n": 18,
+        "p": "B",
+        "a": "112",
+        "u": false
+       },
+       {
+        "n": 19,
+        "p": "B",
+        "a": "60",
+        "u": false
+       },
+       {
+        "n": 20,
+        "p": "B",
+        "a": "48",
+        "u": false
+       },
+       {
+        "n": 21,
+        "p": "B",
+        "a": "30",
+        "u": false
+       },
+       {
+        "n": 22,
+        "p": "B",
+        "a": "65",
         "u": false
        }
       ]

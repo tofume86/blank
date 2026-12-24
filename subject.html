@@ -4,7 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Предмет — blank</title>
-<meta name="description" content="Выберите формат экзамена, год, а для РТ — этап и вариант, чтобы открыть бланк ответов ЦТ, ЦЭ или РТ.">
+<meta name="description" content="Выберите формат — ЦТ, ЦЭ или РТ, год и вариант, а для РТ ещё этап, чтобы открыть бланк ответов и узнать баллы.">
+<link rel="canonical" href="https://tofume86.github.io/blank/subject.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="blank">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Предмет — blank">
+<meta property="og:description" content="Выберите формат — ЦТ, ЦЭ или РТ, год и вариант, чтобы открыть бланк ответов и узнать баллы.">
+<meta property="og:url" content="https://tofume86.github.io/blank/subject.html">
+<meta property="og:image" content="https://tofume86.github.io/blank/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="blank — бланк ответов и баллы ЦТ, ЦЭ и РТ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Предмет — blank">
+<meta name="twitter:description" content="Выберите формат — ЦТ, ЦЭ или РТ, год и вариант, чтобы открыть бланк ответов и узнать баллы.">
+<meta name="twitter:image" content="https://tofume86.github.io/blank/assets/og-cover.png">
+<meta name="twitter:image:alt" content="blank — бланк ответов и баллы ЦТ, ЦЭ и РТ">
 <link rel="icon" type="image/svg+xml" href="assets/blnk-mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12120E">
@@ -31,17 +48,17 @@
 
 <div class="strip mono-sm">
   <div class="strip__l"><span class="square"></span><span>blank · бланк ответов</span></div>
-  <div class="strip__mid">ЦТ и ЦЭ · баллы по бланку</div>
-  <div class="strip__r"><span>Лист 01 / 02</span></div>
+  <div class="strip__mid">ЦТ · ЦЭ · РТ · баллы по бланку</div>
+  <div class="strip__r"><span>Лист 02 / 02</span></div>
 </div>
 
 <header class="header">
   <div class="wrap header__in">
-    <a class="brand" href="index.html" aria-label="blank, ЦТ · ЦЭ · баллы — на главную">
+    <a class="brand" href="index.html" aria-label="blank, ЦТ · ЦЭ · РТ · баллы — на главную">
       <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
       <span>
         <span class="brand__app">blank</span>
-        <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+        <span class="brand__sub">ЦТ · ЦЭ · РТ · баллы</span>
       </span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
@@ -145,10 +162,10 @@
           <img class="brand__logo" src="assets/blnk-mark.svg" alt="" width="50" height="50">
           <span>
             <span class="brand__name">blank</span>
-            <span class="brand__sub">ЦТ · ЦЭ · баллы</span>
+            <span class="brand__sub">ЦТ · ЦЭ · РТ · баллы</span>
           </span>
         </a>
-        <p>Среда для проверки ответов и расчёта баллов по материалам централизованного тестирования и централизованного экзамена.</p>
+        <p>Среда для проверки ответов и расчёта баллов по материалам ЦТ, ЦЭ и РТ.</p>
       </div>
       <nav class="footer__links" aria-label="Полезные ссылки">
         <a href="catalog.html"><span>Все предметы</span><span aria-hidden="true">→</span></a>
@@ -235,15 +252,11 @@
         '<div><b>' + esc(value) + '</b>' + (part && part.total ? '<em>верно</em>' : '') + '</div></div>';
     }
 
+    /* TODO: вернуть «Чаще всего ошибки», когда ошибки будут хранить
+       вариант/год/этап задания или тему. Сейчас группировка по одной
+       метке «А5» смешивает разные варианты, поэтому блок временно убран. */
     var statsHtml = '';
     if (stats) {
-      var topHtml = stats.topErrors.length
-        ? stats.topErrors.map(function (err) {
-            return '<span class="history__chip" title="Ваш: ' + esc(err.given || '—') +
-              ' · Ответ: ' + esc(err.key || '—') + '">' + esc(err.label) +
-              (err.count > 1 ? ' ×' + esc(err.count) : '') + '</span>';
-          }).join('')
-        : '<span class="history__errors--ok">Ошибок нет</span>';
       var avg = B.formatNumber ? B.formatNumber(stats.avgTest) : String(stats.avgTest);
       statsHtml =
         '<div class="history__stats">' +
@@ -251,8 +264,6 @@
             '<div><b>' + esc(avg || '0') + '</b><em>/100</em></div></div>' +
           partCell('А', stats.parts.A) +
           partCell('В', stats.parts.B) +
-          '<div class="history__stat history__stat--wide"><span class="mono">Чаще всего ошибки</span>' +
-            '<div class="history__top">' + topHtml + '</div></div>' +
         '</div>';
     }
 
@@ -349,6 +360,24 @@
 
     document.title = subject.name + ' — blank';
 
+    var siteBase = 'https://tofume86.github.io/blank/';
+    var subjectUrl = subject.url
+      ? siteBase + subject.url
+      : siteBase + 'subject.html?subject=' + encodeURIComponent(subject.id);
+    var subjectDesc = 'Бланк ответов и баллы: ' + subject.name + ' — ЦТ, ЦЭ и РТ, варианты разных лет.';
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', subjectUrl);
+    var pageMeta = document.querySelector('meta[name="description"]');
+    if (pageMeta) pageMeta.setAttribute('content', subjectDesc);
+    [['meta[property="og:title"]', subject.name + ' — blank'],
+     ['meta[property="og:description"]', subjectDesc],
+     ['meta[property="og:url"]', subjectUrl],
+     ['meta[name="twitter:title"]', subject.name + ' — blank'],
+     ['meta[name="twitter:description"]', subjectDesc]].forEach(function (pair) {
+      var el = document.querySelector(pair[0]);
+      if (el) el.setAttribute('content', pair[1]);
+    });
+
     var els = {
       crumb: document.getElementById('crumbName'),
       title: document.getElementById('subjectTitle'),
@@ -434,9 +463,9 @@
       });
     }
 
-    /* Годы делим на две группы: с официальным переводом балла и архив,
-       где есть только ключи. Архив по умолчанию свёрнут, чтобы не
-       выводить 15 чипов подряд. */
+    /* Годы делим на две группы: официальный расчёт и архив (приблизительно
+       или только ключи). Архив по умолчанию свёрнут, чтобы не выводить
+       15 чипов подряд. */
     var archiveOpen = false;
 
     function scoredProfile(year) {
@@ -444,19 +473,27 @@
       return prof && B.profileSupports(prof, state.format) ? prof : null;
     }
 
+    function inMainYears(year) {
+      if (state.format === 'rt') return !!scoredProfile(year);
+      return B.scoringMode &&
+        B.scoringMode(subject.id, state.format, year, state.stage) === 'official';
+    }
+
     function yearChip(year) {
       var prof = scoredProfile(year);
+      var mode = B.scoringMode
+        ? B.scoringMode(subject.id, state.format, year, state.stage)
+        : (prof ? (prof.approximate ? 'approximate' : 'official') : null);
+      var approx = mode === 'approximate' || mode === 'fallback';
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'chip' + (prof && prof.approximate ? ' chip--approx' : '');
+      btn.className = 'chip' + (approx ? ' chip--approx' : '');
       btn.textContent = year;
-      btn.title = prof
-        ? (prof.approximate
-          ? (state.format === 'rt'
-            ? 'Приблизительный расчёт по новой системе: ±5–10'
-            : 'Балл ориентировочный: ±5–10')
-          : prof.label)
-        : 'Ответы без перевода балла';
+      btn.title = approx
+        ? (state.format === 'rt'
+          ? 'Приблизительный расчёт по новой системе: ±5–10'
+          : 'Балл ориентировочный: ±5–10')
+        : (prof ? prof.label : 'Ответы без перевода балла');
       btn.setAttribute('aria-pressed', String(year === state.year));
       btn.addEventListener('click', function () {
         state.year = year;
@@ -480,8 +517,8 @@
           '</span>';
         return;
       }
-      var scored = years.filter(function (year) { return !!scoredProfile(year); });
-      var archive = years.filter(function (year) { return !scoredProfile(year); });
+      var scored = years.filter(inMainYears);
+      var archive = years.filter(function (year) { return !inMainYears(year); });
       var grouped = scored.length > 0 && archive.length > 0;
 
       if (!grouped || archive.indexOf(state.year) !== -1) archiveOpen = true;
@@ -499,8 +536,8 @@
       toggle.className = 'chip chip--toggle';
       toggle.setAttribute('aria-expanded', String(archiveOpen));
       toggle.title = archiveOpen
-        ? 'Скрыть годы, где есть только ответы'
-        : 'Показать годы, где есть только ответы';
+        ? 'Скрыть архивные годы'
+        : 'Показать архивные годы: ориентировочный балл';
       toggle.textContent = archiveOpen
         ? 'Скрыть архив'
         : 'Архив · ' + archive[archive.length - 1] + '–' + archive[0];

@@ -645,6 +645,146 @@
      "url": "https://rikc.by/cctesting/726-tablicy-sootvetstvija-pervichnyh-i-testovyh-ballov-centralizovannogo-jekzamena-i-centralizovannogo-testirovanija-2026-g-po-uchebnym-predmetam.html"
     }
    ]
+  },
+  "rt:2024/25": {
+   "label": "РТ 2024/25",
+   "exam": "РТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": [
+     1,
+     2
+    ]
+   },
+   "table": "2023-2026",
+   "byStage": {
+    "1": {
+     "label": "РТ 2024/25 · этап I"
+    },
+    "2": {
+     "label": "РТ 2024/25 · этап II"
+    },
+    "3": {
+     "label": "РТ 2024/25 · этап III"
+    }
+   },
+   "sources": [
+    {
+     "label": "Таблица соответствия первичных и тестовых баллов РТ 2024/25",
+     "url": "https://rikc.by/ru/rt_2024-25/t_s/04.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2024/25, этап I",
+     "url": "https://rikc.by/ru/rt_2024-25/rt_b-1s.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2024/25, этап II",
+     "url": "https://rikc.by/ru/rt_2024-25/rt_b-2s.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2024/25, этап III",
+     "url": "https://rikc.by/ru/rt_2024-25/rt_b-3s.pdf"
+    }
+   ]
+  },
+  "rt:2025/26": {
+   "label": "РТ 2025/26",
+   "exam": "РТ",
+   "structure": {
+    "partA": 10,
+    "partB": 20,
+    "options": 5
+   },
+   "maxPrimary": 50,
+   "partA": {
+    "max": 1,
+    "partial": false
+   },
+   "partB": {
+    "exact": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "partial": [
+     1,
+     2
+    ]
+   },
+   "table": "2023-2026",
+   "byStage": {
+    "1": {
+     "label": "РТ 2025/26 · этап I"
+    },
+    "2": {
+     "label": "РТ 2025/26 · этап II"
+    },
+    "3": {
+     "label": "РТ 2025/26 · этап III"
+    }
+   },
+   "sources": [
+    {
+     "label": "Таблица соответствия первичных и тестовых баллов РТ 2025/26",
+     "url": "https://rikc.by/ru/rt_2025-26/t_s/04.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2025/26, этап I",
+     "url": "https://rikc.by/ru/rt_2025-26/rt_b-1s.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2025/26, этап II",
+     "url": "https://rikc.by/ru/rt_2025-26/rt_b-2s.pdf"
+    },
+    {
+     "label": "Схема начисления первичных баллов РТ 2025/26, этап III",
+     "url": "https://rikc.by/ru/rt_2025-26/rt_b-3s.pdf"
+    }
+   ]
   }
  }
 }

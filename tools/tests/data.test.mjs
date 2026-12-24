@@ -141,7 +141,7 @@ test('data: история ограничена и переживает биты
   assert.equal(history[0].test, 99);
 });
 
-test('data: historyStats — средний балл, части А/В и частые ошибки', () => {
+test('data: historyStats — средний балл и части А/В', () => {
   const { B } = loadData();
   assert.equal(B.historyStats('russian'), null);
   B.recordAttempt({
@@ -173,9 +173,62 @@ test('data: historyStats — средний балл, части А/В и час
   assert.equal(stats.parts.A.correct, 3);
   assert.equal(stats.parts.A.wrong, 1);
   assert.equal(stats.parts.B.unanswered, 1);
-  assert.equal(stats.topErrors[0].label, 'А2');
-  assert.equal(stats.topErrors[0].count, 2);
-  assert.equal(stats.topErrors[1].label, 'В1');
+  /* Сводка «Чаще всего ошибки» временно убрана: метка без варианта
+     смешивала разные задания. TODO — вернуть с ключом варианта или темой. */
+  assert.equal(stats.topErrors, undefined);
+});
+
+test('data: fallback для старых лет считает А1/В2 и помечает ориентировочно', () => {
+  const ref = {
+    label: 'ЦТ 2019', exam: 'ЦТ',
+    structure: { partA: 2, partB: 1, options: 5 },
+    maxPrimary: 8,
+    partA: { max: 1, partial: false },
+    partB: { exact: [1], partial: [] },
+    table: [0, 10, 20, 35, 50, 65, 80, 90, 100],
+  };
+  const { B } = loadData({
+    scoring: { profiles: { russian: { 2019: ref } } },
+    keys: {
+      russian: {
+        ct: {
+          2015: {
+            1: {
+              status: 'ready',
+              tasks: [
+                { n: 1, p: 'A', a: '1', u: false },
+                { n: 2, p: 'A', a: '2', u: false },
+                { n: 1, p: 'B', a: 'слово|вариант', u: false },
+              ],
+            },
+          },
+        },
+      },
+    },
+    index: { years: { 2015: { ct: { 1: { a: 2, b: 1, options: 5, tasks: 3 } } } } },
+  });
+  const params = { subject: 'russian', format: 'ct', year: 2015, variant: 1 };
+  assert.equal(B.scoringMode('russian', 'ct', 2015), 'fallback');
+
+  const all = B.calculateScore({
+    ...params,
+    answers: { a: { a1: [1], a2: [2] }, b: { b1: 'вариант' } },
+  });
+  assert.equal(all.available, true);
+  assert.equal(all.approximate, true);
+  assert.equal(all.model, 'fallback');
+  assert.equal(all.primary, 4);
+  assert.equal(all.maxPrimary, 4);
+  assert.equal(all.test, 100);
+  assert.equal(all.rows.length, 3);
+
+  const half = B.calculateScore({
+    ...params,
+    answers: { a: { a1: [1] }, b: {} },
+  });
+  assert.equal(half.primary, 1);
+  assert.equal(half.test, 20); // 8 * 1/4 = 2 -> table[2]
+  assert.equal(half.partial, 0);
 });
 
 test('data: cleanupTimerKeys удаляет только старые ключи таймера', () => {

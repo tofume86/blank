@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница не найдена — blank</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGNpcmNsZSBjeD0nMzInIGN5PSczMicgcj0nMjgnIGZpbGw9JyNmMmVmZTQnIHN0cm9rZT0nIzEyMTIwZScgc3Ryb2tlLXdpZHRoPSc0Jy8+PGNpcmNsZSBjeD0nMzInIGN5PSczMicgcj0nOCcgZmlsbD0nIzEyMTIwZScvPjwvc3ZnPg==">
+<meta name="theme-color" content="#12120E">
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#12120E;--paper:#EFEBE0;--rule:#D8D3C4;--ink-3:#6F6A5B;--grid:rgba(18,18,14,.045)}
+  html[data-theme="dark"]{--ink:#EDE8D8;--paper:#15140F;--rule:#615C4C;--ink-3:#BEB8A7;--grid:rgba(237,232,216,.06)}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .card{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--rule);padding:28px 26px 24px}
+  .mark{display:block;width:44px;height:44px;margin-bottom:18px;border-radius:50%;border:1px solid var(--ink);position:relative}
+  .mark::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+  .code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  h1{font-size:22px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+  p{margin:0 0 18px;font-size:14px;line-height:1.55;color:var(--ink-3)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  a{
+    font:inherit;font-size:13px;letter-spacing:.04em;text-decoration:none;
+    padding:11px 16px;border:1px solid var(--ink);border-radius:2px;
+    background:transparent;color:var(--ink);
+  }
+  a.primary{background:var(--ink);color:var(--paper)}
+  a:hover{opacity:.86}
+</style>
+<script>
+  try {
+    if (window.localStorage.getItem('blank:theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (error) { /* приватный режим — светлая тема */ }
+</script>
+</head>
+<body>
+  <main class="card">
+    <span class="mark" aria-hidden="true"></span>
+    <p class="code">Ошибка 404 · blank</p>
+    <h1>Страница не найдена</h1>
+    <p>Возможно, ссылка устарела или в адресе опечатка. Откройте каталог предметов или вернитесь на главную.</p>
+    <div class="actions">
+      <a class="primary" id="homeLink" href="/blank/index.html">На главную</a>
+      <a id="catalogLink" href="/blank/catalog.html">В каталог</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var path = window.location.pathname;
+      var base = (path === '/blank' || path.indexOf('/blank/') === 0)
+        ? '/blank/'
+        : (window.location.protocol === 'file:' ? '' : '/');
+      var home = document.getElementById('homeLink');
+      var catalog = document.getElementById('catalogLink');
+      if (home) home.href = base + 'index.html';
+      if (catalog) catalog.href = base + 'catalog.html';
+    })();
+  </script>
+</body>
+</html>

@@ -32,7 +32,7 @@ if TOOLS_DIR not in sys.path:
 import build_data as bd  # noqa: E402
 
 CONTENT_DIR = os.path.join(ROOT, "content")
-SITE_PAGES = ["index.html", "catalog.html", "subject.html", "test.html", "offline.html"]
+SITE_PAGES = ["index.html", "catalog.html", "subject.html", "test.html", "offline.html", "404.html"]
 EXAM_FORMAT = {"ct": "ЦТ", "ce": "ЦЭ", "rt": "РТ"}
 
 
@@ -86,7 +86,7 @@ def check_registry(problems):
     files = {}
     for path in glob.glob(os.path.join(CONTENT_DIR, "*.json")):
         name = os.path.basename(path)
-        if name in ("subjects.json", "media-map.json"):
+        if name in ("subjects.json", "media-map.json", "web-media-map.json"):
             continue
         files[name[:-5]] = path
     ids = set()
@@ -126,7 +126,8 @@ def check_structure(sid, payload, keys, registry, scoring, problems, stats):
             # структуру частей; её задают сами задания варианта.
             exp_a = None
             exp_b = None
-        if expected and (actual["a"] != exp_a or actual["b"] != exp_b):
+        incomplete = bool(entry and entry.get("status") == "incomplete")
+        if expected and (actual["a"] != exp_a or actual["b"] != exp_b) and not incomplete:
             problems.append("%s: заданий А%s В%s, ожидалось А%s В%s" % (
                 where, actual["a"], actual["b"], exp_a, exp_b))
         if not entry:
