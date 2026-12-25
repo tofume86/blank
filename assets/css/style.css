@@ -1212,6 +1212,11 @@ html[data-theme="dark"] .q__media img:not(.tex){
   background:#F3EFE3;
   border-radius:var(--radius);
 }
+/* Выбранный вариант меняет фон на контрастный, поэтому формулам и
+   прозрачным рисункам внутри него нужна своя читаемая подложка/цвет. */
+.opt:has(input:checked) img.tex{filter:invert(1)}
+html[data-theme="dark"] .opt:has(input:checked) img.tex{filter:none}
+.opt:has(input:checked) img:not(.tex){background:#F3EFE3}
 .opts--text{grid-template-columns:1fr;gap:6px}
 .opt--text{
   height:auto;min-height:42px;display:flex;align-items:flex-start;
